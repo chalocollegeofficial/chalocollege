@@ -12,7 +12,7 @@ import {
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
 import { pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
-import { hasIndexableCourseDetails } from '@/lib/courseSeo';
+import { getCourseSeoQualifier, hasIndexableCourseDetails } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -103,6 +103,11 @@ const CollegeCourseDetailPage = () => {
     return origin ? `${origin}${canonicalPath}` : canonicalPath;
   }, [canonicalPath]);
 
+  const courseQualifier = useMemo(
+    () => selectedCourse ? getCourseSeoQualifier(selectedCourse, courses) : 'Program',
+    [courses, selectedCourse]
+  );
+
   const courseSchema = useMemo(() => {
     if (!selectedCourse || !collegeData) return null;
     const origin = getOrigin();
@@ -110,32 +115,32 @@ const CollegeCourseDetailPage = () => {
     return {
       '@context': 'https://schema.org',
       '@type': 'Course',
-      name: `${selectedCourse.name} - ${collegeData.college_name}`,
-      description: `Course offered by ${collegeData.college_name}. Explore specializations, duration, and fee details.`,
+      name: `${selectedCourse.name} (${courseQualifier}) - ${collegeData.college_name}`,
+      description: `${courseQualifier} course offered by ${collegeData.college_name}. Explore specializations, duration, and fee details.`,
       provider: {
         '@type': 'CollegeOrUniversity',
         name: collegeData.college_name,
         url: origin ? `${origin}/colleges/${collegeCanonicalSlug}` : `/colleges/${collegeCanonicalSlug}`,
       },
     };
-  }, [selectedCourse, collegeData, collegeCanonicalSlug]);
+  }, [selectedCourse, collegeData, collegeCanonicalSlug, courseQualifier]);
 
   const seoTitle = useMemo(
     () =>
       pickSeoTitle(
         '',
-        `${selectedCourse?.name || 'Course'} at ${collegeData?.college_name || 'College'} | Aao College`
+        `${selectedCourse?.name || 'Course'} (${courseQualifier}) at ${collegeData?.college_name || 'College'} | Aao College`
       ),
-    [selectedCourse?.name, collegeData?.college_name]
+    [selectedCourse?.name, courseQualifier, collegeData?.college_name]
   );
 
   const seoDescription = useMemo(
     () =>
       pickSeoDescription(
         '',
-        `Explore ${selectedCourse?.name || 'course'} at ${collegeData?.college_name || 'this college'}. View specializations, fee, duration, and brochure links.`
+        `Explore the ${courseQualifier} ${selectedCourse?.name || 'course'} program at ${collegeData?.college_name || 'this college'}. View specializations, fees, duration, and brochure links.`
       ),
-    [selectedCourse?.name, collegeData?.college_name]
+    [selectedCourse?.name, courseQualifier, collegeData?.college_name]
   );
 
   const seoKeywords = useMemo(
@@ -243,13 +248,13 @@ const CollegeCourseDetailPage = () => {
                     Courses
                   </Link>
                   <span className="mx-2">/</span>
-                  <span className="text-gray-900 font-medium">{selectedCourse.name}</span>
+                  <span className="text-gray-900 font-medium">{selectedCourse.name} ({courseQualifier})</span>
                 </nav>
 
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                   {selectedCourse.name}{' '}
                   <span className="text-gray-500 font-semibold">
-                    ({getCourseLevelShortLabel(selectedCourse.level || DEFAULT_COURSE_LEVEL)})
+                    ({courseQualifier})
                   </span>
                 </h1>
 

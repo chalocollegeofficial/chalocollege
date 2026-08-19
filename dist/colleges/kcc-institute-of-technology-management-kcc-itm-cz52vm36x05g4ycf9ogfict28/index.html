@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>KCC Institute of Technology &amp; Management (KCC ITM) - Courses, Fees &amp; Admission | Aao College</title>
     <meta name="description" content="Explore admissions, courses, fees, and placements for KCC Institute of Technology &amp; Management (KCC ITM) in Greater Noida." data-react-helmet="true" />
-    <meta name="keywords" content="KCC Institute of Technology &amp; Management (KCC ITM), KCC Institute of Technology &amp; Management (KCC ITM) Greater Noida, college admission, college fees, college courses, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -245,12 +219,15 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:title" content="KCC Institute of Technology &amp; Management (KCC ITM) - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta property="og:description" content="Explore admissions, courses, fees, and placements for KCC Institute of Technology &amp; Management (KCC ITM) in Greater Noida." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28" data-react-helmet="true" />
-    <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778164890-htwl1.jpeg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="KCC Institute of Technology &amp; Management (KCC ITM) - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="KCC Institute of Technology &amp; Management (KCC ITM) - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore admissions, courses, fees, and placements for KCC Institute of Technology &amp; Management (KCC ITM) in Greater Noida." data-react-helmet="true" />
-    <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"KCC Institute of Technology & Management (KCC ITM)","description":"Explore admissions, courses, fees, and placements for KCC Institute of Technology & Management (KCC ITM) in Greater Noida.","url":"https://aaocollege.com/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28","address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <meta name="twitter:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778164890-htwl1.jpeg" data-react-helmet="true" />
+    <meta name="twitter:image:alt" content="KCC Institute of Technology &amp; Management (KCC ITM) - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"KCC Institute of Technology & Management (KCC ITM)","description":"Explore admissions, courses, fees, and placements for KCC Institute of Technology & Management (KCC ITM) in Greater Noida.","url":"https://aaocollege.com/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28","image":["https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778164890-htwl1.jpeg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778173988-n34iu.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778173989-ymvxq.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771778177961-26ui8g.jpeg"],"address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"KCC Institute of Technology & Management (KCC ITM)","item":"https://aaocollege.com/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,6 +261,7 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-lead">KCC Institute of Technology &amp; Management (KCC ITM), Greater Noida offers UG &amp; PG programs including B.Tech, M.Tech and MBA Plus, along with ILHE UG programs (BBA, BCA, BAJMC, B.Com Hons, BA LLB(H), BBA LLB(H)), with affiliations/approvals as applicable under AKTU / GGSIPU / AICTE.</p>
       <ul class="seo-facts"><li><strong>Location:</strong> Greater Noida, Uttar Pradesh</li><li><strong>College type:</strong> Private</li><li><strong>Affiliation:</strong> AICTE, AKTU, GGSIP University (GGSIPU)</li><li><strong>Fee range:</strong> UG + PG: ~60,000 - 95000/year (program-dependent)</li><li><strong>Ranking:</strong> N/A</li></ul>
       <section><h2>About KCC Institute of Technology &amp; Management (KCC ITM)</h2><p>KCC Institute of Technology &amp;amp; Management (KCC ITM), Greater Noida offers undergraduate and postgraduate programs including B.Tech, M.Tech and MBA Plus, along with KCC ILHE undergraduate programs such as BBA, BCA, BAJMC, B.Com (Hons), BA LLB (H) and BBA LLB (H). As per the official institute pages, affiliations/approvals are program-wise under bodies/universities like AICTE, AKTU and GGSIP University (GGSIPU).</p></section>
+      
       <section>
         <h2>Courses at KCC Institute of Technology &amp; Management (KCC ITM)</h2>
         <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
@@ -291,34 +269,76 @@ if (window.navigation && window.self !== window.top) {
         
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/engineering-ug-0">Engineering</a></h2>
+          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/engineering-ug-0">Engineering (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>11 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/management-ug-1">Management</a></h2>
+          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/management-ug-1">Management (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>3 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/commerce-ug-2">Commerce</a></h2>
+          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/commerce-ug-2">Commerce (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/law-ug-3">Law</a></h2>
+          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/law-ug-3">Law (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>2 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/management-pg-4">Management</a></h2>
+          <h2><a href="/colleges/kcc-institute-of-technology-management-kcc-itm-cz52vm36x05g4ycf9ogfict28/courses/management-pg-4">Management (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>4 specializations listed</p>
         </article>
   </div>
       </section>
+      <section><h2>Compare with related college guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida">Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">53 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/business-commerce/colleges">Business &amp; Commerce Colleges</a></h2>
+          <p class="seo-meta">47 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/computer-application/colleges">Computer Application Colleges</a></h2>
+          <p class="seo-meta">35 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/engineering-technology/colleges">Engineering &amp; Technology Colleges</a></h2>
+          <p class="seo-meta">32 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/law/colleges">Law Colleges</a></h2>
+          <p class="seo-meta">18 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/business-commerce">Business &amp; Commerce Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">43 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/computer-application">Computer Application Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">31 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/engineering-technology">Engineering &amp; Technology Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">28 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/law">Law Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">16 colleges</p>
+          
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

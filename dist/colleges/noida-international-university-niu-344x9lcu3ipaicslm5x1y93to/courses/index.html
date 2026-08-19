@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Noida International University (NIU) Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at Noida International University (NIU). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
-    <meta name="keywords" content="Noida International University (NIU), Noida International University (NIU) Greater Noida, college admission, college fees, college courses, Noida International University (NIU) courses, Noida International University (NIU) fees, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -246,11 +220,16 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:description" content="Explore courses and fees at Noida International University (NIU). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses" data-react-helmet="true" />
     <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Noida International University (NIU) Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <meta property="og:image:width" content="1200" data-react-helmet="true" />
+    <meta property="og:image:height" content="630" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Noida International University (NIU) Courses &amp; Fees | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore courses and fees at Noida International University (NIU). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"Noida International University (NIU) courses","itemListElement":[{"@type":"ListItem","position":1,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-ug-0"},{"@type":"ListItem","position":2,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-diploma-programs-1"},{"@type":"ListItem","position":3,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-commerce-ug-2"},{"@type":"ListItem","position":4,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-ug-3"},{"@type":"ListItem","position":5,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/law-ug-4"},{"@type":"ListItem","position":6,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-ug-5"},{"@type":"ListItem","position":7,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-6"},{"@type":"ListItem","position":8,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-7"},{"@type":"ListItem","position":9,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-8"},{"@type":"ListItem","position":10,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-9"},{"@type":"ListItem","position":11,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/education-ug-10"},{"@type":"ListItem","position":12,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/pharmacy-ug-11"},{"@type":"ListItem","position":13,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-ug-12"},{"@type":"ListItem","position":14,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/nursing-ug-13"},{"@type":"ListItem","position":15,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-pg-14"},{"@type":"ListItem","position":16,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-pg-pg-15"},{"@type":"ListItem","position":17,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/commerce-pg-pg-16"},{"@type":"ListItem","position":18,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-pg-17"},{"@type":"ListItem","position":19,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-18"},{"@type":"ListItem","position":20,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-19"},{"@type":"ListItem","position":21,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-20"},{"@type":"ListItem","position":22,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-21"},{"@type":"ListItem","position":23,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-pg-ug-22"},{"@type":"ListItem","position":24,"url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/doctoral-doctoral-programs-23"}]}</script>
+    <meta name="twitter:image:alt" content="Noida International University (NIU) Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"Noida International University (NIU)","item":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to"},{"@type":"ListItem","position":4,"name":"Courses","item":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses"}]}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"Noida International University (NIU) courses","itemListElement":[{"@type":"ListItem","position":1,"name":"Engineering & Technology (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-ug-0"},{"@type":"ListItem","position":2,"name":"Engineering & Technology (Diploma)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-diploma-programs-1"},{"@type":"ListItem","position":3,"name":"Management & Commerce (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-commerce-ug-2"},{"@type":"ListItem","position":4,"name":"Management (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-ug-3"},{"@type":"ListItem","position":5,"name":"Law (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/law-ug-4"},{"@type":"ListItem","position":6,"name":"Journalism & Mass Comm. (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-ug-5"},{"@type":"ListItem","position":7,"name":"Sciences (UG · B.Sc)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-6"},{"@type":"ListItem","position":8,"name":"Computer Applications (UG · BCA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-7"},{"@type":"ListItem","position":9,"name":"Liberal Arts (UG · BA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-8"},{"@type":"ListItem","position":10,"name":"Fine Arts & Design (UG · BFA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-9"},{"@type":"ListItem","position":11,"name":"Education (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/education-ug-10"},{"@type":"ListItem","position":12,"name":"Pharmacy (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/pharmacy-ug-11"},{"@type":"ListItem","position":13,"name":"Allied Health (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-ug-12"},{"@type":"ListItem","position":14,"name":"Nursing (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/nursing-ug-13"},{"@type":"ListItem","position":15,"name":"Engineering & Technology (PG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-pg-14"},{"@type":"ListItem","position":16,"name":"Management (PG) (PG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-pg-pg-15"},{"@type":"ListItem","position":17,"name":"Commerce (PG) (PG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/commerce-pg-pg-16"},{"@type":"ListItem","position":18,"name":"Journalism & Mass Comm. (PG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-pg-17"},{"@type":"ListItem","position":19,"name":"Sciences (UG · M.Sc)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-18"},{"@type":"ListItem","position":20,"name":"Computer Applications (UG · MCA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-19"},{"@type":"ListItem","position":21,"name":"Liberal Arts (UG · MA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-20"},{"@type":"ListItem","position":22,"name":"Fine Arts & Design (UG · MFA)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-21"},{"@type":"ListItem","position":23,"name":"Allied Health (PG (UG)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-pg-ug-22"},{"@type":"ListItem","position":24,"name":"Doctoral (Doctoral)","url":"https://aaocollege.com/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/doctoral-doctoral-programs-23"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -285,99 +264,99 @@ if (window.navigation && window.self !== window.top) {
     
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-ug-0">Engineering &amp; Technology</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-ug-0">Engineering &amp; Technology (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>9 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-diploma-programs-1">Engineering &amp; Technology</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-diploma-programs-1">Engineering &amp; Technology (Diploma)</a></h2>
           <p class="seo-meta">Diploma</p>
           <p>2 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-commerce-ug-2">Management &amp; Commerce</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-commerce-ug-2">Management &amp; Commerce (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-ug-3">Management</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-ug-3">Management (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>3 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/law-ug-4">Law</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/law-ug-4">Law (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>3 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-ug-5">Journalism &amp; Mass Comm.</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-ug-5">Journalism &amp; Mass Comm. (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-6">Sciences</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-6">Sciences (UG · B.Sc)</a></h2>
           <p class="seo-meta">UG</p>
           <p>3 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-7">Computer Applications</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-7">Computer Applications (UG · BCA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-8">Liberal Arts</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-8">Liberal Arts (UG · BA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-9">Fine Arts &amp; Design</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-9">Fine Arts &amp; Design (UG · BFA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>5 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/education-ug-10">Education</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/education-ug-10">Education (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/pharmacy-ug-11">Pharmacy</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/pharmacy-ug-11">Pharmacy (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>2 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-ug-12">Allied Health</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-ug-12">Allied Health (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>7 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/nursing-ug-13">Nursing</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/nursing-ug-13">Nursing (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>2 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-pg-14">Engineering &amp; Technology</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-pg-14">Engineering &amp; Technology (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>4 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-pg-pg-15">Management (PG)</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-pg-pg-15">Management (PG) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>4 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/commerce-pg-pg-16">Commerce (PG)</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/commerce-pg-pg-16">Commerce (PG) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-pg-17">Journalism &amp; Mass Comm.</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-pg-17">Journalism &amp; Mass Comm. (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-18">Sciences</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-18">Sciences (UG · M.Sc)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-19">Computer Applications</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-19">Computer Applications (UG · MCA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-20">Liberal Arts</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/liberal-arts-ug-20">Liberal Arts (UG · MA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-21">Fine Arts &amp; Design</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/fine-arts-design-ug-21">Fine Arts &amp; Design (UG · MFA)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-pg-ug-22">Allied Health (PG</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/allied-health-pg-ug-22">Allied Health (PG (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>5 specializations</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/doctoral-doctoral-programs-23">Doctoral</a></h2>
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/doctoral-doctoral-programs-23">Doctoral (Doctoral)</a></h2>
           <p class="seo-meta">Doctoral</p>
           <p>1 specialization</p>
         </article>
@@ -388,6 +367,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

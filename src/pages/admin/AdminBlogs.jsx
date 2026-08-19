@@ -13,6 +13,23 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+const parseSourceUrls = (value) => {
+  const entries = Array.isArray(value)
+    ? value
+    : String(value || '').split(/\r?\n/);
+
+  return [...new Set(entries.map((entry) => String(entry || '').trim()).filter(Boolean))];
+};
+
+const isValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const AdminBlogs = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +51,8 @@ const AdminBlogs = () => {
     meta_description: '',
     meta_keywords: '',
     author: '',
+    reviewed_by: '',
+    source_urls: '',
     category: '',
     is_published: true,
     image: '', // Primary thumbnail
@@ -139,7 +158,21 @@ const AdminBlogs = () => {
     setIsSubmitting(true);
     const hasManualSeo = [formData.meta_title, formData.meta_description, formData.meta_keywords]
       .some((value) => String(value || '').trim() !== '');
+    const sourceUrls = parseSourceUrls(formData.source_urls);
+    const invalidSource = sourceUrls.find((url) => !isValidHttpUrl(url));
+    if (invalidSource) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid source URL',
+        description: `Use a complete http:// or https:// URL: ${invalidSource}`,
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    const hasProvenance = Boolean(formData.reviewed_by.trim() || sourceUrls.length);
     let seoColumnsMissing = false;
+    let provenanceColumnsMissing = false;
     
     const payload = {
       title: formData.title,
@@ -150,42 +183,39 @@ const AdminBlogs = () => {
       meta_description: formData.meta_description || null,
       meta_keywords: formData.meta_keywords || null,
       author: formData.author,
+      reviewed_by: formData.reviewed_by.trim() || null,
+      source_urls: sourceUrls,
       category: formData.category,
       is_published: formData.is_published,
       image: formData.image,
       images: JSON.stringify(formData.images)
     };
-    const payloadWithoutSeo = Object.fromEntries(
-      Object.entries(payload).filter(
-        ([key]) => !['meta_title', 'meta_description', 'meta_keywords'].includes(key)
-      )
-    );
+    const seoKeys = ['meta_title', 'meta_description', 'meta_keywords'];
+    const provenanceKeys = ['reviewed_by', 'source_urls'];
+    let savePayload = payload;
+    let error = null;
 
-    let error;
-    if (editingId) {
-      const { error: err } = await supabase.from('blogs').update(payload).eq('id', editingId);
-      error = err;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const result = editingId
+        ? await supabase.from('blogs').update(savePayload).eq('id', editingId)
+        : await supabase.from('blogs').insert([savePayload]);
+      error = result.error;
+      if (!error) break;
 
-      if (
-        error &&
-        /meta_title|meta_description|meta_keywords/i.test(error.message || '')
-      ) {
-        seoColumnsMissing = true;
-        const { error: fallbackErr } = await supabase.from('blogs').update(payloadWithoutSeo).eq('id', editingId);
-        error = fallbackErr;
-      }
-    } else {
-      const { error: err } = await supabase.from('blogs').insert([payload]);
-      error = err;
+      const message = error.message || '';
+      const missingSeo = /meta_title|meta_description|meta_keywords/i.test(message);
+      const missingProvenance = /reviewed_by|source_urls/i.test(message);
+      if (!missingSeo && !missingProvenance) break;
 
-      if (
-        error &&
-        /meta_title|meta_description|meta_keywords/i.test(error.message || '')
-      ) {
-        seoColumnsMissing = true;
-        const { error: fallbackErr } = await supabase.from('blogs').insert([payloadWithoutSeo]);
-        error = fallbackErr;
-      }
+      if (missingSeo) seoColumnsMissing = true;
+      if (missingProvenance) provenanceColumnsMissing = true;
+      const keysToOmit = [
+        ...(seoColumnsMissing ? seoKeys : []),
+        ...(provenanceColumnsMissing ? provenanceKeys : []),
+      ];
+      savePayload = Object.fromEntries(
+        Object.entries(payload).filter(([key]) => !keysToOmit.includes(key))
+      );
     }
 
     if (!error) {
@@ -195,6 +225,13 @@ const AdminBlogs = () => {
           variant: 'destructive',
           title: 'SEO fields not saved',
           description: 'Run SQL migration to add meta_title/meta_description/meta_keywords columns in blogs table.',
+        });
+      }
+      if (provenanceColumnsMissing && hasProvenance) {
+        toast({
+          variant: 'destructive',
+          title: 'Editorial fields not saved',
+          description: 'Run the content provenance migration to add reviewed_by and source_urls.',
         });
       }
       fetchPosts();
@@ -235,6 +272,8 @@ const AdminBlogs = () => {
       meta_description: post.meta_description || '',
       meta_keywords: post.meta_keywords || '',
       author: post.author || '',
+      reviewed_by: post.reviewed_by || '',
+      source_urls: parseSourceUrls(post.source_urls).join('\n'),
       category: post.category || '',
       is_published: post.is_published ?? true,
       image: post.image || '',
@@ -287,6 +326,8 @@ const AdminBlogs = () => {
         meta_description: '',
         meta_keywords: '',
         author: '', 
+        reviewed_by: '',
+        source_urls: '',
         category: '',
         is_published: true, 
         image: '', 
@@ -350,6 +391,10 @@ const AdminBlogs = () => {
                     <div>
                         <label className="block text-sm font-medium mb-1">Author</label>
                         <input required className="w-full p-2 border rounded" value={formData.author} onChange={e => setFormData({...formData, author: e.target.value})} placeholder="Author Name"/>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Reviewed by (Optional)</label>
+                        <input className="w-full p-2 border rounded" value={formData.reviewed_by} onChange={e => setFormData({...formData, reviewed_by: e.target.value})} placeholder="Editor or subject-matter reviewer"/>
                     </div>
                     <div>
                         <label className="block text-sm font-medium mb-1">Status</label>
@@ -440,6 +485,18 @@ const AdminBlogs = () => {
                   onChange={e => setFormData({ ...formData, meta_description: e.target.value })}
                   placeholder="Custom meta description (optional)"
                 />
+              </div>
+
+              <div className="border p-4 rounded bg-blue-50/60">
+                <label className="block text-sm font-medium mb-1">Research sources (Optional)</label>
+                <textarea
+                  rows={3}
+                  className="w-full p-2 border rounded bg-white"
+                  value={formData.source_urls}
+                  onChange={e => setFormData({ ...formData, source_urls: e.target.value })}
+                  placeholder={'https://official-source.example/page\nhttps://second-source.example/report'}
+                />
+                <p className="text-xs text-gray-500 mt-1">Enter one complete URL per line. Sources are displayed on the published article.</p>
               </div>
               
               <div>

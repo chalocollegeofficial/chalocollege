@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Calendar, User, ArrowLeft, Clock, Share2, ThumbsUp, MessageSquare, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import {
   pickSeoDescription,
   pickSeoKeywords,
   pickSeoTitle,
+  SITE_URL,
   stripHtml,
 } from '@/lib/seo';
 import { createBlogSlug } from '@/utils/slug';
@@ -21,6 +22,45 @@ const truncateTitle = (value = '', max = 58) => {
   if (!clean) return '';
   if (clean.length <= max) return clean;
   return `${clean.slice(0, max - 1).trimEnd()}…`;
+};
+
+const EDITORIAL_TEAM_URL = `${SITE_URL}/about`;
+
+const toValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(String(value || '').trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+};
+
+const normalizeSourceUrls = (value) => {
+  let entries = value;
+  if (!Array.isArray(entries)) {
+    const raw = String(value || '').trim();
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      entries = Array.isArray(parsed) ? parsed : [raw];
+    } catch {
+      entries = raw.split(/\r?\n/);
+    }
+  }
+
+  return [...new Set(entries.map(toValidHttpUrl).filter(Boolean))];
+};
+
+const formatDisplayDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 };
 
 const BlogDetailPage = () => {
@@ -135,6 +175,17 @@ const BlogDetailPage = () => {
     [autoKeywords, post]
   );
 
+  const sourceUrls = useMemo(() => normalizeSourceUrls(post?.source_urls), [post?.source_urls]);
+  const publishedDate = useMemo(() => formatDisplayDate(post?.created_at), [post?.created_at]);
+  const updatedDate = useMemo(
+    () => formatDisplayDate(post?.updated_at || post?.created_at),
+    [post?.created_at, post?.updated_at]
+  );
+  const readingMinutes = useMemo(() => {
+    const wordCount = stripHtml(post?.full_content || '').split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.ceil(wordCount / 220));
+  }, [post?.full_content]);
+
   const articleSchema = useMemo(() => {
     if (!post?.id) return null;
     return {
@@ -143,15 +194,81 @@ const BlogDetailPage = () => {
       headline: post.title,
       description: seoDescription,
       author: {
-        '@type': 'Person',
+        '@type': post.author ? 'Person' : 'Organization',
         name: post.author || 'Aao College Team',
+        url: EDITORIAL_TEAM_URL,
+      },
+      ...(post.reviewed_by
+        ? {
+            editor: {
+              '@type': 'Person',
+              name: post.reviewed_by,
+              url: EDITORIAL_TEAM_URL,
+            },
+          }
+        : {}),
+      publisher: {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: 'Aao College',
+        url: SITE_URL,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/logo.png`,
+          width: 800,
+          height: 800,
+        },
       },
       datePublished: post.created_at,
       dateModified: post.updated_at || post.created_at,
-      mainEntityOfPage: `https://aaocollege.com${canonicalPath}`,
-      image: post.image || 'https://aaocollege.com/og-banner.jpg',
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}${canonicalPath}`,
+        ...(post.reviewed_by
+          ? {
+              reviewedBy: {
+                '@type': 'Person',
+                name: post.reviewed_by,
+                url: EDITORIAL_TEAM_URL,
+              },
+              ...(post.updated_at || post.created_at
+                ? { lastReviewed: String(post.updated_at || post.created_at).slice(0, 10) }
+                : {}),
+            }
+          : {}),
+      },
+      image: post.image || `${SITE_URL}/og-banner.jpg`,
+      ...(sourceUrls.length ? { citation: sourceUrls } : {}),
     };
-  }, [canonicalPath, post, seoDescription]);
+  }, [canonicalPath, post, seoDescription, sourceUrls]);
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!post?.id) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: SITE_URL,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Blog',
+          item: `${SITE_URL}/blog`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: post.title,
+          item: `${SITE_URL}${canonicalPath}`,
+        },
+      ],
+    };
+  }, [canonicalPath, post]);
 
   const handleLike = async () => {
     if (hasLiked) return;
@@ -247,15 +364,21 @@ const BlogDetailPage = () => {
         canonicalPath={canonicalPath}
         ogType="article"
         ogImage={post.image || '/og-banner.jpg'}
-        jsonLd={articleSchema}
+        jsonLd={[articleSchema, breadcrumbSchema]}
       />
 
       <div className="bg-white min-h-screen pb-16">
         {/* Hero Image */}
         <div className="w-full h-[400px] relative bg-gray-900">
           <img 
-             src={post.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80"} 
+             src={post.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&h=900&q=80"}
              alt={post.title}
+             width="1600"
+             height="900"
+             sizes="100vw"
+             loading="eager"
+             fetchpriority="high"
+             decoding="async"
              className="w-full h-full object-cover opacity-60"
           />
           <div className="absolute inset-0 flex items-end">
@@ -270,18 +393,18 @@ const BlogDetailPage = () => {
                    </span>
                  )}
                  <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">{post.title}</h1>
-                 <div className="flex items-center text-gray-200 space-x-6 text-sm md:text-base">
+                 <div className="flex flex-wrap items-center text-gray-200 gap-x-6 gap-y-2 text-sm md:text-base">
                    <div className="flex items-center">
                      <User className="h-4 w-4 mr-2" />
                      {post.author}
                    </div>
                    <div className="flex items-center">
                      <Calendar className="h-4 w-4 mr-2" />
-                     {new Date(post.created_at).toLocaleDateString()}
+                     <time dateTime={post.created_at}>{publishedDate}</time>
                    </div>
                    <div className="flex items-center">
                      <Clock className="h-4 w-4 mr-2" />
-                     5 min read
+                     {readingMinutes} min read
                    </div>
                  </div>
                </div>
@@ -290,6 +413,15 @@ const BlogDetailPage = () => {
         </div>
 
         <div className="container mx-auto px-4 py-12">
+          <nav aria-label="Breadcrumb" className="mb-8 text-sm text-gray-500">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link to="/" className="hover:text-blue-700">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link to="/blog" className="hover:text-blue-700">Blog</Link></li>
+              <li aria-hidden="true">/</li>
+              <li className="text-gray-800" aria-current="page">{post.title}</li>
+            </ol>
+          </nav>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
              {/* Main Content */}
              <div className="lg:col-span-8">
@@ -312,14 +444,75 @@ const BlogDetailPage = () => {
                         return (
                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8">
                                 {imagesArr.map((img, idx) => (
-                                    <img key={idx} src={img} alt={`Gallery ${idx}`} className="rounded-lg w-full h-40 object-cover" />
+                                    <img
+                                      key={idx}
+                                      src={img}
+                                      alt={`${post.title} gallery image ${idx + 1}`}
+                                      width="640"
+                                      height="360"
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="rounded-lg w-full h-40 object-cover"
+                                    />
                                 ))}
                            </div>
                         );
                     }
                     return null;
-                 })()}
+                  })()}
                </div>
+
+               <aside className="rounded-xl border border-blue-100 bg-blue-50/60 p-5 mb-10" aria-label="Article editorial details">
+                 <h2 className="text-base font-semibold text-gray-900 mb-3">About this article</h2>
+                 <dl className="grid gap-2 text-sm text-gray-700 sm:grid-cols-2">
+                   <div>
+                     <dt className="font-medium text-gray-900 inline">Written by: </dt>
+                     <dd className="inline">
+                       <Link to="/about" className="text-blue-700 hover:underline">
+                         {post.author || 'Aao College Team'}
+                       </Link>
+                     </dd>
+                   </div>
+                   {post.reviewed_by ? (
+                     <div>
+                       <dt className="font-medium text-gray-900 inline">Reviewed by: </dt>
+                       <dd className="inline">
+                         <Link to="/about" className="text-blue-700 hover:underline">{post.reviewed_by}</Link>
+                       </dd>
+                     </div>
+                   ) : null}
+                   {publishedDate ? (
+                     <div>
+                       <dt className="font-medium text-gray-900 inline">Published: </dt>
+                       <dd className="inline"><time dateTime={post.created_at}>{publishedDate}</time></dd>
+                     </div>
+                   ) : null}
+                   {updatedDate ? (
+                     <div>
+                       <dt className="font-medium text-gray-900 inline">Last updated: </dt>
+                       <dd className="inline"><time dateTime={post.updated_at || post.created_at}>{updatedDate}</time></dd>
+                     </div>
+                   ) : null}
+                 </dl>
+                 <p className="text-xs text-gray-600 mt-3">
+                   Content is prepared and checked by the Aao College editorial team for clarity and accuracy.
+                 </p>
+               </aside>
+
+               {sourceUrls.length ? (
+                 <section className="rounded-xl border border-gray-200 p-5 mb-10" aria-labelledby="article-sources-heading">
+                   <h2 id="article-sources-heading" className="text-lg font-semibold text-gray-900 mb-3">Sources</h2>
+                   <ol className="list-decimal pl-5 space-y-2 text-sm">
+                     {sourceUrls.map((url) => (
+                       <li key={url}>
+                         <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline break-all">
+                           {url}
+                         </a>
+                       </li>
+                     ))}
+                   </ol>
+                 </section>
+               ) : null}
 
                {/* Interaction Section */}
                <div className="border-t border-b border-gray-200 py-6 mb-10 flex items-center justify-between">

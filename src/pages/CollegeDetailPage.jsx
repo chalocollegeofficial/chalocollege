@@ -25,6 +25,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { validateName, validateEmail, validateLinkedInUrl } from '@/utils/validation';
 import ImageGallery from '@/components/common/ImageGallery';
+import CollegeRelatedGuides from '@/components/colleges/CollegeRelatedGuides';
 import SafeHtml from '@/components/common/SafeHtml';
 import { createCollegeSlug, createCourseSlug, extractCollegeIdFromSlug } from '@/utils/slug';
 import {
@@ -42,8 +43,30 @@ import {
   pickSeoDescription,
   pickSeoKeywords,
   pickSeoTitle,
+  SITE_URL,
   stripHtml,
 } from '@/lib/seo';
+
+const toValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(String(value || '').trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+};
+
+const formatDisplayDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+};
 
 const CollegeDetailPage = () => {
   const { collegeSlug } = useParams();
@@ -358,9 +381,7 @@ const CollegeDetailPage = () => {
   }, [collegeData, collegeSlug]);
 
   const canonicalUrl = useMemo(() => {
-    if (typeof window === 'undefined') return `/colleges/${collegeCanonicalSlug}`;
-    const origin = window.location.origin || '';
-    return origin ? `${origin}/colleges/${collegeCanonicalSlug}` : `/colleges/${collegeCanonicalSlug}`;
+    return `${SITE_URL}/colleges/${collegeCanonicalSlug}`;
   }, [collegeCanonicalSlug]);
 
   const collegeContentText = useMemo(() => {
@@ -433,6 +454,19 @@ const CollegeDetailPage = () => {
     [autoCollegeKeywords, collegeData?.city, collegeData?.college_name, collegeData?.meta_keywords]
   );
 
+  const dataSourceUrl = useMemo(
+    () => toValidHttpUrl(collegeData?.data_source_url),
+    [collegeData?.data_source_url]
+  );
+  const verifiedDate = useMemo(
+    () => formatDisplayDate(collegeData?.last_verified_at),
+    [collegeData?.last_verified_at]
+  );
+  const profileUpdatedDate = useMemo(
+    () => formatDisplayDate(collegeData?.updated_at),
+    [collegeData?.updated_at]
+  );
+
   const collegeSchema = useMemo(() => {
     if (!collegeData) return null;
 
@@ -442,6 +476,33 @@ const CollegeDetailPage = () => {
       name: collegeData.college_name,
       description: seoDescription,
       url: canonicalUrl,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+        ...(verifiedDate
+          ? {
+              lastReviewed: String(collegeData.last_verified_at).slice(0, 10),
+              reviewedBy: {
+                '@type': 'Organization',
+                '@id': `${SITE_URL}/#organization`,
+                name: 'Aao College',
+                url: SITE_URL,
+              },
+            }
+          : {}),
+      },
+      ...(dataSourceUrl
+        ? {
+            sameAs: [dataSourceUrl],
+            subjectOf: {
+              '@type': 'WebPage',
+              '@id': dataSourceUrl,
+              url: dataSourceUrl,
+              name: `${collegeData.college_name} official information source`,
+            },
+          }
+        : {}),
+      ...(collegeData.images?.[0] ? { image: collegeData.images[0] } : {}),
       address: {
         '@type': 'PostalAddress',
         addressLocality: collegeData.city || '',
@@ -449,7 +510,35 @@ const CollegeDetailPage = () => {
         addressCountry: 'IN',
       },
     };
-  }, [canonicalUrl, collegeData, seoDescription]);
+  }, [canonicalUrl, collegeData, dataSourceUrl, seoDescription, verifiedDate]);
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!collegeData?.id) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: SITE_URL,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Colleges',
+          item: `${SITE_URL}/colleges`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: collegeData.college_name,
+          item: canonicalUrl,
+        },
+      ],
+    };
+  }, [canonicalUrl, collegeData]);
 
   const topCourseLinks = useMemo(() => {
     const items = courseCategories.slice(0, 6);
@@ -500,12 +589,21 @@ const CollegeDetailPage = () => {
         description={seoDescription}
         keywords={seoKeywords}
         canonicalUrl={canonicalUrl}
-        jsonLd={collegeSchema}
+        jsonLd={[collegeSchema, breadcrumbSchema]}
       />
 
       <div className="bg-gradient-to-b from-blue-50 to-white min-h-screen pb-12">
         <section className="py-8">
           <div className="container mx-auto px-4">
+            <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
+              <ol className="flex flex-wrap items-center gap-2">
+                <li><Link to="/" className="hover:text-blue-700">Home</Link></li>
+                <li aria-hidden="true">/</li>
+                <li><Link to="/colleges" className="hover:text-blue-700">Colleges</Link></li>
+                <li aria-hidden="true">/</li>
+                <li className="text-slate-800" aria-current="page">{collegeData.college_name}</li>
+              </ol>
+            </nav>
             <Button onClick={handleBackToColleges} variant="outline" className="mb-6">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Colleges
@@ -524,6 +622,8 @@ const CollegeDetailPage = () => {
                     images={collegeData.images}
                     alt={`${collegeData.college_name} campus`}
                     className="w-full h-full min-h-[400px]"
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    priority
                   />
                 </div>
 
@@ -651,6 +751,8 @@ const CollegeDetailPage = () => {
               ) : null}
             </div>
 
+            <CollegeRelatedGuides collegeId={collegeData.id} />
+
             <Tabs defaultValue="overview" className="bg-white rounded-2xl shadow-xl p-6">
               <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -664,12 +766,52 @@ const CollegeDetailPage = () => {
                 <div className="space-y-6">
                   <h3 className="text-xl font-bold text-gray-900 mb-4">About the College</h3>
 
-                  {hasDescription && (
-                    <div className="prose prose-slate max-w-none text-gray-700">
-                      <SafeHtml html={collegeData.description} />
-                    </div>
-                  )}
-                </div>
+                   {hasDescription && (
+                     <div className="prose prose-slate max-w-none text-gray-700">
+                       <SafeHtml html={collegeData.description} />
+                     </div>
+                   )}
+
+                   {(dataSourceUrl || verifiedDate || profileUpdatedDate) && (
+                     <section className="rounded-xl border border-blue-100 bg-blue-50/60 p-5" aria-labelledby="college-verification-heading">
+                       <h4 id="college-verification-heading" className="font-semibold text-gray-900 mb-2">
+                         Information source & verification
+                       </h4>
+                       <dl className="space-y-2 text-sm text-gray-700">
+                         {dataSourceUrl ? (
+                           <div>
+                             <dt className="font-medium text-gray-900 inline">Primary source: </dt>
+                             <dd className="inline">
+                               <a
+                                 href={dataSourceUrl}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                 className="text-blue-700 hover:underline inline-flex items-center gap-1"
+                               >
+                                 Official college website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                               </a>
+                             </dd>
+                           </div>
+                         ) : null}
+                         {verifiedDate ? (
+                           <div>
+                             <dt className="font-medium text-gray-900 inline">Last verified: </dt>
+                             <dd className="inline"><time dateTime={collegeData.last_verified_at}>{verifiedDate}</time></dd>
+                           </div>
+                         ) : null}
+                         {profileUpdatedDate ? (
+                           <div>
+                             <dt className="font-medium text-gray-900 inline">Profile updated: </dt>
+                             <dd className="inline"><time dateTime={collegeData.updated_at}>{profileUpdatedDate}</time></dd>
+                           </div>
+                         ) : null}
+                       </dl>
+                       <p className="text-xs text-gray-600 mt-3">
+                         Fees, admission rules, and dates can change. Confirm current details with the college before applying.
+                       </p>
+                     </section>
+                   )}
+                 </div>
               </TabsContent>
 
               <TabsContent value="courses" className="mt-6">

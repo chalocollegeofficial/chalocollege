@@ -8,6 +8,7 @@ import PGEnquiryModal from '@/components/PGEnquiryModal';
 import { Loader2, Search, MapPin, Home, PlayCircle, BedDouble, IndianRupee, ShieldCheck } from 'lucide-react';
 import SeoHead from '@/components/common/SeoHead';
 import { STATIC_PAGE_SEO } from '@/lib/seo';
+import { getPgPath, PUBLIC_PG_SELECT } from '@/lib/pgSeo';
 
 const PGListingsPage = () => {
   const pageSeo = STATIC_PAGE_SEO.pgListings;
@@ -30,7 +31,7 @@ const PGListingsPage = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('pg_listings')
-        .select('*')
+        .select(PUBLIC_PG_SELECT)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -101,7 +102,7 @@ const PGListingsPage = () => {
         '@type': 'ListItem',
         position: index + 1,
         name: pg.pg_name || 'PG Listing',
-        item: 'https://aaocollege.com/get-pg',
+        item: `https://aaocollege.com${getPgPath(pg)}`,
       }));
 
     if (elements.length === 0) return null;
@@ -174,7 +175,7 @@ const PGListingsPage = () => {
             {/* <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
               <ShieldCheck className="h-4 w-4 text-green-600" />
               <span>
-                Verified listings only. Contact details are shared after enquiry (phone number is not shown publicly).
+                Approved listings only. Contact details are shared after enquiry (phone number is not shown publicly).
               </span>
             </div> */}
           </div>
@@ -206,34 +207,32 @@ const PGListingsPage = () => {
                 {filtered.map((pg) => {
                   const facilities = parseFacilities(pg.facilities);
                   return (
-                    <div
+                    <article
                       key={pg.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => openEnquiry({ location: pg.location, pg })}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          openEnquiry({ location: pg.location, pg });
-                        }
-                      }}
-                      className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer"
+                      className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all hover:-translate-y-1"
                     >
                       <div className="grid md:grid-cols-3 gap-6">
-                        <div className="md:col-span-1">
+                        <Link
+                          to={getPgPath(pg)}
+                          className="md:col-span-1"
+                          aria-label={`View ${pg.pg_name || 'PG'} details`}
+                        >
                           <ImageGallery
                             images={pg.images}
-                            alt={pg.pg_name || 'PG'}
+                            alt={`${pg.pg_name || 'Student PG'} in ${pg.location || 'India'}`}
                             className="h-full min-h-[220px]"
+                            sizes="(min-width: 768px) 33vw, 100vw"
                           />
-                        </div>
+                        </Link>
 
                         <div className="md:col-span-2 p-6">
                           <div className="flex items-start justify-between mb-3">
                             <div>
-                              <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                                {pg.pg_name || 'PG'}
-                              </h3>
+                              <Link to={getPgPath(pg)}>
+                                <h2 className="text-2xl font-bold text-gray-900 mb-2 hover:text-blue-700 transition-colors">
+                                  {pg.pg_name || 'PG'}
+                                </h2>
+                              </Link>
 
                               <div className="flex items-center text-gray-600">
                                 <MapPin className="h-4 w-4 mr-2" />
@@ -250,7 +249,7 @@ const PGListingsPage = () => {
                           <div className="mb-4 flex items-center gap-2 text-xs text-gray-500">
                             <ShieldCheck className="h-4 w-4 text-green-600" />
                             <span>
-                              Verified listings only. Contact details are shared after you send an enquiry.
+                              Approved listings only. Contact details are shared after you send an enquiry.
                             </span>
                           </div>
 
@@ -289,12 +288,13 @@ const PGListingsPage = () => {
                           )}
 
                           <div className="flex flex-wrap gap-3 items-center">
+                            <Button asChild className="bg-blue-600 hover:bg-blue-700">
+                              <Link to={getPgPath(pg)}>View PG Details</Link>
+                            </Button>
                             <Button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openEnquiry({ location: pg.location, pg });
-                              }}
-                              className="bg-blue-600 hover:bg-blue-700"
+                              onClick={() => openEnquiry({ location: pg.location, pg })}
+                              variant="outline"
+                              className="border-blue-200 text-blue-700 hover:bg-blue-50"
                             >
                               Send Enquiry
                             </Button>
@@ -304,7 +304,6 @@ const PGListingsPage = () => {
                                 href={pg.video_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
                                 className="inline-flex items-center justify-center h-10 px-4 rounded-md border border-red-200 bg-white text-red-600 hover:bg-red-50 hover:text-red-700 font-medium transition-colors text-sm"
                                 title="Watch Video"
                               >
@@ -315,7 +314,7 @@ const PGListingsPage = () => {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>

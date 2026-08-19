@@ -2,6 +2,44 @@ export const SITE_URL = 'https://aaocollege.com';
 export const SITE_NAME = 'Aao College';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-banner.jpg`;
 
+export const ORGANIZATION_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}/nobglogo-128.webp`,
+    width: 128,
+    height: 128,
+  },
+  email: 'info@aaocollege.com',
+  telephone: '+91-7065657041',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Greater Noida',
+    addressRegion: 'Uttar Pradesh',
+    addressCountry: 'IN',
+  },
+  sameAs: [
+    'https://www.facebook.com/people/Aao-College/61583548201621/',
+    'https://x.com/Aao_college',
+    'https://www.instagram.com/aao_college/',
+    'https://www.linkedin.com/in/chalo-college-b54527398/',
+    'https://www.youtube.com/@aaocollege',
+  ],
+};
+
+export const WEBSITE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  publisher: { '@id': `${SITE_URL}/#organization` },
+};
+
 export const BASE_SEO_KEYWORDS = [
   'aao college',
   'college admissions',
@@ -207,7 +245,7 @@ export const STATIC_PAGE_SEO = {
   pgListings: {
     title: 'Find PG Near Colleges | Student PG & Hostel Listings | Aao College',
     description:
-      'Discover verified PG and hostel options near top colleges with room types, rent range, facilities, and quick enquiry support.',
+      'Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support.',
     keywords: ['pg near college', 'student pg', 'hostel near college', 'pg listing'],
     canonicalPath: '/get-pg',
   },

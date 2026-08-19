@@ -11,8 +11,12 @@ const Footer = () => {
             <div className="flex items-center space-x-2 mb-4">
               {/* New Logo Image */}
               <img 
-                src="/nobglogo.png" 
+                src="/nobglogo-128.webp"
                 alt="Aao College Logo" 
+                width="48"
+                height="48"
+                loading="lazy"
+                decoding="async"
                 className="h-12 w-12 object-contain" 
               />
               {/* Branded Title */}
@@ -25,19 +29,19 @@ const Footer = () => {
               Your trusted partner in finding the perfect college and achieving your educational dreams.
             </p>
             <div className="flex space-x-3">
-              <a href="https://www.facebook.com/people/Aao-College/61583548201621/" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target='blank'>
+              <a href="https://www.facebook.com/people/Aao-College/61583548201621/" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target="_blank" rel="noopener noreferrer" aria-label="Aao College on Facebook">
                 <Facebook className="h-5 w-5" />
               </a>
-              <a href="https://x.com/Aao_college?s=21" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target='blank'>
+              <a href="https://x.com/Aao_college?s=21" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target="_blank" rel="noopener noreferrer" aria-label="Aao College on X">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="https://www.instagram.com/aao_college/?igsh=MTJsc252aHQ3ZDRmbA%3D%3D#" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target='blank'>
+              <a href="https://www.instagram.com/aao_college/?igsh=MTJsc252aHQ3ZDRmbA%3D%3D#" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target="_blank" rel="noopener noreferrer" aria-label="Aao College on Instagram">
                 <Instagram className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/in/chalo-college-b54527398/" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target='blank'>
+              <a href="https://www.linkedin.com/in/chalo-college-b54527398/" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target="_blank" rel="noopener noreferrer" aria-label="Aao College on LinkedIn">
                 <Linkedin className="h-5 w-5" />
               </a>
-              <a href="https://www.youtube.com/@aaocollege" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target='blank'>
+              <a href="https://www.youtube.com/@aaocollege" className="bg-gray-800 p-2 rounded-lg hover:bg-blue-600 transition-colors" target="_blank" rel="noopener noreferrer" aria-label="Aao College on YouTube">
                 <Youtube className="h-5 w-5" />
               </a>
             </div>
@@ -84,7 +88,19 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center">
+        <nav aria-label="College guides and editorial information" className="border-t border-gray-800 mt-8 pt-6">
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-3 text-sm">
+            <Link to="/colleges-in/greater-noida" className="text-gray-400 hover:text-blue-400">Colleges in Greater Noida</Link>
+            <Link to="/colleges-in/lucknow" className="text-gray-400 hover:text-blue-400">Colleges in Lucknow</Link>
+            <Link to="/courses/engineering-technology/colleges" className="text-gray-400 hover:text-blue-400">Engineering Colleges</Link>
+            <Link to="/courses/business-commerce/colleges" className="text-gray-400 hover:text-blue-400">Business Colleges</Link>
+            <Link to="/editorial-policy" className="text-gray-400 hover:text-blue-400">Editorial Policy</Link>
+            <Link to="/college-data-methodology" className="text-gray-400 hover:text-blue-400">Data Methodology</Link>
+            <Link to="/authors/aao-college-team" className="text-gray-400 hover:text-blue-400">Editorial Team</Link>
+          </div>
+        </nav>
+
+        <div className="mt-6 text-center">
           <p className="text-gray-400">
             © 2025 Aao College. All rights reserved || © Design & Developed by sofra consultancy services.
           </p>

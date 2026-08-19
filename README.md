@@ -29,3 +29,26 @@ A comprehensive platform for students to find colleges, get admission guidance, 
 ## 📂 Project Structure"# college-consultancy-website-" 
 "# chalocollege" 
 "# chalocollege" 
+
+## Google Analytics 4 (optional)
+
+Analytics is disabled unless `VITE_GA_MEASUREMENT_ID` is configured. Copy `.env.example` to `.env.local` and set it to the GA4 web-stream measurement ID from Google Analytics:
+
+```env
+VITE_GA_MEASUREMENT_ID=your_measurement_id
+```
+
+The loader disables automatic page views because React Router page changes are tracked by `AnalyticsTracker`. In the GA4 web stream's Enhanced Measurement settings, also disable **Page changes based on browser history events** to prevent duplicate page views.
+
+Mount the tracker once inside `BrowserRouter`:
+
+```jsx
+import AnalyticsTracker from '@/components/common/AnalyticsTracker';
+
+<Router>
+  <AnalyticsTracker />
+  {/* routes */}
+</Router>
+```
+
+Conversion helpers live in `src/lib/analytics.js`. Call them only after a successful database submission. They accept only non-personal context such as a page source, college/listing ID, slug, or city; do not send names, phone numbers, email addresses, free-text messages, or other student data to GA4. Advertising and personalization signals are disabled, and the loader honors browser Do Not Track and Global Privacy Control signals.

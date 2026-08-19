@@ -63,6 +63,8 @@ const AdminColleges = () => {
     meta_title: '',
     meta_description: '',
     meta_keywords: '',
+    data_source_url: '',
+    last_verified_at: '',
 
     images: [],
     video_url: '',
@@ -278,7 +280,10 @@ const AdminColleges = () => {
     setIsSubmitting(true);
     const hasManualSeo = [formData.meta_title, formData.meta_description, formData.meta_keywords]
       .some((value) => String(value || '').trim() !== '');
+    const hasProvenance = [formData.data_source_url, formData.last_verified_at]
+      .some((value) => String(value || '').trim() !== '');
     let seoColumnsMissing = false;
+    let provenanceColumnsMissing = false;
 
     try {
       // ✅ FIX: Placements now comes from simple fields (average/highest) and is saved as JSON object
@@ -343,6 +348,8 @@ const AdminColleges = () => {
         meta_title: (formData.meta_title || '').trim() || null,
         meta_description: (formData.meta_description || '').trim() || null,
         meta_keywords: (formData.meta_keywords || '').trim() || null,
+        data_source_url: (formData.data_source_url || '').trim() || null,
+        last_verified_at: formData.last_verified_at || null,
 
         video_url: formData.video_url,
         placements: placementsJson,
@@ -358,47 +365,35 @@ const AdminColleges = () => {
         // images stored as TEXT in DB
         images: JSON.stringify(formData.images),
       };
-      const payloadWithoutSeo = Object.fromEntries(
-        Object.entries(payload).filter(
-          ([key]) => !['meta_title', 'meta_description', 'meta_keywords'].includes(key)
-        )
-      );
+      const seoKeys = ['meta_title', 'meta_description', 'meta_keywords'];
+      const provenanceKeys = ['data_source_url', 'last_verified_at'];
+      let savePayload = payload;
+      let error = null;
 
-      let error;
-      if (editingId) {
-        const { error: err } = await supabase
-          .from('colleges')
-          .update(payload)
-          .eq('id', editingId);
-        error = err;
+      // Keep the admin usable while deployments are rolling out: Supabase rejects
+      // unknown columns before writing, so it is safe to retry without only the
+      // optional field group whose migration has not been applied yet.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const result = editingId
+          ? await supabase.from('colleges').update(savePayload).eq('id', editingId)
+          : await supabase.from('colleges').insert([savePayload]);
+        error = result.error;
+        if (!error) break;
 
-        if (
-          error &&
-          /meta_title|meta_description|meta_keywords/i.test(error.message || '')
-        ) {
-          seoColumnsMissing = true;
-          const { error: fallbackErr } = await supabase
-            .from('colleges')
-            .update(payloadWithoutSeo)
-            .eq('id', editingId);
-          error = fallbackErr;
-        }
-      } else {
-        const { error: err } = await supabase
-          .from('colleges')
-          .insert([payload]);
-        error = err;
+        const message = error.message || '';
+        const missingSeo = /meta_title|meta_description|meta_keywords/i.test(message);
+        const missingProvenance = /data_source_url|last_verified_at/i.test(message);
+        if (!missingSeo && !missingProvenance) break;
 
-        if (
-          error &&
-          /meta_title|meta_description|meta_keywords/i.test(error.message || '')
-        ) {
-          seoColumnsMissing = true;
-          const { error: fallbackErr } = await supabase
-            .from('colleges')
-            .insert([payloadWithoutSeo]);
-          error = fallbackErr;
-        }
+        if (missingSeo) seoColumnsMissing = true;
+        if (missingProvenance) provenanceColumnsMissing = true;
+        const keysToOmit = [
+          ...(seoColumnsMissing ? seoKeys : []),
+          ...(provenanceColumnsMissing ? provenanceKeys : []),
+        ];
+        savePayload = Object.fromEntries(
+          Object.entries(payload).filter(([key]) => !keysToOmit.includes(key))
+        );
       }
 
       if (error) throw error;
@@ -409,6 +404,13 @@ const AdminColleges = () => {
           variant: 'destructive',
           title: 'SEO fields not saved',
           description: 'Run SQL migration to add meta_title/meta_description/meta_keywords columns in colleges table.',
+        });
+      }
+      if (provenanceColumnsMissing && hasProvenance) {
+        toast({
+          variant: 'destructive',
+          title: 'Verification fields not saved',
+          description: 'Run the content provenance migration to add data_source_url and last_verified_at.',
         });
       }
       fetchColleges(debouncedSearch);
@@ -510,6 +512,10 @@ const AdminColleges = () => {
       meta_title: college.meta_title || '',
       meta_description: college.meta_description || '',
       meta_keywords: college.meta_keywords || '',
+      data_source_url: college.data_source_url || '',
+      last_verified_at: college.last_verified_at
+        ? String(college.last_verified_at).slice(0, 10)
+        : '',
 
       images: parsedImages,
       video_url: college.video_url || '',
@@ -778,6 +784,36 @@ const AdminColleges = () => {
                     onChange={e => setFormData({ ...formData, meta_description: e.target.value })}
                     placeholder="Custom description for search snippets (optional)"
                   />
+                </div>
+
+                <div className="border p-4 rounded bg-blue-50/60 space-y-3">
+                  <div>
+                    <h3 className="font-semibold text-gray-800">Information source & verification</h3>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Use the college's official website or another primary source. These details are shown publicly.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Official / source URL</label>
+                      <input
+                        type="url"
+                        className="w-full p-2 border rounded"
+                        value={formData.data_source_url}
+                        onChange={e => setFormData({ ...formData, data_source_url: e.target.value })}
+                        placeholder="https://college.edu/"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Last verified date</label>
+                      <input
+                        type="date"
+                        className="w-full p-2 border rounded bg-white"
+                        value={formData.last_verified_at}
+                        onChange={e => setFormData({ ...formData, last_verified_at: e.target.value })}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div>

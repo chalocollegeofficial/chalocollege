@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>How to Choose the Right Course for Your Career - Aao College Blog</title>
     <meta name="description" content="Confused about which course to pick? Learn how to align your interests and skills with the right academic path." data-react-helmet="true" />
-    <meta name="keywords" content="How to Choose the Right Course for Your Career, college admission blog, career guidance, aao college, college admissions, college counseling, college search india, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -246,11 +220,14 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:description" content="Confused about which course to pick? Learn how to align your interests and skills with the right academic path." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/blog/how-to-choose-the-right-course-for-your-career/2a65cb01-d1dd-4c68-8dab-d4eb02d9e19a" data-react-helmet="true" />
     <meta property="og:image" content="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&amp;fit=crop&amp;q=80&amp;w=1000" data-react-helmet="true" />
+    <meta property="og:image:alt" content="How to Choose the Right Course for Your Career - Aao College Blog preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="How to Choose the Right Course for Your Career - Aao College Blog" data-react-helmet="true" />
     <meta name="twitter:description" content="Confused about which course to pick? Learn how to align your interests and skills with the right academic path." data-react-helmet="true" />
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&amp;fit=crop&amp;q=80&amp;w=1000" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"Article","headline":"How to Choose the Right Course for Your Career","description":"Confused about which course to pick? Learn how to align your interests and skills with the right academic path.","author":{"@type":"Person","name":"Aao College"},"datePublished":"2025-11-02T21:46:01.829823+00:00","dateModified":"2025-11-02T21:46:01.829823+00:00","mainEntityOfPage":"https://aaocollege.com/blog/how-to-choose-the-right-course-for-your-career/2a65cb01-d1dd-4c68-8dab-d4eb02d9e19a","image":"https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=1000"}</script>
+    <meta name="twitter:image:alt" content="How to Choose the Right Course for Your Career - Aao College Blog preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"Article","headline":"How to Choose the Right Course for Your Career","description":"Confused about which course to pick? Learn how to align your interests and skills with the right academic path.","author":{"@type":"Person","name":"Aao College","url":"https://aaocollege.com/authors/aao-college-team"},"publisher":{"@type":"Organization","@id":"https://aaocollege.com/#organization","name":"Aao College","url":"https://aaocollege.com","logo":{"@type":"ImageObject","url":"https://aaocollege.com/nobglogo.png"}},"datePublished":"2025-11-02T21:46:01.829823+00:00","dateModified":"2025-11-02T21:46:01.829823+00:00","mainEntityOfPage":{"@type":"WebPage","@id":"https://aaocollege.com/blog/how-to-choose-the-right-course-for-your-career/2a65cb01-d1dd-4c68-8dab-d4eb02d9e19a"},"image":"https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=1000"}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://aaocollege.com/blog"},{"@type":"ListItem","position":3,"name":"How to Choose the Right Course for Your Career","item":"https://aaocollege.com/blog/how-to-choose-the-right-course-for-your-career/2a65cb01-d1dd-4c68-8dab-d4eb02d9e19a"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,12 +261,16 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-meta">By Aao College · 3/11/2025</p>
       <p class="seo-lead">Confused about which course to pick? Learn how to align your interests and skills with the right academic path.</p>
       <section><h2>Article</h2><p>Choosing the right course is a pivotal decision that shapes your future career. Begin by assessing your interests, strengths, and long-term goals. Research the curriculum and career prospects of various courses. Consider talking to career counselors or professionals in the field to gain insights. Don’t just follow trends; choose a path that resonates with your passion and aptitude. Remember, a well-chosen course is the foundation of a fulfilling professional journey.</p></section>
+      
+      <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

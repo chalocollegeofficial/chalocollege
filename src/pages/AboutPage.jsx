@@ -75,7 +75,18 @@ const AboutPage = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                <img alt="About Aao College team" className="rounded-2xl shadow-xl" src="https://images.unsplash.com/photo-1562942668-ccd9a1f2ffc6" />
+                <img
+                  src="https://images.unsplash.com/photo-1562942668-ccd9a1f2ffc6?auto=format&fit=crop&w=1200&h=800&q=80"
+                  srcSet="https://images.unsplash.com/photo-1562942668-ccd9a1f2ffc6?auto=format&fit=crop&w=640&h=427&q=75 640w, https://images.unsplash.com/photo-1562942668-ccd9a1f2ffc6?auto=format&fit=crop&w=960&h=640&q=80 960w, https://images.unsplash.com/photo-1562942668-ccd9a1f2ffc6?auto=format&fit=crop&w=1200&h=800&q=80 1200w"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  alt="Aao College counselors helping students plan their education"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  className="w-full h-auto rounded-2xl shadow-xl"
+                />
               </motion.div>
 
               <motion.div

@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Spectrum Institute of Pharmaceutical Sciences - Courses, Fees &amp; Admission | Aao College</title>
     <meta name="description" content="Explore admissions, courses, fees, and placements for Spectrum Institute of Pharmaceutical Sciences in Greater Noida." data-react-helmet="true" />
-    <meta name="keywords" content="Spectrum Institute of Pharmaceutical Sciences, Spectrum Institute of Pharmaceutical Sciences Greater Noida, college admission, college fees, college courses, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -245,12 +219,15 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:title" content="Spectrum Institute of Pharmaceutical Sciences - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta property="og:description" content="Explore admissions, courses, fees, and placements for Spectrum Institute of Pharmaceutical Sciences in Greater Noida." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0" data-react-helmet="true" />
-    <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771785791380-iwtsn6.jpg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Spectrum Institute of Pharmaceutical Sciences - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Spectrum Institute of Pharmaceutical Sciences - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore admissions, courses, fees, and placements for Spectrum Institute of Pharmaceutical Sciences in Greater Noida." data-react-helmet="true" />
-    <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Spectrum Institute of Pharmaceutical Sciences","description":"Explore admissions, courses, fees, and placements for Spectrum Institute of Pharmaceutical Sciences in Greater Noida.","url":"https://aaocollege.com/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0","address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <meta name="twitter:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771785791380-iwtsn6.jpg" data-react-helmet="true" />
+    <meta name="twitter:image:alt" content="Spectrum Institute of Pharmaceutical Sciences - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Spectrum Institute of Pharmaceutical Sciences","description":"Explore admissions, courses, fees, and placements for Spectrum Institute of Pharmaceutical Sciences in Greater Noida.","url":"https://aaocollege.com/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0","image":["https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771785791380-iwtsn6.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771785791381-1w6npo.jpg"],"address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"Spectrum Institute of Pharmaceutical Sciences","item":"https://aaocollege.com/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,6 +261,7 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-lead">Spectrum Institute of Pharmaceutical Science and Research (SIPSAR), established in 2008 under Delhi International Educational Society, is a pharmacy institute in Knowledge Park-I, Greater Noida offering D.Pharm, B.Pharm and M.Pharm with approvals/affiliations through AICTE/PCI and AKTU/UPBTE as applicable.</p>
       <ul class="seo-facts"><li><strong>Location:</strong> Greater Noida, Uttar Pradesh</li><li><strong>College type:</strong> Private</li><li><strong>Affiliation:</strong> NAAC A+, UGC, AICTE, PCI, AKTU, UPBTE (BTEUP)</li><li><strong>Fee range:</strong> ₹71,750 – ₹91,750 per year</li><li><strong>Ranking:</strong> N/A</li></ul>
       <section><h2>About Spectrum Institute of Pharmaceutical Sciences</h2><p>Spectrum Institute of Pharmaceutical Science and Research (SIPSAR) was established in 2008 under the aegis of Delhi International Educational Society and is located in Knowledge Park-I, Greater Noida (near Pari Chowk metro area). The institute offers pharmacy programs—D.Pharm, B.Pharm and M.Pharm—with course-wise approvals/affiliations stated through bodies like AICTE/PCI and universities/boards like AKTU and UPBTE (as applicable). As per the institute’s message and pages, the campus emphasizes infrastructure support such as laboratories, a library and a placement cell, along with training sessions, guest lectures, seminars, workshops and student activities.</p></section>
+      
       <section>
         <h2>Courses at Spectrum Institute of Pharmaceutical Sciences</h2>
         <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
@@ -291,22 +269,40 @@ if (window.navigation && window.self !== window.top) {
         
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0/courses/pharmacy-ug-0">Pharmacy</a></h2>
+          <h2><a href="/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0/courses/pharmacy-ug-0">Pharmacy (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>2 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0/courses/pharmacy-pg-1">Pharmacy</a></h2>
+          <h2><a href="/colleges/spectrum-institute-of-pharmaceutical-sciences-9wda2uc96o7glvi0yag85uae0/courses/pharmacy-pg-1">Pharmacy (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>1 specialization listed</p>
         </article>
   </div>
       </section>
+      <section><h2>Compare with related college guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida">Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">53 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/pharmacy/colleges">Pharmacy Colleges</a></h2>
+          <p class="seo-meta">23 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/pharmacy">Pharmacy Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">21 colleges</p>
+          
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

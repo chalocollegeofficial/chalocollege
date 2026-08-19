@@ -8,6 +8,7 @@ import { notifyAdminNewLead } from '@/utils/emailService';
 import { toast } from '@/components/ui/use-toast';
 import { validateCourse, validatePhone, validateName, validateEmail, handleNumericInput } from '@/utils/validation';
 import { cn } from '@/lib/utils';
+import { trackCounselingEnquiryConversion } from '@/lib/analytics';
 import { useSubmissionLock } from '@/utils/useSubmissionLock';
 const LeadPopup = ({
   isOpen,
@@ -112,6 +113,10 @@ const LeadPopup = ({
       if (data && data.length > 0) {
         notifyAdminNewLead(data[0]);
       }
+      trackCounselingEnquiryConversion({
+        source,
+        collegeId: targetCollege || undefined,
+      });
       toast({
         title: "Request Received! 🎓",
         description: "Our expert counselors will connect with you shortly.",

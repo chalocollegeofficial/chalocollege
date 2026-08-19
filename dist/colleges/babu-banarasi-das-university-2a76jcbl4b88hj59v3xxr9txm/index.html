@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Babu Banarasi Das University - Courses, Fees &amp; Admission | Aao College</title>
     <meta name="description" content="Explore admissions, courses, fees, and placements for Babu Banarasi Das University in Lucknow." data-react-helmet="true" />
-    <meta name="keywords" content="Babu Banarasi Das University, Babu Banarasi Das University Lucknow, college admission, college fees, college courses, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -245,12 +219,15 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:title" content="Babu Banarasi Das University - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta property="og:description" content="Explore admissions, courses, fees, and placements for Babu Banarasi Das University in Lucknow." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm" data-react-helmet="true" />
-    <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344408516-xo2du.jfif" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Babu Banarasi Das University - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Babu Banarasi Das University - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore admissions, courses, fees, and placements for Babu Banarasi Das University in Lucknow." data-react-helmet="true" />
-    <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Babu Banarasi Das University","description":"Explore admissions, courses, fees, and placements for Babu Banarasi Das University in Lucknow.","url":"https://aaocollege.com/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm","address":{"@type":"PostalAddress","addressLocality":"Lucknow","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <meta name="twitter:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344408516-xo2du.jfif" data-react-helmet="true" />
+    <meta name="twitter:image:alt" content="Babu Banarasi Das University - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Babu Banarasi Das University","description":"Explore admissions, courses, fees, and placements for Babu Banarasi Das University in Lucknow.","url":"https://aaocollege.com/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm","image":["https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344408516-xo2du.jfif","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344421700-zk793.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344421701-70d5au.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344421701-vlhg7r.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771344421702-2o9ix.jpg"],"address":{"@type":"PostalAddress","addressLocality":"Lucknow","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"Babu Banarasi Das University","item":"https://aaocollege.com/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,6 +261,7 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-lead">Babu Banarasi Das University (BBDU) is a state private university in Lucknow (BBD City, Ayodhya Road), offering multidisciplinary UG/PG and doctoral programs across Engineering, Management, Law, Pharmacy, Architecture, Computer Applications, Allied Health and more.</p>
       <ul class="seo-facts"><li><strong>Location:</strong> Lucknow, Uttar Pradesh</li><li><strong>College type:</strong> Private</li><li><strong>Affiliation:</strong> UGC, AICTE, BCI, PCI, DCI, COA</li><li><strong>Fee range:</strong> 65.5K – ₹1.71L / year</li><li><strong>Ranking:</strong> N/A</li></ul>
       <section><h2>About Babu Banarasi Das University</h2><p>Babu Banarasi Das University (BBDU) , located at BBD City on Ayodhya Road , Lucknow , is a multidisciplinary private university offering UG, PG and doctoral programs across Engineering, Management, Legal Studies, Pharmacy, Architecture &amp;amp; Planning, Computer Applications, Hotel Management, Allied Health Sciences, Mass Communication, Education and other domains. The university highlights a student-focused campus experience with dedicated academic spaces and a wide set of support facilities, including residential facilities, sports &amp;amp; recreation, cafeterias/food courts, on-campus dental facilities, banking facility, AI labs/incubation support and a media center. For academics and innovation, BBDU also showcases technology enablement such as campus Wi-Fi, computer labs and innovation hubs (as described in its campus infrastructure listings).</p></section>
+      
       <section>
         <h2>Courses at Babu Banarasi Das University</h2>
         <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
@@ -291,62 +269,108 @@ if (window.navigation && window.self !== window.top) {
         
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/btech-engineering-ug-0">B.Tech Engineering</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/btech-engineering-ug-0">B.Tech Engineering (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>4 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-ug-1">BBA</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-ug-1">BBA (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>3 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bcom-hons-ug-2">B.Com (Hons.)</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bcom-hons-ug-2">B.Com (Hons.) (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bca-ug-3">BCA</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bca-ug-3">BCA (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>3 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bpharm-ug-4">B.Pharm</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bpharm-ug-4">B.Pharm (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-optometry-ug-5">Bachelor of Optometry</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-optometry-ug-5">Bachelor of Optometry (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-science-honors-medical-laboratory-technology-ug-6">Bachelor of Science (Honors) (Medical Laboratory Technology)</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-science-honors-medical-laboratory-technology-ug-6">Bachelor of Science (Honors) (Medical Laboratory Technology) (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-anesthesia-and-operation-theatre-technology-ug-7">Bachelor in Anesthesia and Operation Theatre Technology</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-anesthesia-and-operation-theatre-technology-ug-7">Bachelor in Anesthesia and Operation Theatre Technology (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-medical-radiology-and-imaging-technology-ug-8">Bachelor in Medical Radiology and Imaging Technology</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-medical-radiology-and-imaging-technology-ug-8">Bachelor in Medical Radiology and Imaging Technology (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-physiotherapy-ug-9">Bachelor of Physiotherapy</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-physiotherapy-ug-9">Bachelor of Physiotherapy (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-hotel-management-catering-technology-ug-10">Bachelor of Hotel Management &amp; Catering Technology</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-hotel-management-catering-technology-ug-10">Bachelor of Hotel Management &amp; Catering Technology (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-architecture-barch-ug-11">Bachelor of Architecture (B.Arch)</a></h2>
+          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-architecture-barch-ug-11">Bachelor of Architecture (B.Arch) (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article>
   </div>
       </section>
+      <section><h2>Compare with related college guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges-in/lucknow">Colleges in Lucknow</a></h2>
+          <p class="seo-meta">5 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/business-commerce/colleges">Business &amp; Commerce Colleges</a></h2>
+          <p class="seo-meta">47 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/computer-application/colleges">Computer Application Colleges</a></h2>
+          <p class="seo-meta">35 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/engineering-technology/colleges">Engineering &amp; Technology Colleges</a></h2>
+          <p class="seo-meta">32 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/pharmacy/colleges">Pharmacy Colleges</a></h2>
+          <p class="seo-meta">23 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/law/colleges">Law Colleges</a></h2>
+          <p class="seo-meta">18 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/design/colleges">Design Courses Colleges</a></h2>
+          <p class="seo-meta">6 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/lucknow/business-commerce">Business &amp; Commerce Colleges in Lucknow</a></h2>
+          <p class="seo-meta">4 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/lucknow/computer-application">Computer Application Colleges in Lucknow</a></h2>
+          <p class="seo-meta">4 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/lucknow/engineering-technology">Engineering &amp; Technology Colleges in Lucknow</a></h2>
+          <p class="seo-meta">4 colleges</p>
+          
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

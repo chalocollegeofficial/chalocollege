@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -234,8 +209,7 @@ if (window.navigation && window.self !== window.top) {
 }
 </script>
     <title>Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College</title>
-    <meta name="description" content="Discover verified PG and hostel options near top colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
-    <meta name="keywords" content="pg near college, student pg, hostel near college, pg listing, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
+    <meta name="description" content="Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -243,13 +217,17 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:site_name" content="Aao College" data-react-helmet="true" />
     <meta property="og:type" content="website" data-react-helmet="true" />
     <meta property="og:title" content="Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College" data-react-helmet="true" />
-    <meta property="og:description" content="Discover verified PG and hostel options near top colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
+    <meta property="og:description" content="Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/get-pg" data-react-helmet="true" />
     <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College preview" data-react-helmet="true" />
+    <meta property="og:image:width" content="1200" data-react-helmet="true" />
+    <meta property="og:image:height" content="630" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College" data-react-helmet="true" />
-    <meta name="twitter:description" content="Discover verified PG and hostel options near top colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
+    <meta name="twitter:description" content="Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
     <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta name="twitter:image:alt" content="Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College preview" data-react-helmet="true" />
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -276,12 +254,12 @@ if (window.navigation && window.self !== window.top) {
     <main>
   <article class="seo-page">
     <h1>Find student PG and hostel options</h1>
-    <p class="seo-lead">Discover verified PG and hostel options near top colleges with room types, rent range, facilities, and quick enquiry support.</p>
+    <p class="seo-lead">Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support.</p>
     
     
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/get-pg">kaju PG</a></h2>
+          <h2><a href="/get-pg/kaju-pg-chandigarh-38xh5w8igftclnlbjr2m52ozp">kaju PG</a></h2>
           <p class="seo-meta">Chandigarh · Single/Double · 5000 -10000</p>
           <p>Find details for kaju PG in Chandigarh. View rent, room type, facilities, and enquiry support.</p>
         </article>
@@ -292,6 +270,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

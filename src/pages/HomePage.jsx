@@ -3,7 +3,7 @@ import NewsTicker from '@/components/home/NewsTicker';
 import HeroSection from '@/components/home/HeroSection';
 import LeadPopup from '@/components/LeadPopup';
 import SeoHead from '@/components/common/SeoHead';
-import { STATIC_PAGE_SEO } from '@/lib/seo';
+import { ORGANIZATION_SCHEMA, STATIC_PAGE_SEO, WEBSITE_SCHEMA } from '@/lib/seo';
 
 /* 🔹 Lazy-loaded below-the-fold sections */
 const CourseCategoriesSection = lazy(() =>
@@ -11,6 +11,9 @@ const CourseCategoriesSection = lazy(() =>
 );
 const ServiceHighlights = lazy(() =>
   import('@/components/home/ServiceHighlights')
+);
+const ExploreCollegeGuidesSection = lazy(() =>
+  import('@/components/home/ExploreCollegeGuidesSection')
 );
 const EMICalculatorSection = lazy(() =>
   import('@/components/home/EMICalculatorSection')
@@ -48,10 +51,8 @@ const HomePage = () => {
         description={pageSeo.description}
         keywords={pageSeo.keywords}
         canonicalPath={pageSeo.canonicalPath}
-      >
-        {/* 🔥 Preload Hero Image for LCP */}
-        <link rel="preload" as="image" href="/hero.webp" />
-      </SeoHead>
+        jsonLd={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA]}
+      />
 
       <div className="bg-gradient-to-b from-blue-50 to-white">
         {/* ✅ News ticker below navbar */}
@@ -63,6 +64,7 @@ const HomePage = () => {
         {/* ⬇️ Below-the-fold content */}
         <Suspense fallback={null}>
           <CourseCategoriesSection />
+          <ExploreCollegeGuidesSection />
           <ServiceHighlights />
           <EMICalculatorSection />
           <SuccessStoriesSection />

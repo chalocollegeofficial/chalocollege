@@ -130,13 +130,28 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="relative"
           >
-            <img alt="Students celebrating college admission" className="rounded-2xl shadow-2xl" src="/hero.webp" />
+            <img
+              src="/hero-1280.webp"
+              srcSet="/hero-640.webp 640w, /hero-1280.webp 1280w"
+              sizes="(min-width: 768px) 50vw, 100vw"
+              alt="Students celebrating after receiving college admission guidance"
+              width="1280"
+              height="698"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              className="w-full h-auto rounded-2xl shadow-2xl"
+            />
             <div className="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-4 hidden md:block">
               <div className="flex items-center space-x-3">
                 <div className="bg-blue-100 rounded-lg">
                   <img 
-                    src="/nobglogo.png" 
+                    src="/nobglogo-128.webp"
                     alt="Aao College Logo small icon" 
+                    width="56"
+                    height="56"
+                    loading="eager"
+                    decoding="async"
                     className="h-14 w-14 object-contain" 
                   />
                 </div>

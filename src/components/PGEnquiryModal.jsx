@@ -5,6 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Loader2 } from 'lucide-react';
 import { validateCity, validateName, validateEmail, validatePhone, handleNumericInput } from '@/utils/validation';
+import { trackPgEnquiryConversion } from '@/lib/analytics';
 
 const PGEnquiryModal = ({ isOpen, onClose, prefillLocation = '', selectedPg = null }) => {
   const { toast } = useToast();
@@ -114,6 +115,12 @@ const PGEnquiryModal = ({ isOpen, onClose, prefillLocation = '', selectedPg = nu
         const { error: error2 } = await supabase.from('pg_enquiries').insert([fallback]);
         if (error2) throw error2;
       }
+
+      trackPgEnquiryConversion({
+        source: selectedPg ? 'pg_listing_modal' : 'pg_search_modal',
+        listingId: selectedPg?.id,
+        city: selectedPg?.location || prefillLocation || undefined,
+      });
 
       toast({
         title: "Enquiry Sent!",

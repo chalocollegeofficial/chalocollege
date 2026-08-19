@@ -62,11 +62,14 @@ const SuccessStoriesSection = () => {
           <img
             src={
               story.photo_url ||
-              'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80'
+              'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=128&h=128&q=75'
             }
             alt={story.student_name}
+            width="64"
+            height="64"
             className="w-16 h-16 rounded-full object-cover border-2 border-green-100"
             loading="lazy"
+            decoding="async"
           />
           <div>
             <h3 className="font-bold text-gray-900">{story.student_name}</h3>

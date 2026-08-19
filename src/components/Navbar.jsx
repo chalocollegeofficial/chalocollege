@@ -26,8 +26,12 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center space-x-2 group">
             <img
-              src="/nobglogo.png"
+              src="/nobglogo-128.webp"
               alt="Aao College Logo"
+              width="64"
+              height="64"
+              loading="eager"
+              decoding="async"
               className="h-16 w-16 object-contain"
             />
             <span className="text-2xl font-bold">

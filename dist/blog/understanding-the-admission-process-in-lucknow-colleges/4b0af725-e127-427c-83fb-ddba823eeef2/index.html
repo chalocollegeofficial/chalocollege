@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Understanding the Admission Process in Lucknow Colleges - Aao College Blog</title>
     <meta name="description" content="A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs." data-react-helmet="true" />
-    <meta name="keywords" content="Understanding the Admission Process in Lucknow Colleges, college admission blog, career guidance, aao college, college admissions, college counseling, college search india, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -246,11 +220,14 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:description" content="A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/blog/understanding-the-admission-process-in-lucknow-colleges/4b0af725-e127-427c-83fb-ddba823eeef2" data-react-helmet="true" />
     <meta property="og:image" content="https://images.unsplash.com/photo-1592247945554-c4a7c1879574?auto=format&amp;fit=crop&amp;q=80&amp;w=1000" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Understanding the Admission Process in Lucknow Colleges - Aao College Blog preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Understanding the Admission Process in Lucknow Colleges - Aao College Blog" data-react-helmet="true" />
     <meta name="twitter:description" content="A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs." data-react-helmet="true" />
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1592247945554-c4a7c1879574?auto=format&amp;fit=crop&amp;q=80&amp;w=1000" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"Article","headline":"Understanding the Admission Process in Lucknow Colleges","description":"A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs.","author":{"@type":"Person","name":"Aao College"},"datePublished":"2025-11-04T21:46:01.829823+00:00","dateModified":"2025-11-04T21:46:01.829823+00:00","mainEntityOfPage":"https://aaocollege.com/blog/understanding-the-admission-process-in-lucknow-colleges/4b0af725-e127-427c-83fb-ddba823eeef2","image":"https://images.unsplash.com/photo-1592247945554-c4a7c1879574?auto=format&fit=crop&q=80&w=1000"}</script>
+    <meta name="twitter:image:alt" content="Understanding the Admission Process in Lucknow Colleges - Aao College Blog preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"Article","headline":"Understanding the Admission Process in Lucknow Colleges","description":"A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs.","author":{"@type":"Person","name":"Aao College","url":"https://aaocollege.com/authors/aao-college-team"},"publisher":{"@type":"Organization","@id":"https://aaocollege.com/#organization","name":"Aao College","url":"https://aaocollege.com","logo":{"@type":"ImageObject","url":"https://aaocollege.com/nobglogo.png"}},"datePublished":"2025-11-04T21:46:01.829823+00:00","dateModified":"2025-11-04T21:46:01.829823+00:00","mainEntityOfPage":{"@type":"WebPage","@id":"https://aaocollege.com/blog/understanding-the-admission-process-in-lucknow-colleges/4b0af725-e127-427c-83fb-ddba823eeef2"},"image":"https://images.unsplash.com/photo-1592247945554-c4a7c1879574?auto=format&fit=crop&q=80&w=1000"}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://aaocollege.com/blog"},{"@type":"ListItem","position":3,"name":"Understanding the Admission Process in Lucknow Colleges","item":"https://aaocollege.com/blog/understanding-the-admission-process-in-lucknow-colleges/4b0af725-e127-427c-83fb-ddba823eeef2"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,12 +261,16 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-meta">By Aao College · 5/11/2025</p>
       <p class="seo-lead">A comprehensive guide to navigating the admission landscape of top colleges in the City of Nawabs.</p>
       <section><h2>Article</h2><p>Lucknow, known for its rich culture, is also a significant center for education. The admission process in Lucknow colleges can vary, often involving entrance exams or merit-based selection. Prospective students should stay updated on notification dates for universities like Lucknow University or AKTU affiliated colleges. Understanding the counseling process, document verification, and fee structures is crucial. This guide breaks down the steps to ensure a smooth admission experience in this historic city.</p></section>
+      
+      <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

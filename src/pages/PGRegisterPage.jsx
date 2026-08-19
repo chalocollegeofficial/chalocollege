@@ -345,7 +345,15 @@ const PGRegisterPage = () => {
                       <div className="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-3">
                         {formData.images.map((url, idx) => (
                           <div key={idx} className="relative group">
-                            <img src={url} alt="" className="h-24 w-full rounded-lg object-cover border" />
+                            <img
+                              src={url}
+                              alt={`PG listing photo preview ${idx + 1}`}
+                              width="320"
+                              height="192"
+                              loading="lazy"
+                              decoding="async"
+                              className="h-24 w-full rounded-lg object-cover border"
+                            />
                             <button
                               type="button"
                               onClick={() => removeImage(idx)}

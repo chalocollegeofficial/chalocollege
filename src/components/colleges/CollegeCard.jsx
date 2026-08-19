@@ -7,13 +7,15 @@ import ImageGallery from '@/components/common/ImageGallery';
 import { useSubmissionLock } from '@/utils/useSubmissionLock';
 import { createCollegeSlug } from '@/utils/slug';
 import { getCollegeCourseNames } from '@/lib/courseCategories';
+import { trackCollegeDetailClick } from '@/lib/analytics';
 
 const CollegeCard = ({ college }) => {
   const navigate = useNavigate();
   const [showLeadPopup, setShowLeadPopup] = useState(false);
   const { hasSubmitted } = useSubmissionLock('lead-global', 180);
   const displayCourses = getCollegeCourseNames(college).slice(0, 4);
-  const collegePath = `/colleges/${createCollegeSlug(college)}`;
+  const collegeSlug = createCollegeSlug(college);
+  const collegePath = `/colleges/${collegeSlug}`;
 
   const formatCategory = (value) => {
     if (!value) return 'N/A';
@@ -31,7 +33,9 @@ const CollegeCard = ({ college }) => {
       .join(' ');
   };
 
-  const handleViewDetails = () => {
+  const handleViewDetails = (source = 'college_card_cta') => {
+    trackCollegeDetailClick({ collegeId: college.id, collegeSlug, source });
+
     const legacyFlag =
       localStorage.getItem('leadSubmitted') === 'true' ||
       sessionStorage.getItem('leadSubmitted') === 'true';
@@ -51,16 +55,29 @@ const CollegeCard = ({ college }) => {
             className="md:col-span-1 cursor-pointer relative"
             onClick={(e) => {
               if (e.target.closest('button') || e.target.closest('a')) return;
-              handleViewDetails();
+              handleViewDetails('college_card_image');
             }}
           >
-            <ImageGallery images={college.images} alt={`${college.college_name} campus`} className="h-full min-h-[200px]" />
+            <ImageGallery
+              images={college.images}
+              alt={`${college.college_name} campus`}
+              className="h-full min-h-[200px]"
+              sizes="(min-width: 768px) 33vw, 100vw"
+            />
           </div>
 
           <div className="md:col-span-2 p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <Link to={collegePath} className="block">
+                <Link
+                  to={collegePath}
+                  className="block"
+                  onClick={() => trackCollegeDetailClick({
+                    collegeId: college.id,
+                    collegeSlug,
+                    source: 'college_card_title',
+                  })}
+                >
                   <h3 className="text-2xl font-bold text-gray-900 mb-2 hover:text-blue-600 transition-colors">
                     {college.college_name}
                   </h3>
@@ -124,7 +141,7 @@ const CollegeCard = ({ college }) => {
             </div>
 
             <div className="flex flex-wrap gap-3 items-center">
-              <Button onClick={handleViewDetails} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={() => handleViewDetails('college_card_cta')} className="bg-blue-600 hover:bg-blue-700">
                 View Details
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>

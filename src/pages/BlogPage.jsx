@@ -98,8 +98,12 @@ const BlogPage = () => {
               >
                 <div className="h-48 overflow-hidden">
                   <img 
-                    src={post.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80"} 
+                    src={post.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=640&h=384&q=80"}
                     alt={post.title}
+                    width="640"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>

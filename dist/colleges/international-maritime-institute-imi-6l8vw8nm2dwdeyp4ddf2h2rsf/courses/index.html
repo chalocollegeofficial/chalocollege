@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>International Maritime Institute (IMI) Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at International Maritime Institute (IMI). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
-    <meta name="keywords" content="International Maritime Institute (IMI), International Maritime Institute (IMI) Greater Noida, college admission, college fees, college courses, International Maritime Institute (IMI) courses, International Maritime Institute (IMI) fees, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -246,11 +220,16 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:description" content="Explore courses and fees at International Maritime Institute (IMI). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses" data-react-helmet="true" />
     <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="International Maritime Institute (IMI) Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <meta property="og:image:width" content="1200" data-react-helmet="true" />
+    <meta property="og:image:height" content="630" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="International Maritime Institute (IMI) Courses &amp; Fees | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore courses and fees at International Maritime Institute (IMI). Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"International Maritime Institute (IMI) courses","itemListElement":[{"@type":"ListItem","position":1,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diploma-in-nautical-science-ug-0"},{"@type":"ListItem","position":2,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/btech-marine-degree-course-ug-1"},{"@type":"ListItem","position":3,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/graduate-mechanical-engineer-gme-in-marine-engineering-ug-2"},{"@type":"ListItem","position":4,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/electro-technical-officers-eto-course-ug-3"},{"@type":"ListItem","position":5,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/certificate-course-in-maritime-catering-ccmc-ug-4"},{"@type":"ListItem","position":6,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/gp-rating-course-ug-5"},{"@type":"ListItem","position":7,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-oil-and-chemical-tanker-cargo-operation-pg-6"},{"@type":"ListItem","position":8,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/vertical-integration-course-for-trainers-vict-pg-7"},{"@type":"ListItem","position":9,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/security-training-for-seafarers-with-designated-security-duties-stsdsd-pg-8"},{"@type":"ListItem","position":10,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-2-preparatory-pg-9"},{"@type":"ListItem","position":11,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-1-preparatory-pg-10"},{"@type":"ListItem","position":12,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diesel-engine-combustion-gas-simulator-course-for-meo-class-1-pg-11"},{"@type":"ListItem","position":13,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-management-level-meo-class-2-pg-12"},{"@type":"ListItem","position":14,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-operational-level-meo-class-4-pg-13"},{"@type":"ListItem","position":15,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-ships-using-fuels-covered-within-the-igf-code-pg-14"},{"@type":"ListItem","position":16,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-training-for-ships-using-fuels-covered-within-the-igf-code-aigf-pg-15"},{"@type":"ListItem","position":17,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/medical-first-aid-mfa-pg-16"},{"@type":"ListItem","position":18,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/ship-security-officer-sso-pg-17"},{"@type":"ListItem","position":19,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-and-updating-training-course-for-all-engineers-ruce-pg-18"},{"@type":"ListItem","position":20,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/aecs-course-pg-19"},{"@type":"ListItem","position":21,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/revalidation-training-course-for-masters-deck-pg-20"},{"@type":"ListItem","position":22,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-fire-fighting-pg-21"},{"@type":"ListItem","position":23,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-advanced-fire-fighting-pg-22"},{"@type":"ListItem","position":24,"url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/2nd-mate-function-foreign-going-competency-course-pg-23"}]}</script>
+    <meta name="twitter:image:alt" content="International Maritime Institute (IMI) Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"International Maritime Institute (IMI)","item":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf"},{"@type":"ListItem","position":4,"name":"Courses","item":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses"}]}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"International Maritime Institute (IMI) courses","itemListElement":[{"@type":"ListItem","position":1,"name":"Diploma in Nautical Science (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diploma-in-nautical-science-ug-0"},{"@type":"ListItem","position":2,"name":"B.Tech (Marine) – Degree Course (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/btech-marine-degree-course-ug-1"},{"@type":"ListItem","position":3,"name":"Graduate Mechanical Engineer (GME) in Marine Engineering (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/graduate-mechanical-engineer-gme-in-marine-engineering-ug-2"},{"@type":"ListItem","position":4,"name":"Electro-Technical Officers (ETO) Course (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/electro-technical-officers-eto-course-ug-3"},{"@type":"ListItem","position":5,"name":"Certificate Course in Maritime Catering (CCMC) (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/certificate-course-in-maritime-catering-ccmc-ug-4"},{"@type":"ListItem","position":6,"name":"GP Rating Course (UG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/gp-rating-course-ug-5"},{"@type":"ListItem","position":7,"name":"BASIC TRAINING FOR OIL AND CHEMICAL TANKER CARGO OPERATION (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-oil-and-chemical-tanker-cargo-operation-pg-6"},{"@type":"ListItem","position":8,"name":"VERTICAL INTEGRATION COURSE FOR TRAINERS (VICT) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/vertical-integration-course-for-trainers-vict-pg-7"},{"@type":"ListItem","position":9,"name":"SECURITY TRAINING FOR SEAFARERS WITH DESIGNATED SECURITY DUTIES (STSDSD) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/security-training-for-seafarers-with-designated-security-duties-stsdsd-pg-8"},{"@type":"ListItem","position":10,"name":"MEO CLASS 2 PREPARATORY (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-2-preparatory-pg-9"},{"@type":"ListItem","position":11,"name":"MEO CLASS 1 PREPARATORY (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-1-preparatory-pg-10"},{"@type":"ListItem","position":12,"name":"DIESEL ENGINE COMBUSTION GAS SIMULATOR COURSE FOR MEO CLASS 1 (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diesel-engine-combustion-gas-simulator-course-for-meo-class-1-pg-11"},{"@type":"ListItem","position":13,"name":"ENGINE ROOM SIMULATOR – MANAGEMENT LEVEL MEO CLASS 2 (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-management-level-meo-class-2-pg-12"},{"@type":"ListItem","position":14,"name":"ENGINE ROOM SIMULATOR – OPERATIONAL LEVEL MEO CLASS 4 (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-operational-level-meo-class-4-pg-13"},{"@type":"ListItem","position":15,"name":"Basic Training For Ships Using Fuels Covered Within The IGF Code (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-ships-using-fuels-covered-within-the-igf-code-pg-14"},{"@type":"ListItem","position":16,"name":"Advanced Training For Ships Using Fuels Covered Within The IGF Code (AIGF) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-training-for-ships-using-fuels-covered-within-the-igf-code-aigf-pg-15"},{"@type":"ListItem","position":17,"name":"MEDICAL FIRST AID (MFA) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/medical-first-aid-mfa-pg-16"},{"@type":"ListItem","position":18,"name":"SHIP SECURITY OFFICER (SSO) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/ship-security-officer-sso-pg-17"},{"@type":"ListItem","position":19,"name":"REFRESHER AND UPDATING TRAINING COURSE FOR ALL ENGINEERS (RUCE ) (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-and-updating-training-course-for-all-engineers-ruce-pg-18"},{"@type":"ListItem","position":20,"name":"AECS COURSE (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/aecs-course-pg-19"},{"@type":"ListItem","position":21,"name":"Revalidation Training Course For Masters & Deck (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/revalidation-training-course-for-masters-deck-pg-20"},{"@type":"ListItem","position":22,"name":"Advanced Fire Fighting (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-fire-fighting-pg-21"},{"@type":"ListItem","position":23,"name":"Refresher Advanced Fire Fighting (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-advanced-fire-fighting-pg-22"},{"@type":"ListItem","position":24,"name":"2nd Mate Function (Foreign Going) Competency Course (PG)","url":"https://aaocollege.com/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/2nd-mate-function-foreign-going-competency-course-pg-23"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -285,99 +264,99 @@ if (window.navigation && window.self !== window.top) {
     
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diploma-in-nautical-science-ug-0">Diploma in Nautical Science</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diploma-in-nautical-science-ug-0">Diploma in Nautical Science (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/btech-marine-degree-course-ug-1">B.Tech (Marine) – Degree Course</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/btech-marine-degree-course-ug-1">B.Tech (Marine) – Degree Course (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/graduate-mechanical-engineer-gme-in-marine-engineering-ug-2">Graduate Mechanical Engineer (GME) in Marine Engineering</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/graduate-mechanical-engineer-gme-in-marine-engineering-ug-2">Graduate Mechanical Engineer (GME) in Marine Engineering (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/electro-technical-officers-eto-course-ug-3">Electro-Technical Officers (ETO) Course</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/electro-technical-officers-eto-course-ug-3">Electro-Technical Officers (ETO) Course (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/certificate-course-in-maritime-catering-ccmc-ug-4">Certificate Course in Maritime Catering (CCMC)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/certificate-course-in-maritime-catering-ccmc-ug-4">Certificate Course in Maritime Catering (CCMC) (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/gp-rating-course-ug-5">GP Rating Course</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/gp-rating-course-ug-5">GP Rating Course (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-oil-and-chemical-tanker-cargo-operation-pg-6">BASIC TRAINING FOR OIL AND CHEMICAL TANKER CARGO OPERATION</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-oil-and-chemical-tanker-cargo-operation-pg-6">BASIC TRAINING FOR OIL AND CHEMICAL TANKER CARGO OPERATION (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/vertical-integration-course-for-trainers-vict-pg-7">VERTICAL INTEGRATION COURSE FOR TRAINERS (VICT)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/vertical-integration-course-for-trainers-vict-pg-7">VERTICAL INTEGRATION COURSE FOR TRAINERS (VICT) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/security-training-for-seafarers-with-designated-security-duties-stsdsd-pg-8">SECURITY TRAINING FOR SEAFARERS WITH DESIGNATED SECURITY DUTIES (STSDSD)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/security-training-for-seafarers-with-designated-security-duties-stsdsd-pg-8">SECURITY TRAINING FOR SEAFARERS WITH DESIGNATED SECURITY DUTIES (STSDSD) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-2-preparatory-pg-9">MEO CLASS 2 PREPARATORY</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-2-preparatory-pg-9">MEO CLASS 2 PREPARATORY (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-1-preparatory-pg-10">MEO CLASS 1 PREPARATORY</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/meo-class-1-preparatory-pg-10">MEO CLASS 1 PREPARATORY (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diesel-engine-combustion-gas-simulator-course-for-meo-class-1-pg-11">DIESEL ENGINE COMBUSTION GAS SIMULATOR COURSE FOR MEO CLASS 1</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/diesel-engine-combustion-gas-simulator-course-for-meo-class-1-pg-11">DIESEL ENGINE COMBUSTION GAS SIMULATOR COURSE FOR MEO CLASS 1 (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-management-level-meo-class-2-pg-12">ENGINE ROOM SIMULATOR – MANAGEMENT LEVEL MEO CLASS 2</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-management-level-meo-class-2-pg-12">ENGINE ROOM SIMULATOR – MANAGEMENT LEVEL MEO CLASS 2 (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-operational-level-meo-class-4-pg-13">ENGINE ROOM SIMULATOR – OPERATIONAL LEVEL MEO CLASS 4</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/engine-room-simulator-operational-level-meo-class-4-pg-13">ENGINE ROOM SIMULATOR – OPERATIONAL LEVEL MEO CLASS 4 (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-ships-using-fuels-covered-within-the-igf-code-pg-14">Basic Training For Ships Using Fuels Covered Within The IGF Code</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/basic-training-for-ships-using-fuels-covered-within-the-igf-code-pg-14">Basic Training For Ships Using Fuels Covered Within The IGF Code (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-training-for-ships-using-fuels-covered-within-the-igf-code-aigf-pg-15">Advanced Training For Ships Using Fuels Covered Within The IGF Code (AIGF)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-training-for-ships-using-fuels-covered-within-the-igf-code-aigf-pg-15">Advanced Training For Ships Using Fuels Covered Within The IGF Code (AIGF) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/medical-first-aid-mfa-pg-16">MEDICAL FIRST AID (MFA)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/medical-first-aid-mfa-pg-16">MEDICAL FIRST AID (MFA) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/ship-security-officer-sso-pg-17">SHIP SECURITY OFFICER (SSO)</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/ship-security-officer-sso-pg-17">SHIP SECURITY OFFICER (SSO) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-and-updating-training-course-for-all-engineers-ruce-pg-18">REFRESHER AND UPDATING TRAINING COURSE FOR ALL ENGINEERS (RUCE )</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-and-updating-training-course-for-all-engineers-ruce-pg-18">REFRESHER AND UPDATING TRAINING COURSE FOR ALL ENGINEERS (RUCE ) (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/aecs-course-pg-19">AECS COURSE</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/aecs-course-pg-19">AECS COURSE (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/revalidation-training-course-for-masters-deck-pg-20">Revalidation Training Course For Masters &amp; Deck</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/revalidation-training-course-for-masters-deck-pg-20">Revalidation Training Course For Masters &amp; Deck (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-fire-fighting-pg-21">Advanced Fire Fighting</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/advanced-fire-fighting-pg-21">Advanced Fire Fighting (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-advanced-fire-fighting-pg-22">Refresher Advanced Fire Fighting</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/refresher-advanced-fire-fighting-pg-22">Refresher Advanced Fire Fighting (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/2nd-mate-function-foreign-going-competency-course-pg-23">2nd Mate Function (Foreign Going) Competency Course</a></h2>
+          <h2><a href="/colleges/international-maritime-institute-imi-6l8vw8nm2dwdeyp4ddf2h2rsf/courses/2nd-mate-function-foreign-going-competency-course-pg-23">2nd Mate Function (Foreign Going) Competency Course (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article>
@@ -388,6 +367,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

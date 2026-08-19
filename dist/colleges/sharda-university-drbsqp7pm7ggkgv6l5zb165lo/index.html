@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Sharda University - Courses, Fees &amp; Admission | Aao College</title>
     <meta name="description" content="Explore admissions, courses, fees, and placements for Sharda University in Greater Noida." data-react-helmet="true" />
-    <meta name="keywords" content="Sharda University, Sharda University Greater Noida, college admission, college fees, college courses, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -245,12 +219,15 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:title" content="Sharda University - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta property="og:description" content="Explore admissions, courses, fees, and placements for Sharda University in Greater Noida." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo" data-react-helmet="true" />
-    <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771784749551-t6yf1h.jpeg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Sharda University - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Sharda University - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore admissions, courses, fees, and placements for Sharda University in Greater Noida." data-react-helmet="true" />
-    <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Sharda University","description":"Explore admissions, courses, fees, and placements for Sharda University in Greater Noida.","url":"https://aaocollege.com/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo","address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <meta name="twitter:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771784749551-t6yf1h.jpeg" data-react-helmet="true" />
+    <meta name="twitter:image:alt" content="Sharda University - Courses, Fees &amp; Admission | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Sharda University","description":"Explore admissions, courses, fees, and placements for Sharda University in Greater Noida.","url":"https://aaocollege.com/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo","image":["https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771784749551-t6yf1h.jpeg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771784756837-0cm2ue.jpg","https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/colleges/1771784756838-6tbmx.jpg"],"address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"Sharda University","item":"https://aaocollege.com/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -284,6 +261,7 @@ if (window.navigation && window.self !== window.top) {
       <p class="seo-lead">Sharda University is a top-ranked private university in Greater Noida offering a vast range of UG, PG, diploma, and doctoral programs across engineering, medicine, management, law, and allied streams with world-class facilities and strong industry links .</p>
       <ul class="seo-facts"><li><strong>Location:</strong> Greater Noida, Uttar Pradesh</li><li><strong>College type:</strong> Private</li><li><strong>Affiliation:</strong> UGC, NAAC A+</li><li><strong>Fee range:</strong> ₹1.5L - 12.6L / year</li><li><strong>Ranking:</strong> NIRF 87 (University)</li></ul>
       <section><h2>About Sharda University</h2><p>Sharda University , established in 2009 and located in Knowledge Park III, Greater Noida (Delhi NCR), is one of India’s leading private universities with UGC recognition and NAAC A+ accreditation and NBA-accredited programs. The university provides more than 130 courses across diverse fields such as engineering, medicine, allied health sciences, management, law, architecture, pharmacy, design, humanities and social sciences. Sharda’s sprawling campus combines academics, research, innovation and global exposure, supported by 300+ MoUs and a network of over 30,000 alumni. The placement cell engages with more than 600 recruiters regularly, and the university often reports high salary packages and a strong internship ecosystem.&amp;nbsp;</p></section>
+      
       <section>
         <h2>Courses at Sharda University</h2>
         <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
@@ -291,62 +269,108 @@ if (window.navigation && window.self !== window.top) {
         
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/b-tech-ug-pg-programs-0">B. Tech</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/b-tech-ug-pg-programs-0">B. Tech (UG + PG)</a></h2>
           <p class="seo-meta">UG/PG program</p>
           <p>20 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-ug-1">BSC</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-ug-1">BSC (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>12 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-computer-application-ug-pg-programs-2">Bachelor of Computer Application</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-computer-application-ug-pg-programs-2">Bachelor of Computer Application (UG + PG)</a></h2>
           <p class="seo-meta">UG/PG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/mtech-pg-3">M.Tech</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/mtech-pg-3">M.Tech (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>21 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-computer-application-pg-4">Master of Computer Application</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-computer-application-pg-4">Master of Computer Application (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>3 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-5">Master of Science</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-5">Master of Science (PG · Master of Science)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>9 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-physiotherapy-pg-6">Master of Physiotherapy</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-physiotherapy-pg-6">Master of Physiotherapy (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>4 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/dental-ug-7">Dental</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/dental-ug-7">Dental (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-dental-surgery-pg-8">Master of Dental Surgery</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-dental-surgery-pg-8">Master of Dental Surgery (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>7 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/nursing-ug-9">Nursing</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/nursing-ug-9">Nursing (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>2 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/msc-nursing-pg-10">M.SC Nursing</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/msc-nursing-pg-10">M.SC Nursing (PG)</a></h2>
           <p class="seo-meta">PG program</p>
           <p>5 specializations listed</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-ug-11">Medical</a></h2>
+          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-ug-11">Medical (UG)</a></h2>
           <p class="seo-meta">UG program</p>
           <p>1 specialization listed</p>
         </article>
   </div>
       </section>
+      <section><h2>Compare with related college guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida">Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">53 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/business-commerce/colleges">Business &amp; Commerce Colleges</a></h2>
+          <p class="seo-meta">47 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/computer-application/colleges">Computer Application Colleges</a></h2>
+          <p class="seo-meta">35 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/engineering-technology/colleges">Engineering &amp; Technology Colleges</a></h2>
+          <p class="seo-meta">32 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/pharmacy/colleges">Pharmacy Colleges</a></h2>
+          <p class="seo-meta">23 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/law/colleges">Law Colleges</a></h2>
+          <p class="seo-meta">18 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/courses/design/colleges">Design Courses Colleges</a></h2>
+          <p class="seo-meta">6 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/business-commerce">Business &amp; Commerce Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">43 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/computer-application">Computer Application Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">31 colleges</p>
+          
+        </article><article class="seo-card">
+          <h2><a href="/colleges-in/greater-noida/engineering-technology">Engineering &amp; Technology Colleges in Greater Noida</a></h2>
+          <p class="seo-meta">28 colleges</p>
+          
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

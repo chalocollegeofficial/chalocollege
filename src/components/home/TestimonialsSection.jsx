@@ -68,7 +68,11 @@ const TestimonialsSection = () => {
                 <img 
                   alt={`${testimonial.name} testimonial`} 
                   className="w-16 h-16 rounded-full object-cover mr-4" 
-                  src={testimonial.image_url || "https://images.unsplash.com/photo-1595872018818-97555653a011"} 
+                  src={testimonial.image_url || "https://images.unsplash.com/photo-1595872018818-97555653a011?auto=format&fit=crop&w=128&h=128&q=75"}
+                  width="64"
+                  height="64"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div>
                   <p className="font-bold text-gray-900">{testimonial.name}</p>

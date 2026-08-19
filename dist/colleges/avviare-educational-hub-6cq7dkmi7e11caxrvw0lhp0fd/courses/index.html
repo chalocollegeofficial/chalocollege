@@ -33,10 +33,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Fallback favicon if local files are missing -->
-  <link rel="icon" type="image/png"
-    href="/logo.png" />
-
   <!-- Theme for mobile browser UI -->
   <meta name="theme-color" content="#0b0f19" />
 
@@ -45,43 +41,22 @@
   ========================================================== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- =========================================================
-         STRUCTURED DATA
-  ========================================================== -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "logo": "https://aaocollege.com/logo.png",
-      "sameAs": [
-        "https://www.facebook.com/people/Aao-College/61583548201621/",
-        "https://x.com/Aao_college",
-        "https://www.instagram.com/aao_college/",
-        "https://www.linkedin.com/in/chalo-college-b54527398/",
-        "https://www.youtube.com/@aaocollege"
-      ]
+  <script>
+    // Discover the homepage LCP image before React and its route chunk load.
+    // Other routes do not pay for an unused hero image.
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      const heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.href = '/hero-1280.webp';
+      heroPreload.imageSrcset = '/hero-640.webp 640w, /hero-1280.webp 1280w';
+      heroPreload.imageSizes = '(min-width: 768px) 50vw, 100vw';
+      document.head.appendChild(heroPreload);
     }
   </script>
 
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AaoCollege",
-      "url": "https://aaocollege.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://aaocollege.com/colleges?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
-  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module" crossorigin src="/assets/index-1134710a.js"></script>
+  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
   <script type="module">
 window.onerror = (message, source, lineno, colno, errorObj) => {
 	const errorDetails = errorObj ? JSON.stringify({
@@ -235,7 +210,6 @@ if (window.navigation && window.self !== window.top) {
 </script>
     <title>Avviare Educational Hub Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at Avviare Educational Hub. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
-    <meta name="keywords" content="Avviare Educational Hub, Avviare Educational Hub Greater Noida, college admission, college fees, college courses, Avviare Educational Hub courses, Avviare Educational Hub fees, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
     <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -246,11 +220,16 @@ if (window.navigation && window.self !== window.top) {
     <meta property="og:description" content="Explore courses and fees at Avviare Educational Hub. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta property="og:url" content="https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses" data-react-helmet="true" />
     <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta property="og:image:alt" content="Avviare Educational Hub Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <meta property="og:image:width" content="1200" data-react-helmet="true" />
+    <meta property="og:image:height" content="630" data-react-helmet="true" />
     <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
     <meta name="twitter:title" content="Avviare Educational Hub Courses &amp; Fees | Aao College" data-react-helmet="true" />
     <meta name="twitter:description" content="Explore courses and fees at Avviare Educational Hub. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
-    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"Avviare Educational Hub courses","itemListElement":[{"@type":"ListItem","position":1,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-0"},{"@type":"ListItem","position":2,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-1"},{"@type":"ListItem","position":3,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-ug-2"},{"@type":"ListItem","position":4,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-pg-3"},{"@type":"ListItem","position":5,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-ug-4"},{"@type":"ListItem","position":6,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-pg-5"},{"@type":"ListItem","position":7,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-ug-6"},{"@type":"ListItem","position":8,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-pg-7"},{"@type":"ListItem","position":9,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-8"},{"@type":"ListItem","position":10,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-9"},{"@type":"ListItem","position":11,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-pg-10"},{"@type":"ListItem","position":12,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-ug-11"},{"@type":"ListItem","position":13,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-pg-12"},{"@type":"ListItem","position":14,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-pharmacy-ug-13"},{"@type":"ListItem","position":15,"url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-education-ug-14"}]}</script>
+    <meta name="twitter:image:alt" content="Avviare Educational Hub Courses &amp; Fees | Aao College preview" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aaocollege.com/"},{"@type":"ListItem","position":2,"name":"Colleges","item":"https://aaocollege.com/colleges"},{"@type":"ListItem","position":3,"name":"Avviare Educational Hub","item":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd"},{"@type":"ListItem","position":4,"name":"Courses","item":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses"}]}</script>
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"ItemList","name":"Avviare Educational Hub courses","itemListElement":[{"@type":"ListItem","position":1,"name":"School of Commerce (UG · B.Com)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-0"},{"@type":"ListItem","position":2,"name":"School of Commerce (UG · M.Com)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-1"},{"@type":"ListItem","position":3,"name":"School of humanities (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-ug-2"},{"@type":"ListItem","position":4,"name":"School of humanities (PG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-pg-3"},{"@type":"ListItem","position":5,"name":"School of Management (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-ug-4"},{"@type":"ListItem","position":6,"name":"School of Management (PG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-pg-5"},{"@type":"ListItem","position":7,"name":"SCHOOL OF APPLIED SCIENCES (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-ug-6"},{"@type":"ListItem","position":8,"name":"SCHOOL OF APPLIED SCIENCES (PG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-pg-7"},{"@type":"ListItem","position":9,"name":"SCHOOL OF JOURNALISM & MASS COMMUNICATION (UG · DJMC)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-8"},{"@type":"ListItem","position":10,"name":"SCHOOL OF JOURNALISM & MASS COMMUNICATION (UG · BJMC)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-9"},{"@type":"ListItem","position":11,"name":"SCHOOL OF JOURNALISM & MASS COMMUNICATION (PG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-pg-10"},{"@type":"ListItem","position":12,"name":"School of computer science (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-ug-11"},{"@type":"ListItem","position":13,"name":"School of computer science (PG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-pg-12"},{"@type":"ListItem","position":14,"name":"School of Pharmacy (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-pharmacy-ug-13"},{"@type":"ListItem","position":15,"name":"School of education (UG)","url":"https://aaocollege.com/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-education-ug-14"}]}</script>
     
   <style id="seo-prerender-styles">
     .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
@@ -285,63 +264,63 @@ if (window.navigation && window.self !== window.top) {
     
   <div class="seo-card-grid">
     <article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-0">School of Commerce</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-0">School of Commerce (UG · B.Com)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-1">School of Commerce</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-commerce-ug-1">School of Commerce (UG · M.Com)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-ug-2">School of humanities</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-ug-2">School of humanities (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-pg-3">School of humanities</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-humanities-pg-3">School of humanities (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-ug-4">School of Management</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-ug-4">School of Management (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-pg-5">School of Management</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-management-pg-5">School of Management (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-ug-6">SCHOOL OF APPLIED SCIENCES</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-ug-6">SCHOOL OF APPLIED SCIENCES (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-pg-7">SCHOOL OF APPLIED SCIENCES</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-applied-sciences-pg-7">SCHOOL OF APPLIED SCIENCES (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-8">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-8">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION (UG · DJMC)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-9">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-ug-9">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION (UG · BJMC)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-pg-10">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-journalism-mass-communication-pg-10">SCHOOL OF JOURNALISM &amp; MASS COMMUNICATION (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-ug-11">School of computer science</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-ug-11">School of computer science (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-pg-12">School of computer science</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-computer-science-pg-12">School of computer science (PG)</a></h2>
           <p class="seo-meta">PG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-pharmacy-ug-13">School of Pharmacy</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-pharmacy-ug-13">School of Pharmacy (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article><article class="seo-card">
-          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-education-ug-14">School of education</a></h2>
+          <h2><a href="/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd/courses/school-of-education-ug-14">School of education (UG)</a></h2>
           <p class="seo-meta">UG</p>
           <p>1 specialization</p>
         </article>
@@ -352,6 +331,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>

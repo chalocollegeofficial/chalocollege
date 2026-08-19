@@ -3,25 +3,35 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  BASE_SEO_KEYWORDS,
   DEFAULT_OG_IMAGE,
+  ORGANIZATION_SCHEMA,
   SERVICE_PAGE_SEO,
   SITE_NAME,
   SITE_URL,
   STATIC_PAGE_SEO,
+  WEBSITE_SCHEMA,
   autoDescriptionFromText,
-  mergeKeywords,
   pickSeoDescription,
   pickSeoTitle,
   stripHtml,
 } from '../src/lib/seo.js';
-import { getCourseSpecializations, hasIndexableCourseDetails } from '../src/lib/courseSeo.js';
+import { getCourseSeoQualifier, getCourseSpecializations, hasIndexableCourseDetails } from '../src/lib/courseSeo.js';
+import {
+  getAllCuratedCollegeLandings,
+  getLandingHeading,
+} from '../src/lib/seoLandingPages.js';
+import {
+  getCuratedPgLocationLandings,
+  getPgPath,
+  isPgSeoEligible,
+  parsePgArray,
+} from '../src/lib/pgSeo.js';
+import { TRUST_PAGE_CONTENT } from '../src/lib/trustContent.js';
 import {
   createBlogSlug,
   createCollegeSlug,
   createCourseSlug,
   fetchDynamicSeoData,
-  isPgApproved,
   parseArrayField,
   slugify,
 } from './seo-utils.js';
@@ -40,10 +50,30 @@ const escapeHtml = (value = '') =>
 const cleanText = (value = '') => String(value || '').replace(/\s+/g, ' ').trim();
 const safeTextFromHtml = (value = '') => cleanText(stripHtml(value));
 
+const safeHttpUrl = (value = '') => {
+  try {
+    const parsed = new URL(String(value || '').trim());
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+  } catch {
+    return '';
+  }
+};
+
 const jsonLdText = (value) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
 
 const routeUrl = (route) => `${SITE_URL}${route === '/' ? '/' : route}`;
+
+const breadcrumbSchema = (items, currentRoute) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    item: routeUrl(item.href || currentRoute),
+  })),
+});
 
 const navLinks = [
   ['/', 'Home'],
@@ -70,6 +100,8 @@ const renderShell = (main) => `
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
       </nav>
     </footer>
@@ -142,11 +174,9 @@ const renderDocument = (template, page) => {
   const canonical = page.includeCanonical === false ? '' : page.canonical || routeUrl(page.route);
   const description = cleanText(page.description);
   const image = page.image || DEFAULT_OG_IMAGE;
-  const keywords = mergeKeywords(page.keywords || [], BASE_SEO_KEYWORDS).join(', ');
   const head = [
     `<title>${escapeHtml(page.title || SITE_NAME)}</title>`,
     description ? `<meta name="description" content="${escapeHtml(description)}" data-react-helmet="true" />` : '',
-    keywords ? `<meta name="keywords" content="${escapeHtml(keywords)}" data-react-helmet="true" />` : '',
     `<meta name="robots" content="${robots}" data-react-helmet="true" />`,
     `<meta name="googlebot" content="${robots}" data-react-helmet="true" />`,
     `<meta name="bingbot" content="${robots}" data-react-helmet="true" />`,
@@ -157,10 +187,14 @@ const renderDocument = (template, page) => {
     description ? `<meta property="og:description" content="${escapeHtml(description)}" data-react-helmet="true" />` : '',
     canonical ? `<meta property="og:url" content="${escapeHtml(canonical)}" data-react-helmet="true" />` : '',
     `<meta property="og:image" content="${escapeHtml(image)}" data-react-helmet="true" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(`${page.title || SITE_NAME} preview`)}" data-react-helmet="true" />`,
+    image === DEFAULT_OG_IMAGE ? `<meta property="og:image:width" content="1200" data-react-helmet="true" />` : '',
+    image === DEFAULT_OG_IMAGE ? `<meta property="og:image:height" content="630" data-react-helmet="true" />` : '',
     `<meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />`,
     `<meta name="twitter:title" content="${escapeHtml(page.title || SITE_NAME)}" data-react-helmet="true" />`,
     description ? `<meta name="twitter:description" content="${escapeHtml(description)}" data-react-helmet="true" />` : '',
     `<meta name="twitter:image" content="${escapeHtml(image)}" data-react-helmet="true" />`,
+    `<meta name="twitter:image:alt" content="${escapeHtml(`${page.title || SITE_NAME} preview`)}" data-react-helmet="true" />`,
     ...(page.jsonLd || []).filter(Boolean).map(
       (item) => `<script type="application/ld+json" data-react-helmet="true">${jsonLdText(item)}</script>`
     ),
@@ -206,7 +240,7 @@ const collegeTitle = (college) =>
     `${college.college_name || 'College'}${college.city ? `, ${college.city}` : ''} - Courses, Fees, Placements | Aao College`
   );
 
-const renderCollegeBody = (college, collegePath, courses) => {
+const renderCollegeBody = (college, collegePath, courses, relatedLandings = []) => {
   const description = safeTextFromHtml(college.description);
   const brief = cleanText(college.brief_description) || collegeDescription(college);
   const facts = [
@@ -216,6 +250,10 @@ const renderCollegeBody = (college, collegePath, courses) => {
     college.fee_range ? ['Fee range', college.fee_range] : null,
     college.ranking ? ['Ranking', college.ranking] : null,
   ].filter(Boolean);
+  const sourceUrl = safeHttpUrl(college.data_source_url || college.website_url);
+  const verifiedDate = college.last_verified_at
+    ? new Date(college.last_verified_at).toLocaleDateString('en-IN')
+    : '';
 
   return `
     <article class="seo-page">
@@ -227,6 +265,7 @@ const renderCollegeBody = (college, collegePath, courses) => {
       <p class="seo-lead">${escapeHtml(brief)}</p>
       ${facts.length ? `<ul class="seo-facts">${facts.map(([label, value]) => `<li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`).join('')}</ul>` : ''}
       ${description && description !== brief ? `<section><h2>About ${escapeHtml(college.college_name)}</h2><p>${escapeHtml(description)}</p></section>` : ''}
+      ${(sourceUrl || verifiedDate) ? `<section><h2>Data source and verification</h2><p>${verifiedDate ? `Last verified ${escapeHtml(verifiedDate)}.` : ''}${sourceUrl ? ` <a href="${escapeHtml(sourceUrl)}" rel="noopener noreferrer">Review the source used for this profile</a>.` : ''} Admission, fee, affiliation, and placement details can change; confirm time-sensitive information with the institution.</p></section>` : ''}
       <section>
         <h2>Courses at ${escapeHtml(college.college_name || 'this college')}</h2>
         <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
@@ -234,12 +273,13 @@ const renderCollegeBody = (college, collegePath, courses) => {
         ${renderLinkCards(
           courses.slice(0, 12).map((course) => ({
             href: `${collegePath}/courses/${createCourseSlug(course, course.__index)}`,
-            title: course.name,
+            title: `${course.name} (${getCourseSeoQualifier(course, courses)})`,
             meta: course.level ? `${course.level} program` : 'Course details',
             description: `${getCourseSpecializations(course).length} specialization${getCourseSpecializations(course).length === 1 ? '' : 's'} listed`,
           }))
         )}
       </section>
+      ${relatedLandings.length ? `<section><h2>Compare with related college guides</h2>${renderLinkCards(relatedLandings.map((landing) => ({ href: landing.path, title: getLandingHeading(landing), meta: `${landing.count} colleges` })))}</section>` : ''}
     </article>`;
 };
 
@@ -255,25 +295,26 @@ const renderCourseListBody = (college, collegePath, courses) => `
     ${renderLinkCards(
       courses.map((course) => ({
         href: `${collegePath}/courses/${createCourseSlug(course, course.__index)}`,
-        title: course.name,
+        title: `${course.name} (${getCourseSeoQualifier(course, courses)})`,
         meta: course.level || 'Program',
         description: `${getCourseSpecializations(course).length} specialization${getCourseSpecializations(course).length === 1 ? '' : 's'}`,
       }))
     )}
   </article>`;
 
-const renderCourseBody = (college, collegePath, course) => {
+const renderCourseBody = (college, collegePath, course, allCourses) => {
   const specializations = getCourseSpecializations(course);
+  const courseQualifier = getCourseSeoQualifier(course, allCourses);
   return `
     <article class="seo-page">
       ${renderBreadcrumbs([
         { href: '/colleges', label: 'Colleges' },
         { href: collegePath, label: college.college_name || 'College' },
         { href: `${collegePath}/courses`, label: 'Courses' },
-        { label: course.name || 'Course' },
+        { label: `${course.name || 'Course'} (${courseQualifier})` },
       ])}
-      <h1>${escapeHtml(course.name || 'Course')} at ${escapeHtml(college.college_name || 'College')}</h1>
-      <p class="seo-lead">Compare the available ${escapeHtml(course.name || 'course')} specializations at ${escapeHtml(college.college_name || 'this college')}, including published fee and duration information.</p>
+      <h1>${escapeHtml(course.name || 'Course')} (${escapeHtml(courseQualifier)}) at ${escapeHtml(college.college_name || 'College')}</h1>
+      <p class="seo-lead">Compare the available ${escapeHtml(courseQualifier)} ${escapeHtml(course.name || 'course')} specializations at ${escapeHtml(college.college_name || 'this college')}, including published fee and duration information.</p>
       <ul class="seo-facts">
         ${course.level ? `<li><strong>Level:</strong> ${escapeHtml(course.level)}</li>` : ''}
         <li><strong>Specializations:</strong> ${specializations.length}</li>
@@ -297,17 +338,121 @@ const renderCourseBody = (college, collegePath, course) => {
 
 const renderBlogBody = (post) => {
   const content = safeTextFromHtml(post.full_content) || cleanText(post.short_description);
+  const sourceUrls = parseArrayField(post.source_urls).map(safeHttpUrl).filter(Boolean);
   return `
     <article class="seo-page">
       ${renderBreadcrumbs([{ href: '/blog', label: 'Blog' }, { label: post.title || 'Article' }])}
       <h1>${escapeHtml(post.title || 'Aao College article')}</h1>
-      <p class="seo-meta">By ${escapeHtml(post.author || 'Aao College Team')}${post.created_at ? ` · ${escapeHtml(new Date(post.created_at).toLocaleDateString('en-IN'))}` : ''}${post.category ? ` · ${escapeHtml(post.category)}` : ''}</p>
+      <p class="seo-meta">By ${escapeHtml(post.author || 'Aao College Editorial Team')}${post.reviewed_by ? ` · Reviewed by ${escapeHtml(post.reviewed_by)}` : ''}${post.created_at ? ` · ${escapeHtml(new Date(post.created_at).toLocaleDateString('en-IN'))}` : ''}${post.category ? ` · ${escapeHtml(post.category)}` : ''}</p>
       ${post.short_description ? `<p class="seo-lead">${escapeHtml(post.short_description)}</p>` : ''}
       <section><h2>Article</h2><p>${escapeHtml(content)}</p></section>
+      ${sourceUrls.length ? `<section><h2>Sources</h2><ul>${sourceUrls.map((source) => `<li><a href="${escapeHtml(source)}" rel="noopener noreferrer">${escapeHtml(source)}</a></li>`).join('')}</ul></section>` : ''}
+      <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
     </article>`;
 };
 
+const renderCollegeLandingBody = (landing, related = []) => {
+  const heading = getLandingHeading(landing);
+  const breadcrumbs = [
+    { href: '/colleges', label: 'Colleges' },
+  ];
+
+  if (landing.type === 'city') {
+    breadcrumbs.push({ label: heading });
+  } else if (landing.type === 'category') {
+    breadcrumbs.push({ label: landing.label });
+  } else {
+    breadcrumbs.push({ href: `/colleges-in/${landing.citySlug}`, label: `Colleges in ${landing.cityLabel}` });
+    breadcrumbs.push({ label: landing.categoryLabel });
+  }
+
+  return `
+    <article class="seo-page">
+      ${renderBreadcrumbs(breadcrumbs)}
+      <h1>${escapeHtml(heading)}</h1>
+      <p class="seo-lead">${escapeHtml(landing.description)}</p>
+      <ul class="seo-facts">
+        <li><strong>Profiles:</strong> ${landing.count}</li>
+        ${landing.state ? `<li><strong>State:</strong> ${escapeHtml(landing.state)}</li>` : ''}
+      </ul>
+      <section>
+        <h2>Compare colleges using structured profile fields</h2>
+        <p>This curated page uses the college and structured-course information available on Aao College. Compare course availability, fee ranges, affiliation, facilities, and placement information, then confirm current eligibility, fees, and deadlines with the institution before applying.</p>
+      </section>
+      ${renderLinkCards(landing.colleges.map((college) => ({
+        href: `/colleges/${createCollegeSlug(college)}`,
+        title: college.college_name,
+        meta: [college.city, college.state, college.category].filter(Boolean).join(' · '),
+        description: cleanText(college.brief_description) || collegeDescription(college),
+      })))}
+      <section>
+        <h2>Frequently asked questions</h2>
+        <h3>How many colleges are included?</h3>
+        <p>${landing.count} colleges currently meet the location and course criteria for this page.</p>
+        <h3>How should students shortlist them?</h3>
+        <p>Compare relevant courses, total fees, affiliation, facilities, and placement context. Always verify admission-year information with an authoritative source.</p>
+      </section>
+      ${related.length ? `<section><h2>Related college guides</h2>${renderLinkCards(related.map((item) => ({ href: item.path, title: getLandingHeading(item), meta: `${item.count} colleges` })))}</section>` : ''}
+    </article>`;
+};
+
+const renderPgBody = (pg) => {
+  const facilities = parsePgArray(pg.facilities);
+  const path = getPgPath(pg);
+  return `
+    <article class="seo-page">
+      ${renderBreadcrumbs([
+        { href: '/get-pg', label: 'Student PG' },
+        { label: pg.pg_name || 'PG details' },
+      ])}
+      <h1>${escapeHtml(pg.pg_name || 'Student PG')} in ${escapeHtml(pg.location || 'India')}</h1>
+      <p class="seo-lead">${escapeHtml(cleanText(pg.meta_description) || `View room types, rent range, and facilities for ${pg.pg_name || 'this student PG'} in ${pg.location || 'India'}, then send a private enquiry.`)}</p>
+      <ul class="seo-facts">
+        ${pg.location ? `<li><strong>Location:</strong> ${escapeHtml(pg.location)}</li>` : ''}
+        ${pg.room_type ? `<li><strong>Room type:</strong> ${escapeHtml(pg.room_type)}</li>` : ''}
+        ${pg.rent_range ? `<li><strong>Rent range:</strong> ${escapeHtml(pg.rent_range)}</li>` : ''}
+      </ul>
+      ${facilities.length ? `<section><h2>Facilities</h2><ul>${facilities.map((facility) => `<li>${escapeHtml(facility)}</li>`).join('')}</ul></section>` : ''}
+      <section><h2>Before you book</h2><p>Ask about current availability, deposit, food, house rules, exact address, and a property visit. Contact information is shared privately after an enquiry; do not pay before independently checking the property and terms.</p></section>
+      <p><a href="/get-pg">Compare other approved PG listings</a> · <a href="${escapeHtml(path)}">Open this PG listing</a></p>
+    </article>`;
+};
+
+const renderPgLocationBody = (landing) => `
+  <article class="seo-page">
+    ${renderBreadcrumbs([{ href: '/get-pg', label: 'Student PG' }, { label: `PG in ${landing.label}` }])}
+    <h1>Student PG in ${escapeHtml(landing.label)}</h1>
+    <p class="seo-lead">${escapeHtml(landing.description)}</p>
+    <section><h2>Compare approved listings</h2><p>Review room types, rent ranges, and published facilities. Availability and pricing can change, so confirm the exact address and terms and visit the property before paying.</p></section>
+    ${renderLinkCards(landing.listings.map((pg) => ({
+      href: getPgPath(pg),
+      title: pg.pg_name || 'Student PG',
+      meta: [pg.location, pg.room_type, pg.rent_range].filter(Boolean).join(' · '),
+      description: cleanText(pg.meta_description),
+    })))}
+  </article>`;
+
+const renderTrustBody = (page) => `
+  <article class="seo-page">
+    ${renderBreadcrumbs([{ label: page.heading }])}
+    <h1>${escapeHtml(page.heading)}</h1>
+    <p class="seo-lead">${escapeHtml(page.intro)}</p>
+    <p class="seo-meta">${escapeHtml(page.updatedLabel)}</p>
+    ${page.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}
+    <section><h2>Questions or corrections?</h2><p>Email <a href="mailto:info@aaocollege.com">info@aaocollege.com</a> with the affected page URL and an authoritative supporting source.</p></section>
+  </article>`;
+
 const staticPageDefinitions = (colleges, blogs, pgListings) => {
+  const curatedLandings = getAllCuratedCollegeLandings(colleges);
+  const guideLinks = [
+    ...curatedLandings.cities,
+    ...curatedLandings.categories,
+  ].map((landing) => ({
+    href: landing.path,
+    title: getLandingHeading(landing),
+    meta: `${landing.count} colleges`,
+    description: landing.description,
+  }));
   const featuredColleges = colleges.slice(0, 12).map((college) => ({
     href: `/colleges/${createCollegeSlug(college)}`,
     title: college.college_name,
@@ -326,8 +471,8 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
     meta: [college.city, college.state, college.category].filter(Boolean).join(' · '),
     description: cleanText(college.brief_description) || collegeDescription(college),
   }));
-  const approvedPgs = pgListings.filter(isPgApproved).map((pg) => ({
-    href: '/get-pg',
+  const approvedPgs = pgListings.filter(isPgSeoEligible).map((pg) => ({
+    href: getPgPath(pg),
     title: pg.pg_name || 'Student PG',
     meta: [pg.location, pg.room_type, pg.rent_range].filter(Boolean).join(' · '),
     description: cleanText(pg.meta_description) || `Student accommodation${pg.location ? ` in ${pg.location}` : ''} with published room, rent, and facility details.`,
@@ -336,7 +481,10 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
   const definitions = [
     {
       route: '/',
-      seo: STATIC_PAGE_SEO.home,
+      seo: {
+        ...STATIC_PAGE_SEO.home,
+        jsonLd: [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA],
+      },
       body: renderStaticArticle({
         heading: 'Find the right college, course, and student accommodation',
         intro: STATIC_PAGE_SEO.home.description,
@@ -344,7 +492,7 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
           { heading: 'College admission guidance', body: 'Compare colleges, courses, fees, placements, and facilities, then speak with an admission counselor for personalized support.' },
           { heading: 'Guidance beyond admission', body: 'Get course counseling, scholarship planning, education-loan assistance, mentorship, and PG or hostel discovery in one place.' },
         ],
-        links: featuredColleges,
+        links: [...guideLinks, ...featuredColleges.slice(0, 6)],
       }),
     },
     {
@@ -371,7 +519,7 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
     {
       route: '/colleges',
       seo: STATIC_PAGE_SEO.colleges,
-      body: renderStaticArticle({ heading: 'Colleges in India', intro: STATIC_PAGE_SEO.colleges.description, links: collegeLinks }),
+      body: renderStaticArticle({ heading: 'Colleges in India', intro: STATIC_PAGE_SEO.colleges.description, links: [...guideLinks, ...collegeLinks] }),
     },
     {
       route: '/blog',
@@ -404,6 +552,49 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
       body: renderStaticArticle({ heading: 'Education loan EMI calculator', intro: STATIC_PAGE_SEO.emi.description, sections: [{ heading: 'Plan before borrowing', body: 'Estimate monthly repayments and total interest, then compare the result with your education budget and expected repayment capacity.' }] }),
     },
   ];
+
+  Object.values(TRUST_PAGE_CONTENT).forEach((page) => {
+    definitions.push({
+      route: page.path,
+      seo: {
+        title: page.title,
+        description: page.description,
+        canonicalPath: page.path,
+        jsonLd: [
+          breadcrumbSchema([
+            { href: '/', label: 'Home' },
+            { label: page.heading },
+          ], page.path),
+          page.path === '/authors/aao-college-team'
+            ? {
+                '@context': 'https://schema.org',
+                '@type': 'Organization',
+                name: 'Aao College Editorial Team',
+                url: routeUrl(page.path),
+                email: 'info@aaocollege.com',
+                parentOrganization: {
+                  '@type': 'Organization',
+                  name: 'Aao College',
+                  url: SITE_URL,
+                },
+              }
+            : {
+                '@context': 'https://schema.org',
+                '@type': 'WebPage',
+                name: page.heading,
+                description: page.description,
+                url: routeUrl(page.path),
+                publisher: {
+                  '@type': 'Organization',
+                  name: 'Aao College',
+                  url: SITE_URL,
+                },
+              },
+        ],
+      },
+      body: renderTrustBody(page),
+    });
+  });
 
   Object.values(SERVICE_PAGE_SEO).forEach((service) => {
     definitions.push({
@@ -442,6 +633,164 @@ const main = async () => {
     addPage({ route, ...seo, body })
   );
 
+  const curatedCollegeLandings = getAllCuratedCollegeLandings(colleges);
+  const allCollegeLandings = [
+    ...curatedCollegeLandings.cities,
+    ...curatedCollegeLandings.categories,
+    ...curatedCollegeLandings.cityCategories,
+  ];
+
+  allCollegeLandings.forEach((landing) => {
+    const heading = getLandingHeading(landing);
+    const related = allCollegeLandings
+      .filter((candidate) => {
+        if (candidate.path === landing.path) return false;
+        if (landing.type === 'city') {
+          return candidate.citySlug === landing.slug || candidate.type === 'category';
+        }
+        if (landing.type === 'category') {
+          return candidate.categoryKey === landing.key || candidate.type === 'city';
+        }
+        return (
+          candidate.slug === landing.citySlug ||
+          candidate.key === landing.categoryKey ||
+          candidate.citySlug === landing.citySlug ||
+          candidate.categoryKey === landing.categoryKey
+        );
+      })
+      .slice(0, 12);
+    const breadcrumbItems = [
+      { href: '/', label: 'Home' },
+      { href: '/colleges', label: 'Colleges' },
+    ];
+    if (landing.type === 'city') {
+      breadcrumbItems.push({ label: heading });
+    } else if (landing.type === 'category') {
+      breadcrumbItems.push({ label: landing.label });
+    } else {
+      breadcrumbItems.push({ href: `/colleges-in/${landing.citySlug}`, label: `Colleges in ${landing.cityLabel}` });
+      breadcrumbItems.push({ label: landing.categoryLabel });
+    }
+
+    addPage({
+      route: landing.path,
+      title: landing.title,
+      description: landing.description,
+      jsonLd: [
+        breadcrumbSchema(breadcrumbItems, landing.path),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: heading,
+          numberOfItems: landing.count,
+          itemListElement: landing.colleges.map((college, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: college.college_name,
+            url: routeUrl(`/colleges/${createCollegeSlug(college)}`),
+          })),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: `How many colleges are included on this ${heading} page?`,
+              acceptedAnswer: { '@type': 'Answer', text: `${landing.count} colleges currently meet the criteria for this curated page.` },
+            },
+            {
+              '@type': 'Question',
+              name: 'How should students compare these colleges?',
+              acceptedAnswer: { '@type': 'Answer', text: 'Compare relevant courses, total fees, affiliation, facilities, and placement context, then verify admission-year information with authoritative sources.' },
+            },
+          ],
+        },
+      ],
+      body: renderCollegeLandingBody(landing, related),
+    });
+  });
+
+  const pgLocationLandings = getCuratedPgLocationLandings(pgListings);
+  const pgLocationsByLabel = new Map(
+    pgLocationLandings.map((landing) => [landing.label.toLowerCase(), landing])
+  );
+
+  pgListings.filter(isPgSeoEligible).forEach((pg) => {
+    const pgPath = getPgPath(pg);
+    const images = parsePgArray(pg.images).map(safeHttpUrl).filter(Boolean);
+    const facilities = parsePgArray(pg.facilities);
+    const description = pickSeoDescription(
+      pg.meta_description,
+      `View room types, rent range, and facilities for ${pg.pg_name} in ${pg.location}, then send a private enquiry.`
+    );
+    const locationLanding = pgLocationsByLabel.get(String(pg.location || '').trim().toLowerCase());
+    const breadcrumbItems = [
+      { href: '/', label: 'Home' },
+      { href: '/get-pg', label: 'Student PG' },
+      ...(locationLanding ? [{ href: locationLanding.path, label: `PG in ${locationLanding.label}` }] : []),
+      { label: pg.pg_name || 'PG details' },
+    ];
+
+    addPage({
+      route: pgPath,
+      title: pickSeoTitle(pg.meta_title, `${pg.pg_name} in ${pg.location} | Aao College`),
+      description,
+      image: images[0] || DEFAULT_OG_IMAGE,
+      jsonLd: [
+        breadcrumbSchema(breadcrumbItems, pgPath),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Place',
+          name: pg.pg_name,
+          description,
+          url: routeUrl(pgPath),
+          ...(images.length ? { image: images } : {}),
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: pg.location,
+            addressCountry: 'IN',
+          },
+          amenityFeature: facilities.map((facility) => ({
+            '@type': 'LocationFeatureSpecification',
+            name: facility,
+            value: true,
+          })),
+        },
+      ],
+      body: renderPgBody(pg),
+    });
+    redirects.set(`/get-pg/${pg.id}`, pgPath);
+  });
+
+  pgLocationLandings.forEach((landing) => {
+    addPage({
+      route: landing.path,
+      title: landing.title,
+      description: landing.description,
+      jsonLd: [
+        breadcrumbSchema([
+          { href: '/', label: 'Home' },
+          { href: '/get-pg', label: 'Student PG' },
+          { label: `PG in ${landing.label}` },
+        ], landing.path),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: `Student PG in ${landing.label}`,
+          numberOfItems: landing.count,
+          itemListElement: landing.listings.map((pg, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: pg.pg_name,
+            url: routeUrl(getPgPath(pg)),
+          })),
+        },
+      ],
+      body: renderPgLocationBody(landing),
+    });
+  });
+
   colleges.forEach((college) => {
     if (!college?.id || !college?.college_name) return;
     const collegeSlug = createCollegeSlug(college);
@@ -451,12 +800,29 @@ const main = async () => {
       .filter((course) => course.name);
     const description = collegeDescription(college);
     const title = collegeTitle(college);
+    const collegeImages = parseArrayField(college.images).map(safeHttpUrl).filter(Boolean);
+    const collegeSourceUrl = safeHttpUrl(college.data_source_url || college.website_url);
+    const relatedLandings = allCollegeLandings
+      .filter((landing) => landing.colleges.some((item) => item.id === college.id))
+      .slice(0, 10);
     const collegeSchema = {
       '@context': 'https://schema.org',
       '@type': 'CollegeOrUniversity',
       name: college.college_name,
       description,
       url: routeUrl(collegePath),
+      ...(collegeImages.length ? { image: collegeImages } : {}),
+      ...(collegeSourceUrl
+        ? {
+            sameAs: [collegeSourceUrl],
+            subjectOf: {
+              '@type': 'WebPage',
+              '@id': collegeSourceUrl,
+              url: collegeSourceUrl,
+              name: `${college.college_name} official information source`,
+            },
+          }
+        : {}),
       address: {
         '@type': 'PostalAddress',
         addressLocality: college.city || '',
@@ -469,17 +835,29 @@ const main = async () => {
       route: collegePath,
       title,
       description,
-      keywords: college.meta_keywords,
-      jsonLd: [collegeSchema],
-      body: renderCollegeBody(college, collegePath, courses),
+      image: collegeImages[0] || DEFAULT_OG_IMAGE,
+      jsonLd: [
+        collegeSchema,
+        breadcrumbSchema([
+          { href: '/', label: 'Home' },
+          { href: '/colleges', label: 'Colleges' },
+          { label: college.college_name },
+        ], collegePath),
+      ],
+      body: renderCollegeBody(college, collegePath, courses, relatedLandings),
     });
 
     addPage({
       route: `${collegePath}/courses`,
       title: `${college.college_name} Courses & Fees | Aao College`,
       description: `Explore courses and fees at ${college.college_name}. Compare program levels, specializations, duration, and available brochures.`,
-      keywords: mergeKeywords(college.meta_keywords, [college.college_name, `${college.college_name} courses`, `${college.college_name} fees`]),
       jsonLd: [
+        breadcrumbSchema([
+          { href: '/', label: 'Home' },
+          { href: '/colleges', label: 'Colleges' },
+          { href: collegePath, label: college.college_name },
+          { label: 'Courses' },
+        ], `${collegePath}/courses`),
         {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
@@ -487,6 +865,7 @@ const main = async () => {
           itemListElement: courses.slice(0, 50).map((course, index) => ({
             '@type': 'ListItem',
             position: index + 1,
+            name: `${course.name} (${getCourseSeoQualifier(course, courses)})`,
             url: routeUrl(`${collegePath}/courses/${createCourseSlug(course, course.__index)}`),
           })),
         },
@@ -497,25 +876,32 @@ const main = async () => {
     courses.forEach((course) => {
       const coursePath = `${collegePath}/courses/${createCourseSlug(course, course.__index)}`;
       const indexable = hasIndexableCourseDetails(course);
-      const courseDescription = `Explore ${course.name} at ${college.college_name}. Compare published specializations, fee, duration, and admission information.`;
+      const courseQualifier = getCourseSeoQualifier(course, courses);
+      const courseDescription = `Explore the ${courseQualifier} ${course.name} program at ${college.college_name}. Compare published specializations, fees, duration, and admission information.`;
       addPage({
         route: coursePath,
-        title: `${course.name} at ${college.college_name} | Aao College`,
+        title: `${course.name} (${courseQualifier}) at ${college.college_name} | Aao College`,
         description: courseDescription,
-        keywords: mergeKeywords(college.meta_keywords, [course.name, `${course.name} fees`, `${course.name} duration`, college.college_name]),
         noIndex: !indexable,
         jsonLd: indexable
           ? [
+              breadcrumbSchema([
+                { href: '/', label: 'Home' },
+                { href: '/colleges', label: 'Colleges' },
+                { href: collegePath, label: college.college_name },
+                { href: `${collegePath}/courses`, label: 'Courses' },
+                { label: `${course.name} (${courseQualifier})` },
+              ], coursePath),
               {
                 '@context': 'https://schema.org',
                 '@type': 'Course',
-                name: `${course.name} - ${college.college_name}`,
+                name: `${course.name} (${courseQualifier}) - ${college.college_name}`,
                 description: courseDescription,
                 provider: { '@type': 'CollegeOrUniversity', name: college.college_name, url: routeUrl(collegePath) },
               },
             ]
           : [],
-        body: renderCourseBody(college, collegePath, course),
+        body: renderCourseBody(college, collegePath, course, courses),
       });
     });
 
@@ -531,25 +917,70 @@ const main = async () => {
       autoDescriptionFromText(post.short_description, safeTextFromHtml(post.full_content), 170)
     );
     const title = pickSeoTitle(post.meta_title, `${post.title} - Aao College Blog`);
+    const sourceUrls = parseArrayField(post.source_urls).map(safeHttpUrl).filter(Boolean);
+    const postImage = safeHttpUrl(post.image) || (
+      String(post.image || '').startsWith('/') ? routeUrl(post.image) : DEFAULT_OG_IMAGE
+    );
     addPage({
       route: blogPath,
       title,
       description,
-      keywords: post.meta_keywords,
       ogType: 'article',
-      image: post.image || DEFAULT_OG_IMAGE,
+      image: postImage,
       jsonLd: [
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: post.title,
           description,
-          author: { '@type': 'Person', name: post.author || 'Aao College Team' },
+          author: {
+            '@type': post.author ? 'Person' : 'Organization',
+            name: post.author || 'Aao College Editorial Team',
+            url: routeUrl('/authors/aao-college-team'),
+          },
+          ...(post.reviewed_by
+            ? {
+                editor: {
+                  '@type': 'Person',
+                  name: post.reviewed_by,
+                  url: routeUrl('/authors/aao-college-team'),
+                },
+              }
+            : {}),
+          publisher: {
+            '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
+            name: 'Aao College',
+            url: SITE_URL,
+            logo: {
+              '@type': 'ImageObject',
+              url: routeUrl('/nobglogo.png'),
+            },
+          },
           datePublished: post.created_at,
           dateModified: post.updated_at || post.created_at,
-          mainEntityOfPage: routeUrl(blogPath),
-          image: post.image || DEFAULT_OG_IMAGE,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': routeUrl(blogPath),
+            ...(post.reviewed_by
+              ? {
+                  reviewedBy: {
+                    '@type': 'Person',
+                    name: post.reviewed_by,
+                    url: routeUrl('/authors/aao-college-team'),
+                  },
+                  lastReviewed: String(post.updated_at || post.created_at || '').slice(0, 10),
+                }
+              : {}),
+          },
+          image: postImage,
+          ...(sourceUrls.length ? { citation: sourceUrls } : {}),
         },
+        breadcrumbSchema([
+          { href: '/', label: 'Home' },
+          { href: '/blog', label: 'Blog' },
+          { label: post.title },
+        ], blogPath),
       ],
       body: renderBlogBody(post),
     });
