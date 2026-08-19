@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- =========================================================
+         BASIC
+  ========================================================== -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Brand/Generator -->
+  <meta name="generator" content="AaoCollege" />
+  <meta name="application-name" content="AaoCollege" />
+
+  <meta name="google-site-verification" content="KKPTwXIMLMrtqrljucrQukblMJOZz4UxbYh-4uMUDQY" />
+
+  <!-- =========================================================
+         TITLE + DESCRIPTION
+  ========================================================== -->
+  
+  <meta name="author" content="AaoCollege" />
+
+  <!-- =========================================================
+         FAVICONS
+         Best: keep local files in /public
+         For now: also add a fallback to your hosted logo
+  ========================================================== -->
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Fallback favicon if local files are missing -->
+  <link rel="icon" type="image/png"
+    href="/logo.png" />
+
+  <!-- Theme for mobile browser UI -->
+  <meta name="theme-color" content="#0b0f19" />
+
+  <!-- =========================================================
+         PERFORMANCE HINTS
+  ========================================================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- =========================================================
+         STRUCTURED DATA
+  ========================================================== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "AaoCollege",
+      "url": "https://aaocollege.com/",
+      "logo": "https://aaocollege.com/logo.png",
+      "sameAs": [
+        "https://www.facebook.com/people/Aao-College/61583548201621/",
+        "https://x.com/Aao_college",
+        "https://www.instagram.com/aao_college/",
+        "https://www.linkedin.com/in/chalo-college-b54527398/",
+        "https://www.youtube.com/@aaocollege"
+      ]
+    }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "AaoCollege",
+      "url": "https://aaocollege.com/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://aaocollege.com/colleges?search={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+
+  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
+  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module">
+window.onerror = (message, source, lineno, colno, errorObj) => {
+	const errorDetails = errorObj ? JSON.stringify({
+		name: errorObj.name,
+		message: errorObj.message,
+		stack: errorObj.stack,
+		source,
+		lineno,
+		colno,
+	}) : null;
+
+	window.parent.postMessage({
+		type: 'horizons-runtime-error',
+		message,
+		error: errorDetails
+	}, '*');
+};
+</script>
+  <script type="module">
+const observer = new MutationObserver((mutations) => {
+	for (const mutation of mutations) {
+		for (const addedNode of mutation.addedNodes) {
+			if (
+				addedNode.nodeType === Node.ELEMENT_NODE &&
+				(
+					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
+					addedNode.classList?.contains('backdrop')
+				)
+			) {
+				handleViteOverlay(addedNode);
+			}
+		}
+	}
+});
+
+observer.observe(document.documentElement, {
+	childList: true,
+	subtree: true
+});
+
+function handleViteOverlay(node) {
+	if (!node.shadowRoot) {
+		return;
+	}
+
+	const backdrop = node.shadowRoot.querySelector('.backdrop');
+
+	if (backdrop) {
+		const overlayHtml = backdrop.outerHTML;
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(overlayHtml, 'text/html');
+		const messageBodyElement = doc.querySelector('.message-body');
+		const fileElement = doc.querySelector('.file');
+		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
+		const fileText = fileElement ? fileElement.textContent.trim() : '';
+		const error = messageText + (fileText ? ' File:' + fileText : '');
+
+		window.parent.postMessage({
+			type: 'horizons-vite-error',
+			error,
+		}, '*');
+	}
+}
+</script>
+  <script type="module">
+const originalConsoleError = console.error;
+console.error = function(...args) {
+	originalConsoleError.apply(console, args);
+
+	let errorString = '';
+
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		if (arg instanceof Error) {
+			errorString = arg.stack || `${arg.name}: ${arg.message}`;
+			break;
+		}
+	}
+
+	if (!errorString) {
+		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
+	}
+
+	window.parent.postMessage({
+		type: 'horizons-console-error',
+		error: errorString
+	}, '*');
+};
+</script>
+  <script type="module">
+const originalFetch = window.fetch;
+
+window.fetch = function(...args) {
+	const url = args[0] instanceof Request ? args[0].url : args[0];
+
+	// Skip WebSocket URLs
+	if (url.startsWith('ws:') || url.startsWith('wss:')) {
+		return originalFetch.apply(this, args);
+	}
+
+	return originalFetch.apply(this, args)
+		.then(async response => {
+			const contentType = response.headers.get('Content-Type') || '';
+
+			// Exclude HTML document responses
+			const isDocumentResponse =
+				contentType.includes('text/html') ||
+				contentType.includes('application/xhtml+xml');
+
+			if (!response.ok && !isDocumentResponse) {
+					const responseClone = response.clone();
+					const errorFromRes = await responseClone.text();
+					const requestUrl = response.url;
+					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
+			}
+
+			return response;
+		})
+		.catch(error => {
+			if (!url.match(/.html?$/i)) {
+				console.error(error);
+			}
+
+			throw error;
+		});
+};
+</script>
+  <script type="module">
+if (window.navigation && window.self !== window.top) {
+	window.navigation.addEventListener('navigate', (event) => {
+		const url = event.destination.url;
+
+		try {
+			const destinationUrl = new URL(url);
+			const destinationOrigin = destinationUrl.origin;
+			const currentOrigin = window.location.origin;
+
+			if (destinationOrigin === currentOrigin) {
+				return;
+			}
+		} catch (error) {
+			return;
+		}
+
+		window.parent.postMessage({
+			type: 'horizons-navigation-error',
+			url,
+		}, '*');
+	});
+}
+</script>
+    <title>Jaypee Business School (JBS) - Courses, Fees &amp; Admission | Aao College</title>
+    <meta name="description" content="Explore admissions, courses, fees, and placements for Jaypee Business School (JBS) in Greater Noida." data-react-helmet="true" />
+    <meta name="keywords" content="Jaypee Business School (JBS), Jaypee Business School (JBS) Greater Noida, college admission, college fees, college courses, aao college, college admissions, college counseling, college search india, career guidance, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <link rel="canonical" href="https://aaocollege.com/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4" data-react-helmet="true" />
+    <meta property="og:site_name" content="Aao College" data-react-helmet="true" />
+    <meta property="og:type" content="website" data-react-helmet="true" />
+    <meta property="og:title" content="Jaypee Business School (JBS) - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
+    <meta property="og:description" content="Explore admissions, courses, fees, and placements for Jaypee Business School (JBS) in Greater Noida." data-react-helmet="true" />
+    <meta property="og:url" content="https://aaocollege.com/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4" data-react-helmet="true" />
+    <meta property="og:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
+    <meta name="twitter:title" content="Jaypee Business School (JBS) - Courses, Fees &amp; Admission | Aao College" data-react-helmet="true" />
+    <meta name="twitter:description" content="Explore admissions, courses, fees, and placements for Jaypee Business School (JBS) in Greater Noida." data-react-helmet="true" />
+    <meta name="twitter:image" content="https://aaocollege.com/og-banner.jpg" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"Jaypee Business School (JBS)","description":"Explore admissions, courses, fees, and placements for Jaypee Business School (JBS) in Greater Noida.","url":"https://aaocollege.com/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4","address":{"@type":"PostalAddress","addressLocality":"Greater Noida","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}</script>
+    
+  <style id="seo-prerender-styles">
+    .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
+    .seo-site-header,.seo-prerender footer{max-width:1180px;margin:0 auto;padding:20px 24px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .seo-site-header{border-bottom:1px solid #e7eaf0}.seo-brand{font-size:24px;font-weight:700;color:#1764d8;text-decoration:none}
+    .seo-prerender nav{display:flex;gap:16px;flex-wrap:wrap}.seo-prerender a{color:#1559b7}.seo-site-header nav a,.seo-prerender footer a{text-decoration:none}
+    .seo-prerender main{max-width:1180px;margin:0 auto;padding:40px 24px}.seo-page>h1{font-size:38px;line-height:1.2;margin:0 0 16px}.seo-lead{font-size:19px;line-height:1.65;max-width:850px}
+    .seo-page section{margin-top:32px}.seo-page h2{font-size:24px}.seo-page p,.seo-page li,.seo-page td,.seo-page th{line-height:1.65}
+    .seo-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}.seo-card{border:1px solid #e2e7ef;border-radius:12px;padding:18px}.seo-card h2{font-size:19px;margin:0 0 8px}.seo-meta{color:#596579;font-size:14px}
+    .seo-breadcrumbs{margin-bottom:24px}.seo-breadcrumbs span{margin:0 6px}.seo-facts{display:flex;gap:18px;flex-wrap:wrap;padding:16px 0}.seo-facts li{list-style:none;background:#f3f7fd;padding:10px 14px;border-radius:8px}
+    .seo-table{border-collapse:collapse;width:100%;margin-top:20px}.seo-table th,.seo-table td{border:1px solid #dfe5ee;padding:10px;text-align:left}.seo-prerender footer{border-top:1px solid #e7eaf0;color:#596579}
+  </style>
+</head>
+
+<body>
+  <div id="root" data-prerendered="true">
+  <div class="seo-prerender">
+    <header class="seo-site-header">
+      <a class="seo-brand" href="/" aria-label="Aao College home">Aao College</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/colleges">Colleges</a><a href="/blog">Blog</a><a href="/get-pg">Find PG</a><a href="/mentorship">Mentorship</a><a href="/contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+    <article class="seo-page">
+      
+  <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/colleges">Colleges</a><span>/</span><span aria-current="page">Jaypee Business School (JBS)</span>
+  </nav>
+      <h1>Jaypee Business School (JBS)</h1>
+      <p class="seo-lead">Jaypee Business School (JBS), Greater Noida is a constituent institute of Jaypee Institute of Information Technology (JIIT), a UGC-recognized deemed university, offering industry-focused management education with modern facilities and strong placement support.</p>
+      <ul class="seo-facts"><li><strong>Location:</strong> Greater Noida, Uttar Pradesh</li><li><strong>College type:</strong> Private</li><li><strong>Affiliation:</strong> UGC</li><li><strong>Fee range:</strong> 1.5 L - 6.8 L per year</li><li><strong>Ranking:</strong> Top Pvt. Management School</li></ul>
+      <section><h2>About Jaypee Business School (JBS)</h2><p>Jaypee Business School (JBS), Greater Noida/Noida is a premier management institute and a constituent school of Jaypee Institute of Information Technology (JIIT), Noida , a UGC-recognized deemed-to-be university. The institute is known for delivering high-quality business education with a strong focus on academic excellence, research, innovation, and industry-oriented learning. With modern infrastructure, experienced faculty, and a practical approach to management education, JBS aims to develop future business leaders and professionals who can effectively handle global business challenges. Introduction and Institutional Overview Established with the vision of creating competent and responsible business professionals, Jaypee Business School has built a strong reputation in the field of management education. The institution is part of the prestigious Jaypee Group, which has a strong presence in infrastructure, engineering, education, and technology sectors. This industrial backing provides students with strong industry exposure, practical insights, and professional networking opportunities. JBS focuses on providing a balanced combination of theoretical knowledge and practical learning experiences. The institute emphasizes critical thinking, leadership development, innovation, and ethical business practices. Its curriculum is regularly updated to meet changing industry requirements and global management trends. Affiliation and Recognition Jaypee Business School operates under Jaypee Institute of Information Technology (JIIT), which is recognized by the University Grants Commission (UGC) as a deemed-to-be university. The programs offered at JBS follow academic standards approved by regulatory authorities and industry guidelines. The institute maintains high academic quality through continuous curriculum improvement, research initiatives, and industry collaboration. The institution also follows modern teaching methodologies, quality assurance systems, and academic evaluation practices to maintain excellence in management education. Courses and Academic Programs Jaypee Business School offers various undergraduate, postgraduate, and doctoral programs in management and business-related disciplines. The programs are designed to equip students with strong analytical, managerial, and decision-making skills. The flagship programs include: Bachelor of Business Administration (BBA) – Provides fundamental knowledge of business management, marketing, finance, human resource management, and entrepreneurship. Master of Business Administration (MBA) – Focuses on advanced management concepts, strategic thinking, and leadership development with specialization options. Ph.D. in Management – Research-oriented program aimed at developing scholars and professionals in business research and academics. The curriculum integrates case studies, industry projects, internships, presentations, seminars, and workshops to enhance students’ practical knowledge and real-world problem-solving abilities. Students are also encouraged to participate in research activities and innovation-based projects. Teaching Methodology and Academic Approach Jaypee Business School adopts a modern and interactive teaching approach to ensure effective learning. The institution uses a mix of traditional lectures, case-based learning, group discussions, simulations, and project-based learning methods. The institute focuses on: Experiential learning through real-world business case studies Industry interaction through guest lectures and seminars Research-based learning and analytical thinking Skill development through presentations and teamwork Leadership and personality development programs This comprehensive teaching approach helps students understand business concepts deeply and apply them in practical situations. Faculty and Research Environment Jaypee Business School has a highly qualified and experienced faculty team consisting of academicians, researchers, and industry professionals. Faculty members bring both academic expertise and corporate experience, ensuring a balanced learning environment for students. The faculty actively participates in research, consultancy, and professional development activities. The institute encourages research publications, conferences, and academic collaborations. Students also benefit from faculty mentorship, research guidance, and academic support. The research culture at JBS promotes innovation, critical thinking, and knowledge creation in various management domains such as finance, marketing, operations, human resource management, and business analytics. Infrastructure and Campus Facilities Jaypee Business School provides modern infrastructure and world-class facilities to support academic and extracurricular development. The campus is well-equipped with advanced resources that enhance the overall learning experience. Key facilities include: Smart Classrooms: Equipped with modern teaching technologies and digital learning tools. Library and Digital Resources: A well-stocked library with books, journals, research papers, and online databases. Computer Labs: Advanced computer facilities with updated software for business and data analysis. Seminar and Conference Halls: Used for workshops, guest lectures, and academic events. Wi-Fi Enabled Campus: High-speed internet access for research and academic work. Hostel Facilities: Comfortable accommodation for students with necessary amenities. Sports and Recreation: Facilities for indoor and outdoor sports and extracurricular activities. The campus environment is designed to support academic excellence, innovation, and holistic student development. Industry Exposure and Practical Learning One of the major strengths of Jaypee Business School is its strong emphasis on industry exposure. The institute maintains collaboration with various industries and corporate organizations to provide practical learning opportunities. Students benefit from: Industrial visits and corporate interaction programs Guest lectures by industry experts Live projects and internships Workshops on emerging business trends Entrepreneurship development programs These activities help students understand real-world business challenges and prepare them for professional careers. Placement and Career Opportunities Jaypee Business School provides dedicated placement assistance to students through its placement and career development cell. The institute focuses on preparing students for corporate careers by enhancing their technical knowledge, communication skills, and professional competencies. The placement cell conducts: Soft skill training and personality development sessions Resume building workshops Mock interviews and group discussions Corporate networking and recruitment drives Graduates from JBS find opportunities in various sectors such as banking, finance, consulting, marketing, human resource management, and information technology. The institute has established relationships with leading companies that regularly participate in campus recruitment. Student Development and Extracurricular Activities Jaypee Business School believes in holistic development beyond academics. The institute encourages students to participate in extracurricular activities, cultural events, business competitions, and leadership programs. Students engage in: Management fests and business competitions Cultural and technical events Student clubs and professional societies Entrepreneurship initiatives Social responsibility activities These activities help students develop teamwork, leadership skills, creativity, and confidence. Global Exposure and Collaboration The institute also focuses on providing global exposure to students through academic collaborations, international seminars, and knowledge exchange programs. The curriculum integrates global business perspectives to prepare students for international careers and cross-cultural business environments. Students gain insights into global markets, international business practices, and emerging global trends in management. Vision and Mission The vision of Jaypee Business School is to become a center of excellence in management education by fostering innovation, research, and professional competence. The institute aims to develop socially responsible and ethically driven business leaders who contribute positively to society and industry. Its mission includes providing quality education, promoting research, encouraging entrepreneurship, and developing global business professionals. Conclusion Jaypee Business School (JBS), Greater Noida/Noida, stands as a reputed institution for management education in India. With its strong academic framework, industry-oriented curriculum, modern infrastructure, experienced faculty, and focus on practical learning, the institute provides a comprehensive environment for professional and personal growth. The emphasis on research, leadership development, and corporate exposure ensures that students are well-prepared to meet the demands of the global business world. Through its commitment to excellence in education, innovation, and industry collaboration, Jaypee Business School continues to contribute to the development of skilled management professionals and future business leaders.</p></section>
+      <section>
+        <h2>Courses at Jaypee Business School (JBS)</h2>
+        <p>Compare program levels, specializations, fees, duration, and available brochures.</p>
+        <p><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses">View every course and specialization</a></p>
+        
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses/bba-ug-0">BBA</a></h2>
+          <p class="seo-meta">UG program</p>
+          <p>1 specialization listed</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses/b-com-ug-1">B. Com</a></h2>
+          <p class="seo-meta">UG program</p>
+          <p>1 specialization listed</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses/mba-pg-2">MBA</a></h2>
+          <p class="seo-meta">PG program</p>
+          <p>3 specializations listed</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses/m-com-pg-3">M. Com</a></h2>
+          <p class="seo-meta">PG program</p>
+          <p>1 specialization listed</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4/courses/phd-pg-4">Ph.D</a></h2>
+          <p class="seo-meta">PG program</p>
+          <p>1 specialization listed</p>
+        </article>
+  </div>
+      </section>
+    </article></main>
+    <footer>
+      <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
+      <nav aria-label="Footer navigation">
+        <a href="/colleges">Browse colleges</a>
+        <a href="/blog">Admission resources</a>
+        <a href="/contact">Talk to a counselor</a>
+      </nav>
+    </footer>
+  </div></div>
+  
+</body>
+
+</html>

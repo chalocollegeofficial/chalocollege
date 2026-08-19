@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- =========================================================
+         BASIC
+  ========================================================== -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Brand/Generator -->
+  <meta name="generator" content="AaoCollege" />
+  <meta name="application-name" content="AaoCollege" />
+
+  <meta name="google-site-verification" content="KKPTwXIMLMrtqrljucrQukblMJOZz4UxbYh-4uMUDQY" />
+
+  <!-- =========================================================
+         TITLE + DESCRIPTION
+  ========================================================== -->
+  
+  <meta name="author" content="AaoCollege" />
+
+  <!-- =========================================================
+         FAVICONS
+         Best: keep local files in /public
+         For now: also add a fallback to your hosted logo
+  ========================================================== -->
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Fallback favicon if local files are missing -->
+  <link rel="icon" type="image/png"
+    href="/logo.png" />
+
+  <!-- Theme for mobile browser UI -->
+  <meta name="theme-color" content="#0b0f19" />
+
+  <!-- =========================================================
+         PERFORMANCE HINTS
+  ========================================================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- =========================================================
+         STRUCTURED DATA
+  ========================================================== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "AaoCollege",
+      "url": "https://aaocollege.com/",
+      "logo": "https://aaocollege.com/logo.png",
+      "sameAs": [
+        "https://www.facebook.com/people/Aao-College/61583548201621/",
+        "https://x.com/Aao_college",
+        "https://www.instagram.com/aao_college/",
+        "https://www.linkedin.com/in/chalo-college-b54527398/",
+        "https://www.youtube.com/@aaocollege"
+      ]
+    }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "AaoCollege",
+      "url": "https://aaocollege.com/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://aaocollege.com/colleges?search={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+
+  <script type="module" crossorigin src="/assets/index-a342f04b.js"></script>
+  <link rel="stylesheet" href="/assets/index-4657159d.css">
+  <script type="module">
+window.onerror = (message, source, lineno, colno, errorObj) => {
+	const errorDetails = errorObj ? JSON.stringify({
+		name: errorObj.name,
+		message: errorObj.message,
+		stack: errorObj.stack,
+		source,
+		lineno,
+		colno,
+	}) : null;
+
+	window.parent.postMessage({
+		type: 'horizons-runtime-error',
+		message,
+		error: errorDetails
+	}, '*');
+};
+</script>
+  <script type="module">
+const observer = new MutationObserver((mutations) => {
+	for (const mutation of mutations) {
+		for (const addedNode of mutation.addedNodes) {
+			if (
+				addedNode.nodeType === Node.ELEMENT_NODE &&
+				(
+					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
+					addedNode.classList?.contains('backdrop')
+				)
+			) {
+				handleViteOverlay(addedNode);
+			}
+		}
+	}
+});
+
+observer.observe(document.documentElement, {
+	childList: true,
+	subtree: true
+});
+
+function handleViteOverlay(node) {
+	if (!node.shadowRoot) {
+		return;
+	}
+
+	const backdrop = node.shadowRoot.querySelector('.backdrop');
+
+	if (backdrop) {
+		const overlayHtml = backdrop.outerHTML;
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(overlayHtml, 'text/html');
+		const messageBodyElement = doc.querySelector('.message-body');
+		const fileElement = doc.querySelector('.file');
+		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
+		const fileText = fileElement ? fileElement.textContent.trim() : '';
+		const error = messageText + (fileText ? ' File:' + fileText : '');
+
+		window.parent.postMessage({
+			type: 'horizons-vite-error',
+			error,
+		}, '*');
+	}
+}
+</script>
+  <script type="module">
+const originalConsoleError = console.error;
+console.error = function(...args) {
+	originalConsoleError.apply(console, args);
+
+	let errorString = '';
+
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		if (arg instanceof Error) {
+			errorString = arg.stack || `${arg.name}: ${arg.message}`;
+			break;
+		}
+	}
+
+	if (!errorString) {
+		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
+	}
+
+	window.parent.postMessage({
+		type: 'horizons-console-error',
+		error: errorString
+	}, '*');
+};
+</script>
+  <script type="module">
+const originalFetch = window.fetch;
+
+window.fetch = function(...args) {
+	const url = args[0] instanceof Request ? args[0].url : args[0];
+
+	// Skip WebSocket URLs
+	if (url.startsWith('ws:') || url.startsWith('wss:')) {
+		return originalFetch.apply(this, args);
+	}
+
+	return originalFetch.apply(this, args)
+		.then(async response => {
+			const contentType = response.headers.get('Content-Type') || '';
+
+			// Exclude HTML document responses
+			const isDocumentResponse =
+				contentType.includes('text/html') ||
+				contentType.includes('application/xhtml+xml');
+
+			if (!response.ok && !isDocumentResponse) {
+					const responseClone = response.clone();
+					const errorFromRes = await responseClone.text();
+					const requestUrl = response.url;
+					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
+			}
+
+			return response;
+		})
+		.catch(error => {
+			if (!url.match(/.html?$/i)) {
+				console.error(error);
+			}
+
+			throw error;
+		});
+};
+</script>
+  <script type="module">
+if (window.navigation && window.self !== window.top) {
+	window.navigation.addEventListener('navigate', (event) => {
+		const url = event.destination.url;
+
+		try {
+			const destinationUrl = new URL(url);
+			const destinationOrigin = destinationUrl.origin;
+			const currentOrigin = window.location.origin;
+
+			if (destinationOrigin === currentOrigin) {
+				return;
+			}
+		} catch (error) {
+			return;
+		}
+
+		window.parent.postMessage({
+			type: 'horizons-navigation-error',
+			url,
+		}, '*');
+	});
+}
+</script>
+    <title>MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students - Aao College Blog</title>
+    <meta name="description" content="Planning to take MBA admission in 2026? Most students think MBA admission starts after the entrance exam result. That’s the biggest mistake. The real MBA admission proce…" data-react-helmet="true" />
+    <meta name="keywords" content="MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students, Tips, college admission blog, career guidance, aao college, college admissions, college counseling, college search india, admission consulting, course counseling, scholarship guidance, entrance exam prep" data-react-helmet="true" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
+    <link rel="canonical" href="https://aaocollege.com/blog/mba-admission-process-2026-in-india-complete-step-by-step-guide-for-students/7b3b7c85-efeb-449c-bc9e-8233282a83b9" data-react-helmet="true" />
+    <meta property="og:site_name" content="Aao College" data-react-helmet="true" />
+    <meta property="og:type" content="article" data-react-helmet="true" />
+    <meta property="og:title" content="MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students - Aao College Blog" data-react-helmet="true" />
+    <meta property="og:description" content="Planning to take MBA admission in 2026? Most students think MBA admission starts after the entrance exam result. That’s the biggest mistake. The real MBA admission proce…" data-react-helmet="true" />
+    <meta property="og:url" content="https://aaocollege.com/blog/mba-admission-process-2026-in-india-complete-step-by-step-guide-for-students/7b3b7c85-efeb-449c-bc9e-8233282a83b9" data-react-helmet="true" />
+    <meta property="og:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/blog-images/blog-0.7178392334666466.jpeg" data-react-helmet="true" />
+    <meta name="twitter:card" content="summary_large_image" data-react-helmet="true" />
+    <meta name="twitter:title" content="MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students - Aao College Blog" data-react-helmet="true" />
+    <meta name="twitter:description" content="Planning to take MBA admission in 2026? Most students think MBA admission starts after the entrance exam result. That’s the biggest mistake. The real MBA admission proce…" data-react-helmet="true" />
+    <meta name="twitter:image" content="https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/blog-images/blog-0.7178392334666466.jpeg" data-react-helmet="true" />
+    <script type="application/ld+json" data-react-helmet="true">{"@context":"https://schema.org","@type":"Article","headline":"MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students","description":"Planning to take MBA admission in 2026? Most students think MBA admission starts after the entrance exam result. That’s the biggest mistake. The real MBA admission proce…","author":{"@type":"Person","name":"Aao college"},"datePublished":"2026-01-26T18:07:36.350191+00:00","dateModified":"2026-01-26T18:07:36.350191+00:00","mainEntityOfPage":"https://aaocollege.com/blog/mba-admission-process-2026-in-india-complete-step-by-step-guide-for-students/7b3b7c85-efeb-449c-bc9e-8233282a83b9","image":"https://vavkmgwwhhykktqrmwdm.supabase.co/storage/v1/object/public/images/blog-images/blog-0.7178392334666466.jpeg"}</script>
+    
+  <style id="seo-prerender-styles">
+    .seo-prerender{font-family:Arial,sans-serif;color:#172033;background:#fff;min-height:100vh}
+    .seo-site-header,.seo-prerender footer{max-width:1180px;margin:0 auto;padding:20px 24px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .seo-site-header{border-bottom:1px solid #e7eaf0}.seo-brand{font-size:24px;font-weight:700;color:#1764d8;text-decoration:none}
+    .seo-prerender nav{display:flex;gap:16px;flex-wrap:wrap}.seo-prerender a{color:#1559b7}.seo-site-header nav a,.seo-prerender footer a{text-decoration:none}
+    .seo-prerender main{max-width:1180px;margin:0 auto;padding:40px 24px}.seo-page>h1{font-size:38px;line-height:1.2;margin:0 0 16px}.seo-lead{font-size:19px;line-height:1.65;max-width:850px}
+    .seo-page section{margin-top:32px}.seo-page h2{font-size:24px}.seo-page p,.seo-page li,.seo-page td,.seo-page th{line-height:1.65}
+    .seo-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}.seo-card{border:1px solid #e2e7ef;border-radius:12px;padding:18px}.seo-card h2{font-size:19px;margin:0 0 8px}.seo-meta{color:#596579;font-size:14px}
+    .seo-breadcrumbs{margin-bottom:24px}.seo-breadcrumbs span{margin:0 6px}.seo-facts{display:flex;gap:18px;flex-wrap:wrap;padding:16px 0}.seo-facts li{list-style:none;background:#f3f7fd;padding:10px 14px;border-radius:8px}
+    .seo-table{border-collapse:collapse;width:100%;margin-top:20px}.seo-table th,.seo-table td{border:1px solid #dfe5ee;padding:10px;text-align:left}.seo-prerender footer{border-top:1px solid #e7eaf0;color:#596579}
+  </style>
+</head>
+
+<body>
+  <div id="root" data-prerendered="true">
+  <div class="seo-prerender">
+    <header class="seo-site-header">
+      <a class="seo-brand" href="/" aria-label="Aao College home">Aao College</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/colleges">Colleges</a><a href="/blog">Blog</a><a href="/get-pg">Find PG</a><a href="/mentorship">Mentorship</a><a href="/contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+    <article class="seo-page">
+      
+  <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/blog">Blog</a><span>/</span><span aria-current="page">MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students</span>
+  </nav>
+      <h1>MBA Admission Process 2026 in India: Complete Step-by-Step Guide for Students</h1>
+      <p class="seo-meta">By Aao college · 26/1/2026 · Tips</p>
+      <p class="seo-lead">Planning to take MBA admission in 2026?
+
+Most students think MBA admission starts after the entrance exam result. That’s the biggest mistake. The real MBA admission process starts almost one year earlier with proper planning, exam strategy, and college selection.
+
+At Aao College, we guide MBA/PGDM aspirants through every step — from exam preparation to final seat confirmation.
+
+Here is the complete MBA admission process for 2026 you must follow.</p>
+      <section><h2>Article</h2><p>Step 1: Start Entrance Exam Preparation (March 2025 Onwards) MBA admissions for 2026 batch depend on these entrance exams: CAT 2025 – For IIMs, FMS, MDI, IMT, IITs, SPJIMR XAT 2026 – For XLRI, IMT, XIMB, TAPMI CMAT 2026 – For AICTE approved PGDM colleges MAT 2025–26 – For many private MBA colleges GMAT – Accepted by selected institutes Early preparation gives you a big advantage. Step 2: Fill College Application Forms (Nov 2025 – Jan 2026) This is where many students lose opportunities. Apart from exam forms, you must fill separate college forms such as: FMS Delhi MDI Gurgaon IMT Ghaziabad SPJIMR Mumbai Many PGDM colleges Missing these forms means missing the college — even with a good score. Step 3: Shortlisting Based on Entrance Score Colleges shortlist students using: Entrance exam percentile 10th, 12th and graduation marks Work experience (if any) Step 4: GD, PI &amp; WAT Rounds (Feb – April 2026) Shortlisted students go through: Group Discussion (GD) Personal Interview (PI) Written Ability Test (WAT) in some colleges This round plays a crucial role in final selection. Step 5: Final Selection &amp; Admission Offer (April – May 2026) Final merit list is prepared based on: Entrance score GD/PI performance Academic background Work expeience Admission offers are sent via email. Step 6: Fee Payment &amp; Document Verification To confirm your MBA/PGDM seat: Pay first installment of fees Submit required documents Complete verification Step 7: MBA Session Begins (June – July 2026) Your management journey officially begins. Common Mistakes MBA Aspirants Make Focusing only on exams, ignoring GD/PI prep Not filling college-specific forms Choosing colleges without checking placements and ROI Missing important deadlines How Aao College Helps in MBA Admission 2026 Aao College provides complete support: Free MBA career counselling College shortlisting based on your score and budget Application form assistance GD/PI preparation Mentorship till final admission We ensure you choose the right MBA college, not just any college. Final Words MBA admission is a long process that requires planning, awareness, and the right guidance. Start early, stay informed, and make smart decisions. For personalized MBA admission guidance for 2026, connect with Aao College and take the first step toward a successful management career.</p></section>
+    </article></main>
+    <footer>
+      <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
+      <nav aria-label="Footer navigation">
+        <a href="/colleges">Browse colleges</a>
+        <a href="/blog">Admission resources</a>
+        <a href="/contact">Talk to a counselor</a>
+      </nav>
+    </footer>
+  </div></div>
+  
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["nodemailer"]
+
+# Public SEO routes and the final 404 are generated in dist/_redirects by
+# tools/prerender-seo.js. This avoids rewriting every unknown URL to a 200 page.
