@@ -574,7 +574,7 @@ const CollegeDetailPage = () => {
   if (!collegeData)
     return (
       <>
-        <SeoHead title="College Not Found | Aao College" noIndex includeCanonical={false} />
+        <SeoHead title="College Not Found | Aao College" includeCanonical={false} />
         <div className="h-screen flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold mb-4">College Not Found</h1>
           <Button onClick={handleBackToColleges}>Back to Listings</Button>

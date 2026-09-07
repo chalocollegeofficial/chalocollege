@@ -1,5 +1,6 @@
 export const SITE_URL = 'https://aaocollege.com';
 export const SITE_NAME = 'Aao College';
+export const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-banner.jpg`;
 
 export const ORGANIZATION_SCHEMA = {

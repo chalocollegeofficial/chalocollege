@@ -138,7 +138,6 @@ const CollegeSeoLandingPage = ({ mode }) => {
           title="Explore Colleges | Aao College"
           description="Explore curated college guides by city and course."
           canonicalPath={window.location.pathname}
-          noIndex
         />
         <Loader2 className="h-9 w-9 animate-spin text-blue-600" aria-label="Loading colleges" />
       </div>
@@ -152,12 +151,11 @@ const CollegeSeoLandingPage = ({ mode }) => {
           title="College Guide Not Available | Aao College"
           description="This college guide is not available. Browse the complete college directory instead."
           canonicalPath={window.location.pathname}
-          noIndex
         />
         <SearchCheck className="mx-auto mb-4 h-12 w-12 text-gray-400" />
         <h1 className="text-3xl font-bold text-gray-900">College guide not available</h1>
         <p className="mx-auto mt-3 max-w-xl text-gray-600">
-          {loadError || 'This combination does not have enough detailed listings for a dedicated page yet.'}
+          {loadError || 'No colleges are currently listed for this combination.'}
         </p>
         <Link className="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700" to="/colleges">
           Browse all colleges

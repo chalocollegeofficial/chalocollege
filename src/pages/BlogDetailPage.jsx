@@ -346,7 +346,7 @@ const BlogDetailPage = () => {
   if (!post) {
     return (
       <>
-        <SeoHead title="Article Not Found | Aao College" noIndex includeCanonical={false} />
+        <SeoHead title="Article Not Found | Aao College" includeCanonical={false} />
         <div className="min-h-screen flex flex-col items-center justify-center gap-4">
           <h1 className="text-2xl font-bold text-gray-800">Article Not Found</h1>
           <Button onClick={() => navigate('/blog')}>Back to Blog</Button>

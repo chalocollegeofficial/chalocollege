@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { DEFAULT_OG_IMAGE, SITE_NAME, toAbsoluteUrl } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, INDEX_ROBOTS, SITE_NAME, toAbsoluteUrl } from '@/lib/seo';
 
 const SeoHead = ({
   title,
@@ -9,8 +9,6 @@ const SeoHead = ({
   canonicalUrl,
   ogType = 'website',
   ogImage = DEFAULT_OG_IMAGE,
-  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
-  noIndex = false,
   includeCanonical = true,
   jsonLd,
   children,
@@ -19,16 +17,15 @@ const SeoHead = ({
   const resolvedDescription = String(description || '').trim();
   const resolvedCanonicalUrl = toAbsoluteUrl(canonicalUrl || canonicalPath);
   const resolvedImage = toAbsoluteUrl(ogImage);
-  const robotsContent = noIndex ? 'noindex, follow' : robots;
   const jsonLdScripts = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : [jsonLd].filter(Boolean);
 
   return (
     <Helmet>
       <title>{resolvedTitle}</title>
       {resolvedDescription ? <meta name="description" content={resolvedDescription} /> : null}
-      <meta name="robots" content={robotsContent} />
-      <meta name="googlebot" content={robotsContent} />
-      <meta name="bingbot" content={robotsContent} />
+      <meta name="robots" content={INDEX_ROBOTS} />
+      <meta name="googlebot" content={INDEX_ROBOTS} />
+      <meta name="bingbot" content={INDEX_ROBOTS} />
       {includeCanonical ? <link rel="canonical" href={resolvedCanonicalUrl} /> : null}
 
       <meta property="og:site_name" content={SITE_NAME} />

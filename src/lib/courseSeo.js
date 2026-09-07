@@ -7,16 +7,6 @@ export const getCourseSpecializations = (course) =>
     text(specialization?.name)
   );
 
-/**
- * A standalone course page is indexable only when it adds factual detail beyond
- * the parent college/course-list pages. Name-only course groups stay useful to
- * visitors, but are consolidated out of the search index to avoid thin pages.
- */
-export const hasIndexableCourseDetails = (course) =>
-  getCourseSpecializations(course).some(
-    (specialization) => text(specialization?.fee) || text(specialization?.duration)
-  );
-
 const normalizedCourseKey = (course) =>
   `${text(course?.name).toLowerCase()}|${normalizeCourseLevel(course?.level || 'UG')}`;
 

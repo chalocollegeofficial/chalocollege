@@ -4,9 +4,9 @@ import {
   getCourseCategoryByKey,
 } from './courseCategories.js';
 
-export const MIN_CITY_COLLEGES = 2;
-export const MIN_CATEGORY_COLLEGES = 3;
-export const MIN_CITY_CATEGORY_COLLEGES = 2;
+export const MIN_CITY_COLLEGES = 1;
+export const MIN_CATEGORY_COLLEGES = 1;
+export const MIN_CITY_CATEGORY_COLLEGES = 1;
 
 export const seoSlugify = (value = '') => {
   const normalized = String(value || '')

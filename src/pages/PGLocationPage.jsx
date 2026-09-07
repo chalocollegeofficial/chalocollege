@@ -49,9 +49,8 @@ const PGLocationPage = () => {
       <div className="container mx-auto min-h-[55vh] px-4 py-20 text-center">
         <SeoHead
           title="PG Location Guide Not Available | Aao College"
-          description="This location does not yet have enough approved PG listings for a dedicated guide."
+          description="No approved PG listings are currently available for this location."
           canonicalPath={`/pg-in/${locationSlug}`}
-          noIndex
         />
         <h1 className="text-3xl font-bold text-gray-900">PG location guide not available</h1>
         <p className="mt-3 text-gray-600">Browse all approved listings or send a location-specific enquiry.</p>

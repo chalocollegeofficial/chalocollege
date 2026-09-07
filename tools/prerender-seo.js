@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   DEFAULT_OG_IMAGE,
+  INDEX_ROBOTS,
   ORGANIZATION_SCHEMA,
   SERVICE_PAGE_SEO,
   SITE_NAME,
@@ -15,7 +16,7 @@ import {
   pickSeoTitle,
   stripHtml,
 } from '../src/lib/seo.js';
-import { getCourseSeoQualifier, getCourseSpecializations, hasIndexableCourseDetails } from '../src/lib/courseSeo.js';
+import { getCourseSeoQualifier, getCourseSpecializations } from '../src/lib/courseSeo.js';
 import {
   getAllCuratedCollegeLandings,
   getLandingHeading,
@@ -168,9 +169,7 @@ const removeManagedHeadTags = (html) =>
     .replace(/<style[^>]+id=["']seo-prerender-styles["'][^>]*>[\s\S]*?<\/style>\s*/gi, '');
 
 const renderDocument = (template, page) => {
-  const robots = page.noIndex
-    ? 'noindex, follow'
-    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+  const robots = INDEX_ROBOTS;
   const canonical = page.includeCanonical === false ? '' : page.canonical || routeUrl(page.route);
   const description = cleanText(page.description);
   const image = page.image || DEFAULT_OG_IMAGE;
@@ -212,7 +211,7 @@ const renderDocument = (template, page) => {
   return withHead.replace(
     rootPattern,
     `<div id="root" data-prerendered="true">${renderShell(page.body)}</div>`
-  );
+  ).replace(/[\t ]+$/gm, '');
 };
 
 const routeOutputPath = (route) => {
@@ -305,6 +304,7 @@ const renderCourseListBody = (college, collegePath, courses) => `
 const renderCourseBody = (college, collegePath, course, allCourses) => {
   const specializations = getCourseSpecializations(course);
   const courseQualifier = getCourseSeoQualifier(course, allCourses);
+  const brochureUrl = safeHttpUrl(course.brochure_url);
   return `
     <article class="seo-page">
       ${renderBreadcrumbs([
@@ -332,7 +332,9 @@ const renderCourseBody = (college, collegePath, course, allCourses) => {
             : '<p>Detailed fee and duration information is not yet available. Review the parent course list or contact a counselor.</p>'
         }
       </section>
+      ${brochureUrl ? `<section><h2>Course brochure</h2><p><a href="${escapeHtml(brochureUrl)}">Download the ${escapeHtml(course.name)} brochure</a> for the course information published by the institution.</p></section>` : ''}
       <section><h2>Admission information</h2><p>Eligibility, fees, intake, and duration can change by academic session. Verify the latest details with the college before applying.</p></section>
+      <p><a href="${collegePath}">View the ${escapeHtml(college.college_name)} profile</a> or <a href="${collegePath}/courses">compare all courses at this college</a>.</p>
     </article>`;
 };
 
@@ -875,32 +877,28 @@ const main = async () => {
 
     courses.forEach((course) => {
       const coursePath = `${collegePath}/courses/${createCourseSlug(course, course.__index)}`;
-      const indexable = hasIndexableCourseDetails(course);
       const courseQualifier = getCourseSeoQualifier(course, courses);
       const courseDescription = `Explore the ${courseQualifier} ${course.name} program at ${college.college_name}. Compare published specializations, fees, duration, and admission information.`;
       addPage({
         route: coursePath,
         title: `${course.name} (${courseQualifier}) at ${college.college_name} | Aao College`,
         description: courseDescription,
-        noIndex: !indexable,
-        jsonLd: indexable
-          ? [
-              breadcrumbSchema([
-                { href: '/', label: 'Home' },
-                { href: '/colleges', label: 'Colleges' },
-                { href: collegePath, label: college.college_name },
-                { href: `${collegePath}/courses`, label: 'Courses' },
-                { label: `${course.name} (${courseQualifier})` },
-              ], coursePath),
-              {
-                '@context': 'https://schema.org',
-                '@type': 'Course',
-                name: `${course.name} (${courseQualifier}) - ${college.college_name}`,
-                description: courseDescription,
-                provider: { '@type': 'CollegeOrUniversity', name: college.college_name, url: routeUrl(collegePath) },
-              },
-            ]
-          : [],
+        jsonLd: [
+          breadcrumbSchema([
+            { href: '/', label: 'Home' },
+            { href: '/colleges', label: 'Colleges' },
+            { href: collegePath, label: college.college_name },
+            { href: `${collegePath}/courses`, label: 'Courses' },
+            { label: `${course.name} (${courseQualifier})` },
+          ], coursePath),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Course',
+            name: `${course.name} (${courseQualifier}) - ${college.college_name}`,
+            description: courseDescription,
+            provider: { '@type': 'CollegeOrUniversity', name: college.college_name, url: routeUrl(collegePath) },
+          },
+        ],
         body: renderCourseBody(college, collegePath, course, courses),
       });
     });
@@ -998,7 +996,6 @@ const main = async () => {
     route: '/404',
     title: 'Page Not Found | Aao College',
     description: 'The requested page could not be found.',
-    noIndex: true,
     includeCanonical: false,
     body: renderStaticArticle({
       heading: 'Page not found',
@@ -1016,7 +1013,6 @@ const main = async () => {
     route: '/admin',
     title: 'Aao College Admin',
     description: 'Authorized administration area.',
-    noIndex: true,
     includeCanonical: false,
     body: '<section class="seo-page"><h1>Aao College Admin</h1><p>This area is for authorized administrators.</p></section>',
   };
@@ -1036,10 +1032,8 @@ const main = async () => {
   rewriteLines.push('/* /404.html 404');
   fs.writeFileSync(path.join(DIST_DIR, '_redirects'), `${rewriteLines.join('\n')}\n`, 'utf8');
 
-  const indexableCount = [...uniquePages.values()].filter((page) => !page.noIndex).length;
-  const noIndexCount = [...uniquePages.values()].filter((page) => page.noIndex).length;
   console.log(
-    `SEO prerender: generated ${uniquePages.size} route snapshots (${indexableCount} indexable, ${noIndexCount} noindex) and ${rewriteLines.length - 1} Netlify rules`
+    `SEO prerender: generated ${uniquePages.size} indexable route snapshots and ${rewriteLines.length - 1} Netlify rules`
   );
 };
 

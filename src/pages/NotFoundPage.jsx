@@ -8,7 +8,6 @@ const NotFoundPage = () => (
     <SeoHead
       title="Page Not Found | Aao College"
       description="The requested page could not be found."
-      noIndex
       includeCanonical={false}
     />
     <section className="min-h-[65vh] bg-slate-50 px-4 py-20 text-center">
@@ -30,4 +29,3 @@ const NotFoundPage = () => (
 );
 
 export default NotFoundPage;
-

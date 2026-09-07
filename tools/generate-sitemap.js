@@ -11,7 +11,6 @@ import {
   parseArrayField,
   toAbsoluteUrl,
 } from './seo-utils.js';
-import { hasIndexableCourseDetails } from '../src/lib/courseSeo.js';
 import { getAllCuratedCollegeLandings } from '../src/lib/seoLandingPages.js';
 import {
   getCuratedPgLocationLandings,
@@ -128,7 +127,6 @@ const dedupeUrls = (urls) => {
 
 const main = async () => {
   const { colleges, blogs, pgListings } = await fetchDynamicSeoData({ strict: true });
-
   const entries = [
     ...STATIC_URLS.map((item) => ({
       loc: toAbsoluteUrl(item.path),
@@ -180,7 +178,7 @@ const main = async () => {
 
     const courses = parseArrayField(college.courses);
     courses.forEach((course, index) => {
-      if (!course?.name || !hasIndexableCourseDetails(course)) return;
+      if (!course?.name) return;
       const courseSlug = createCourseSlug(course, index);
       entries.push({
         loc: toAbsoluteUrl(`${basePath}/courses/${courseSlug}`),

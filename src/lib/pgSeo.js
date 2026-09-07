@@ -86,17 +86,7 @@ export const isPgApproved = (pg) => {
 };
 
 export const isPgSeoEligible = (pg) => {
-  if (!isPgApproved(pg)) return false;
-  if (!String(pg?.pg_name || '').trim() || !String(pg?.location || '').trim()) return false;
-
-  const usefulFields = [
-    String(pg?.room_type || '').trim(),
-    String(pg?.rent_range || '').trim(),
-    parsePgArray(pg?.facilities).length > 0 ? 'facilities' : '',
-    parsePgArray(pg?.images).length > 0 ? 'images' : '',
-  ].filter(Boolean);
-
-  return usefulFields.length >= 2;
+  return Boolean(pg?.id) && isPgApproved(pg);
 };
 
 export const createPgSlug = (pg) => {
@@ -119,7 +109,7 @@ export const getPgLocationSlug = (location) => slugify(location);
 export const getPgLocationPath = (location) =>
   `/pg-in/${getPgLocationSlug(location)}`;
 
-export const getCuratedPgLocationLandings = (pgListings = [], minimum = 2) => {
+export const getCuratedPgLocationLandings = (pgListings = [], minimum = 1) => {
   const groups = new Map();
 
   for (const pg of (pgListings || []).filter(isPgSeoEligible)) {

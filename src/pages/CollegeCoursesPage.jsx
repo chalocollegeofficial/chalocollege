@@ -13,7 +13,7 @@ import {
   normalizeCourseLevel,
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
-import { pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
+import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -27,11 +27,6 @@ const parseCourseCategories = (raw) => {
     }
   }
   return [];
-};
-
-const getOrigin = () => {
-  if (typeof window === 'undefined') return '';
-  return window.location.origin || '';
 };
 
 const CollegeCoursesPage = () => {
@@ -71,10 +66,7 @@ const CollegeCoursesPage = () => {
     [collegeCanonicalSlug]
   );
 
-  const canonicalUrl = useMemo(() => {
-    const origin = getOrigin();
-    return origin ? `${origin}${canonicalPath}` : canonicalPath;
-  }, [canonicalPath]);
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
   const courseCategories = useMemo(() => {
     const list = parseCourseCategories(collegeData?.courses)
@@ -101,10 +93,9 @@ const CollegeCoursesPage = () => {
   }, [courseCategories]);
 
   const jsonLdItemList = useMemo(() => {
-    const origin = getOrigin();
     const items = courseCategories.slice(0, 20).map((c, i) => {
       const courseSlugForUrl = createCourseSlug(c, c.__index);
-      const url = `${origin}/colleges/${collegeCanonicalSlug}/courses/${courseSlugForUrl}`;
+      const url = `${SITE_URL}/colleges/${collegeCanonicalSlug}/courses/${courseSlugForUrl}`;
       return {
         '@type': 'ListItem',
         position: i + 1,
@@ -162,7 +153,7 @@ const CollegeCoursesPage = () => {
   if (!collegeData) {
     return (
       <>
-        <SeoHead title="College Not Found | Aao College" noIndex includeCanonical={false} />
+        <SeoHead title="College Not Found | Aao College" includeCanonical={false} />
         <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold mb-4">College Not Found</h1>
           <Button onClick={() => navigate('/colleges')}>Back to Listings</Button>

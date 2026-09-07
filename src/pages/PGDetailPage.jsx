@@ -13,7 +13,6 @@ import {
   extractPgIdFromSlug,
   getPgPath,
   isPgApproved,
-  isPgSeoEligible,
   parsePgArray,
   PUBLIC_PG_SELECT,
 } from '@/lib/pgSeo';
@@ -99,7 +98,6 @@ const PGDetailPage = () => {
           title="PG Listing Not Found | Aao College"
           description="This PG listing is not available. Browse approved student PG listings instead."
           canonicalPath={`/get-pg/${pgSlug}`}
-          noIndex
         />
         <h1 className="text-3xl font-bold text-gray-900">PG listing not found</h1>
         <p className="mt-3 text-gray-600">The listing may be unavailable or awaiting approval.</p>
@@ -109,7 +107,6 @@ const PGDetailPage = () => {
   }
 
   const canonicalSlug = createPgSlug(pg);
-  const eligible = isPgSeoEligible(pg);
 
   return (
     <>
@@ -118,7 +115,6 @@ const PGDetailPage = () => {
         description={description}
         canonicalPath={`/get-pg/${canonicalSlug}`}
         ogImage={images[0]}
-        noIndex={!eligible}
         jsonLd={jsonLd}
       />
       <PGEnquiryModal

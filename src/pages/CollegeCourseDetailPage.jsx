@@ -11,8 +11,8 @@ import {
   normalizeCourseLevel,
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
-import { pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
-import { getCourseSeoQualifier, hasIndexableCourseDetails } from '@/lib/courseSeo';
+import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
+import { getCourseSeoQualifier } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -26,11 +26,6 @@ const parseCourseCategories = (raw) => {
     }
   }
   return [];
-};
-
-const getOrigin = () => {
-  if (typeof window === 'undefined') return '';
-  return window.location.origin || '';
 };
 
 const CollegeCourseDetailPage = () => {
@@ -98,10 +93,7 @@ const CollegeCourseDetailPage = () => {
     return `/colleges/${collegeCanonicalSlug}/courses/${slug}`;
   }, [collegeCanonicalSlug, selectedCourse, courseSlug]);
 
-  const canonicalUrl = useMemo(() => {
-    const origin = getOrigin();
-    return origin ? `${origin}${canonicalPath}` : canonicalPath;
-  }, [canonicalPath]);
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
   const courseQualifier = useMemo(
     () => selectedCourse ? getCourseSeoQualifier(selectedCourse, courses) : 'Program',
@@ -110,7 +102,6 @@ const CollegeCourseDetailPage = () => {
 
   const courseSchema = useMemo(() => {
     if (!selectedCourse || !collegeData) return null;
-    const origin = getOrigin();
 
     return {
       '@context': 'https://schema.org',
@@ -120,7 +111,7 @@ const CollegeCourseDetailPage = () => {
       provider: {
         '@type': 'CollegeOrUniversity',
         name: collegeData.college_name,
-        url: origin ? `${origin}/colleges/${collegeCanonicalSlug}` : `/colleges/${collegeCanonicalSlug}`,
+        url: `${SITE_URL}/colleges/${collegeCanonicalSlug}`,
       },
     };
   }, [selectedCourse, collegeData, collegeCanonicalSlug, courseQualifier]);
@@ -154,7 +145,6 @@ const CollegeCourseDetailPage = () => {
     [collegeData?.college_name, collegeData?.meta_keywords, selectedCourse?.name]
   );
 
-  const isIndexableCourse = hasIndexableCourseDetails(selectedCourse);
   const specializationCount = Array.isArray(selectedCourse?.subcategories)
     ? selectedCourse.subcategories.filter((item) => String(item?.name || '').trim()).length
     : 0;
@@ -171,7 +161,7 @@ const CollegeCourseDetailPage = () => {
   if (!collegeData) {
     return (
       <>
-        <SeoHead title="College Not Found | Aao College" noIndex includeCanonical={false} />
+        <SeoHead title="College Not Found | Aao College" includeCanonical={false} />
         <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold mb-4">College Not Found</h1>
           <Button onClick={() => navigate('/colleges')}>Back to Listings</Button>
@@ -183,7 +173,7 @@ const CollegeCourseDetailPage = () => {
   if (!selectedCourse) {
     return (
       <>
-        <SeoHead title="Course Not Found | Aao College" noIndex includeCanonical={false} />
+        <SeoHead title="Course Not Found | Aao College" includeCanonical={false} />
         <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold mb-2">Course Not Found</h1>
           <p className="text-gray-600 mb-6">This course may have been removed or updated.</p>
@@ -206,8 +196,7 @@ const CollegeCourseDetailPage = () => {
         description={seoDescription}
         keywords={seoKeywords}
         canonicalUrl={canonicalUrl}
-        jsonLd={isIndexableCourse ? courseSchema : null}
-        noIndex={!isIndexableCourse}
+        jsonLd={courseSchema}
       />
 
       <div className="bg-gradient-to-b from-blue-50 to-white min-h-screen pb-12">
