@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>Find PG Near Colleges | Student PG &amp; Hostel Listings | Aao College</title>
     <meta name="description" content="Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -255,13 +104,27 @@ if (window.navigation && window.self !== window.top) {
   <article class="seo-page">
     <h1>Find student PG and hostel options</h1>
     <p class="seo-lead">Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support.</p>
-
+    <section>
+          <h2>Compare accommodation details</h2>
+          <p>Review room type, published rent range, facilities, food arrangements, distance from college, deposit expectations, and house rules. Availability and pricing can change, so confirm the latest terms with the property.</p>
+        </section><section>
+          <h2>Check before paying</h2>
+          <p>Ask for the exact address, visit the property when possible, review the room and common areas, and understand refund or notice terms. Independently verify the owner or operator before making a payment.</p>
+        </section>
 
   <div class="seo-card-grid">
     <article class="seo-card">
+          <h2><a href="/pg-in/chandigarh">Student PG in Chandigarh</a></h2>
+          <p class="seo-meta">1 approved listing</p>
+          <p>Compare 1 approved student PG listings in Chandigarh. Check room types, rent ranges and facilities, then send a private enquiry.</p>
+        </article><article class="seo-card">
           <h2><a href="/get-pg/kaju-pg-chandigarh-38xh5w8igftclnlbjr2m52ozp">kaju PG</a></h2>
           <p class="seo-meta">Chandigarh · Single/Double · 5000 -10000</p>
           <p>Find details for kaju PG in Chandigarh. View rent, room type, facilities, and enquiry support.</p>
+        </article><article class="seo-card">
+          <h2><a href="/register-pg">List your student PG or hostel</a></h2>
+
+          <p>Submit property details for review and possible publication on Aao College.</p>
         </article>
   </div>
   </article></main>
@@ -270,6 +133,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

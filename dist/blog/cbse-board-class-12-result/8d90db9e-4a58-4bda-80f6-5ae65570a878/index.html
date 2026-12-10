@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>CBSE 12th Result 2026 Out Now | What Students Should Do Next</title>
     <meta name="description" content="CBSE Class 12 Result 2026 has been declared. Explore important updates, college admission guidance, career planning tips, and future opportunities for students after the…" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -260,15 +109,45 @@ if (window.navigation && window.self !== window.top) {
       <h1>CBSE Board Class 12 Result</h1>
       <p class="seo-meta">By Aao  College  · 13/5/2026 · Exams</p>
       <p class="seo-lead">CBSE Class 12 Result 2026 has been officially declared. Read important updates, career guidance, college admission tips, and expert advice for students planning their next step after board results with Aao College.</p>
-      <section><h2>Article</h2><p>CBSE Class 12 Result 2026 Declared: A Defining Moment for Every Student 🎓 Central Board of Secondary Education has officially declared the Class 12 Board Result 2026 today, marking an important milestone in the lives of lakhs of students across the country. This day is not just about marks or percentages; it represents years of dedication, hard work, consistency, and determination shown by students throughout their academic journey. First of all, heartfelt congratulations to every student who appeared for the examination this year. Completing Class 12 is a major achievement and an important turning point toward higher education, career building, and future opportunities. For many students, today brings happiness, excitement, and confidence about the future. At the same time, some students may feel disappointed if their results did not match expectations. However, it is important to understand that board exam marks are only one part of life’s journey. Success cannot be measured by a single marksheet. Every student has unique strengths, talents, and capabilities that go far beyond academic scores. In today’s competitive world, skills, creativity, communication, practical knowledge, and consistency play an equally important role in building a successful career. Many successful individuals have proved that determination and continuous learning matter more than temporary setbacks. Therefore, students should focus on growth, improvement, and future opportunities rather than comparing themselves with others. After the declaration of results, the next important step for students is choosing the right college and course. This decision plays a significant role in shaping academic growth, career direction, and personal development. Students are advised to select courses based on their interests, career goals, and strengths instead of following trends or external pressure. While selecting a college, students should carefully consider factors such as: Academic quality and faculty support Placement and internship opportunities Campus environment and student exposure Skill development programs Infrastructure and learning resources Future career opportunities Higher education is not only about earning a degree; it is about developing confidence, gaining knowledge, improving personality, and preparing for real-world challenges. At this stage, students should also remain updated regarding college admission procedures, entrance examinations, counselling schedules, scholarships, and application deadlines. Planning ahead and staying informed can help students make better decisions for their future. To all parents and teachers as well, this is a proud moment. Their guidance, support, and encouragement have played a major role in helping students reach this milestone. Education becomes meaningful when students receive the right environment, motivation, and opportunities to grow. At Aao College, we understand that students often face confusion while choosing colleges, courses, and career paths after Class 12. Our aim is to guide students with accurate information, career awareness, admission updates, and educational support so they can confidently move toward their goals. As one chapter closes, another exciting journey begins today. Whether your dream is engineering, medical studies, management, design, law, commerce, arts, government services, or entrepreneurship — this is the time to believe in yourself and move forward with confidence. Remember, your future is not decided by one result alone. Your attitude, efforts, learning mindset, and determination will define your success in the years ahead. Once again, congratulations to all students on their Class 12 results. We wish every student success, happiness, and a bright future ahead. ✨ New beginnings start today. ✨ Dream big, stay focused, and keep growing. #CBSEResult2026 #Class12Result #CBSE #AaoCollege #CollegeAdmissions #CareerGuidance #StudentSuccess #HigherEducation #FutureStartsNow</p></section>
+      <section><h2>Article</h2><p>CBSE Class 12 Result 2026 Declared: A Defining Moment for Every Student 🎓</p><p>Central Board of Secondary Education has officially declared the Class 12 Board Result 2026 today, marking an important milestone in the lives of lakhs of students across the country. This day is not just about marks or percentages; it represents years of dedication, hard work, consistency, and determination shown by students throughout their academic journey.</p><p>First of all, heartfelt congratulations to every student who appeared for the examination this year. Completing Class 12 is a major achievement and an important turning point toward higher education, career building, and future opportunities.</p><p>For many students, today brings happiness, excitement, and confidence about the future. At the same time, some students may feel disappointed if their results did not match expectations. However, it is important to understand that board exam marks are only one part of life’s journey. Success cannot be measured by a single marksheet. Every student has unique strengths, talents, and capabilities that go far beyond academic scores.</p><p>In today’s competitive world, skills, creativity, communication, practical knowledge, and consistency play an equally important role in building a successful career. Many successful individuals have proved that determination and continuous learning matter more than temporary setbacks. Therefore, students should focus on growth, improvement, and future opportunities rather than comparing themselves with others.</p><p>After the declaration of results, the next important step for students is choosing the right college and course. This decision plays a significant role in shaping academic growth, career direction, and personal development. Students are advised to select courses based on their interests, career goals, and strengths instead of following trends or external pressure.</p><p>While selecting a college, students should carefully consider factors such as:</p><p>Academic quality and faculty support</p><p>Placement and internship opportunities</p><p>Campus environment and student exposure</p><p>Skill development programs</p><p>Infrastructure and learning resources</p><p>Future career opportunities</p><p>Higher education is not only about earning a degree; it is about developing confidence, gaining knowledge, improving personality, and preparing for real-world challenges.</p><p>At this stage, students should also remain updated regarding college admission procedures, entrance examinations, counselling schedules, scholarships, and application deadlines. Planning ahead and staying informed can help students make better decisions for their future.</p><p>To all parents and teachers as well, this is a proud moment. Their guidance, support, and encouragement have played a major role in helping students reach this milestone. Education becomes meaningful when students receive the right environment, motivation, and opportunities to grow.</p><p>At Aao College, we understand that students often face confusion while choosing colleges, courses, and career paths after Class 12. Our aim is to guide students with accurate information, career awareness, admission updates, and educational support so they can confidently move toward their goals.</p><p>As one chapter closes, another exciting journey begins today. Whether your dream is engineering, medical studies, management, design, law, commerce, arts, government services, or entrepreneurship — this is the time to believe in yourself and move forward with confidence.</p><p>Remember, your future is not decided by one result alone. Your attitude, efforts, learning mindset, and determination will define your success in the years ahead.</p><p>Once again, congratulations to all students on their Class 12 results. We wish every student success, happiness, and a bright future ahead.</p><p>✨ New beginnings start today.</p><p>✨ Dream big, stay focused, and keep growing.</p><p>#CBSEResult2026 #Class12Result #CBSE #AaoCollege #CollegeAdmissions #CareerGuidance #StudentSuccess #HigherEducation #FutureStartsNow</p></section>
 
       <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
+      <section><h2>Related admission and career guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/blog/bihar-board-class-12-toppers-2026/815dfd56-839a-44ce-96b7-c8fb6ce653fa">Bihar Board Class 12 Toppers 2026</a></h2>
+          <p class="seo-meta">Exams · Aao College </p>
+          <p>The Bihar School Examination Board has officially declared the Class 12 (Intermediate) Result 2026 along with the topper list. This year again, students from Science, Commerce, and Arts streams have delivered outstanding performances. At AAO College, we bring you the complete, verified topper data along with career guidance after 12th.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/how-to-get-btech-admission-in-2026-complete-step-by-step-guide-for-students/f54e9a28-4539-48d6-9605-fa3f1bca027a">How to Get B.Tech Admission in 2026: Complete Step-by-Step Guide for Students</a></h2>
+          <p class="seo-meta">Admissions · aaocollege</p>
+          <p>Introduction: The Real Struggle Behind B.Tech Admission Every year, over 12 lakh students appear for engineering entrance exams in India. But here&#39;s what nobody tells them — cracking the exam is only half the battle. The bigger challenge? Which college is actually worth it? How do you secure a seat without losing lakhs in management quota traps? What if your JEE score isn&#39;t great — do you still have good options? Who helps you compare colleges honestly, without bias? That&#39;s exactly where AaoCollege comes in. We are a student-first admission consultancy with MOU (Memorandum of Understanding) agreements with some of India&#39;s top engineering colleges. This means we can help you get genuine, transparent admission to verified colleges — no middlemen, no fake promises. In this guide, we&#39;ll walk you through everything you need to know about B.Tech admission in 2026 — from eligibility and entrance exams to counselling and college selection.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/jee-mains-2026-results-congratulations-career-guidance/6aa6a0c8-c1ea-412c-8093-241ea04ec283">JEE Mains 2026 Results: Congratulations &amp; Career Guidance</a></h2>
+          <p class="seo-meta">Career · AAO College</p>
+          <p>The JEE Mains 2026 results are out! Congratulations to the top scorers and guidance for those exploring college options. AAO College provides expert career counseling and support for students aiming for the best engineering colleges.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/gate-exam-2026-complete-guide-preparation-with-aao-colleg/da491afb-fb6f-4c75-ba89-f362456b12dc">GATE Exam 2026: Complete Guide &amp; Preparation with AAO Colleg</a></h2>
+          <p class="seo-meta">Career · Aao College</p>
+          <p>GATE Exam 2026 – Complete Guide, Eligibility, Syllabus &amp; Smart Preparation Strategy with AAO College.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/aao-college-your-complete-guide-to-college-admissions-mentorship-future-ready-careers/c7a85e62-f8aa-4350-8db4-c1107b4ce57c">Aao College: Your Complete Guide to College Admissions, Mentorship &amp; Future-Ready Careers</a></h2>
+          <p class="seo-meta">Compare &amp; Decide · Aao college</p>
+          <p>Choosing the right college and career path can be one of the most important decisions in a student’s life. With intense competition in admissions and the job market today, students need more than just information — they need personalised mentorship, ongoing support, and smart financial guidance. That’s where Aao College comes in. As an innovative education counselling platform, Aao College helps students navigate every step of their academic journey — from college admissions and course selection to placements and financial aid.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/direct-mba-admission-without-donation-in-2026-complete-guide-for-students/c054095d-6cfe-4379-a0a5-b71298e1d573">Direct MBA Admission Without Donation in 2026: Complete Guide for Students</a></h2>
+          <p class="seo-meta">Admissions · Aao college </p>
+          <p>Many MBA aspirants believe that without a high CAT percentile or paying a huge donation, MBA admission is impossible. This is not true. Every year, thousands of students take direct MBA/PGDM admission legally in good AICTE-approved colleges without paying any donation. At Aao College, we help students understand the right and legal way to get MBA admission based on their profile, entrance score, and budget. This guide will show you how.</p>
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

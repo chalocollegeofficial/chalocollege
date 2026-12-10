@@ -16,7 +16,11 @@ import {
   pickSeoTitle,
   stripHtml,
 } from '../src/lib/seo.js';
-import { getCourseSeoQualifier, getCourseSpecializations } from '../src/lib/courseSeo.js';
+import {
+  getCourseDataSummary,
+  getCourseSeoQualifier,
+  getCourseSpecializations,
+} from '../src/lib/courseSeo.js';
 import {
   getAllCuratedCollegeLandings,
   getLandingHeading,
@@ -101,6 +105,8 @@ const renderShell = (main) => `
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>
@@ -282,29 +288,67 @@ const renderCollegeBody = (college, collegePath, courses, relatedLandings = []) 
     </article>`;
 };
 
-const renderCourseListBody = (college, collegePath, courses) => `
-  <article class="seo-page">
-    ${renderBreadcrumbs([
-      { href: '/colleges', label: 'Colleges' },
-      { href: collegePath, label: college.college_name || 'College' },
-      { label: 'Courses' },
-    ])}
-    <h1>${escapeHtml(college.college_name || 'College')} Courses &amp; Fees</h1>
-    <p class="seo-lead">Explore ${courses.length} course group${courses.length === 1 ? '' : 's'} with available specializations, fees, duration, and brochure information.</p>
-    ${renderLinkCards(
-      courses.map((course) => ({
-        href: `${collegePath}/courses/${createCourseSlug(course, course.__index)}`,
-        title: `${course.name} (${getCourseSeoQualifier(course, courses)})`,
-        meta: course.level || 'Program',
-        description: `${getCourseSpecializations(course).length} specialization${getCourseSpecializations(course).length === 1 ? '' : 's'}`,
-      }))
-    )}
-  </article>`;
+const renderCourseListBody = (college, collegePath, courses) => {
+  const summaries = courses.map((course) => ({ course, summary: getCourseDataSummary(course) }));
+  const levels = Array.from(new Set(courses.map((course) => cleanText(course.level)).filter(Boolean)));
+  const specializationCount = summaries.reduce((total, item) => total + item.summary.specializationCount, 0);
+  const feeCoverage = summaries.reduce((total, item) => total + item.summary.specializationsWithFee, 0);
+  const durationCoverage = summaries.reduce((total, item) => total + item.summary.specializationsWithDuration, 0);
+  const sourceUrl = safeHttpUrl(college.data_source_url || college.website_url);
+  const updatedDate = college.last_verified_at || college.updated_at;
+
+  const courseRows = summaries.map(({ course, summary }) => {
+    const href = `${collegePath}/courses/${createCourseSlug(course, course.__index)}`;
+    const fees = summary.fees.slice(0, 2).join(' · ') || 'Not published';
+    const durations = summary.durations.slice(0, 2).join(' · ') || 'Not published';
+    return `<tr>
+      <td><a href="${escapeHtml(href)}">${escapeHtml(course.name)}</a></td>
+      <td>${escapeHtml(getCourseSeoQualifier(course, courses))}</td>
+      <td>${summary.specializationCount}</td>
+      <td>${escapeHtml(fees)}</td>
+      <td>${escapeHtml(durations)}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <article class="seo-page">
+      ${renderBreadcrumbs([
+        { href: '/colleges', label: 'Colleges' },
+        { href: collegePath, label: college.college_name || 'College' },
+        { label: 'Courses' },
+      ])}
+      <h1>${escapeHtml(college.college_name || 'College')} Courses &amp; Fees</h1>
+      <p class="seo-lead">Explore ${courses.length} course group${courses.length === 1 ? '' : 's'} at ${escapeHtml(college.college_name || 'this college')}${college.city ? ` in ${escapeHtml(college.city)}` : ''}, with available specialization, fee, duration, and brochure information.</p>
+      <ul class="seo-facts">
+        <li><strong>Course groups:</strong> ${courses.length}</li>
+        <li><strong>Specializations listed:</strong> ${specializationCount}</li>
+        <li><strong>Program levels:</strong> ${escapeHtml(levels.join(', ') || 'Information being updated')}</li>
+      </ul>
+      <section>
+        <h2>Course comparison at ${escapeHtml(college.college_name || 'this college')}</h2>
+        ${courses.length
+          ? `<p>The table separates every published course group by level and shows the fee and duration values currently available in the college profile. Open a course to review its individual specializations.</p>
+             <table class="seo-table"><thead><tr><th>Program</th><th>Level</th><th>Specializations</th><th>Published fees</th><th>Published duration</th></tr></thead><tbody>${courseRows}</tbody></table>`
+          : `<p>Structured course records have not yet been added for this college. Review the <a href="${escapeHtml(collegePath)}">${escapeHtml(college.college_name || 'college')} profile</a> for available institutional information, or <a href="/contact">ask an admission counselor</a> about current programs.</p>`}
+      </section>
+      <section>
+        <h2>Published data coverage</h2>
+        <p>${feeCoverage} specialization record${feeCoverage === 1 ? '' : 's'} currently include a fee value, and ${durationCoverage} include duration information. Fees, eligibility, intake, and program structure may change by academic session, so verify time-sensitive details before applying.</p>
+      </section>
+      ${(sourceUrl || updatedDate) ? `<section><h2>Source and update information</h2><p>${updatedDate ? `Profile data updated ${escapeHtml(new Date(updatedDate).toLocaleDateString('en-IN'))}.` : ''}${sourceUrl ? ` <a href="${escapeHtml(sourceUrl)}" rel="noopener noreferrer">Review the institution source</a>.` : ''}</p></section>` : ''}
+      <p><a href="${escapeHtml(collegePath)}">Return to the ${escapeHtml(college.college_name || 'college')} overview</a> or <a href="/colleges">compare other colleges</a>.</p>
+    </article>`;
+};
 
 const renderCourseBody = (college, collegePath, course, allCourses) => {
-  const specializations = getCourseSpecializations(course);
+  const summary = getCourseDataSummary(course);
+  const specializations = summary.specializations;
   const courseQualifier = getCourseSeoQualifier(course, allCourses);
   const brochureUrl = safeHttpUrl(course.brochure_url);
+  const sourceUrl = safeHttpUrl(college.data_source_url || college.website_url);
+  const updatedDate = college.last_verified_at || college.updated_at;
+  const relatedCourses = allCourses.filter((candidate) => candidate !== course).slice(0, 8);
+  const pathways = specializations.slice(0, 6).map((item) => item.name).filter(Boolean);
   return `
     <article class="seo-page">
       ${renderBreadcrumbs([
@@ -318,8 +362,14 @@ const renderCourseBody = (college, collegePath, course, allCourses) => {
       <ul class="seo-facts">
         ${course.level ? `<li><strong>Level:</strong> ${escapeHtml(course.level)}</li>` : ''}
         <li><strong>Specializations:</strong> ${specializations.length}</li>
+        ${summary.durations.length ? `<li><strong>Published duration:</strong> ${escapeHtml(summary.durations.join(', '))}</li>` : ''}
+        ${summary.fees.length ? `<li><strong>Published fee values:</strong> ${summary.fees.length}</li>` : ''}
         ${college.city ? `<li><strong>Location:</strong> ${escapeHtml([college.city, college.state].filter(Boolean).join(', '))}</li>` : ''}
       </ul>
+      <section>
+        <h2>${escapeHtml(course.name || 'Course')} program overview</h2>
+        <p>${escapeHtml(college.college_name || 'This college')} lists this as a ${escapeHtml(courseQualifier)} program${college.city ? ` in ${escapeHtml(college.city)}` : ''}. ${pathways.length ? `Published study pathways include ${escapeHtml(pathways.join(', '))}${specializations.length > pathways.length ? ', and additional options' : ''}.` : 'The structured specialization list is currently being updated.'} Use the comparison below to review the information available for each pathway.</p>
+      </section>
       <section>
         <h2>Specializations, fees and duration</h2>
         ${
@@ -333,13 +383,37 @@ const renderCourseBody = (college, collegePath, course, allCourses) => {
         }
       </section>
       ${brochureUrl ? `<section><h2>Course brochure</h2><p><a href="${escapeHtml(brochureUrl)}">Download the ${escapeHtml(course.name)} brochure</a> for the course information published by the institution.</p></section>` : ''}
-      <section><h2>Admission information</h2><p>Eligibility, fees, intake, and duration can change by academic session. Verify the latest details with the college before applying.</p></section>
+      <section><h2>Data coverage and admission checks</h2><p>${summary.specializationsWithFee} of ${specializations.length} listed specialization${specializations.length === 1 ? '' : 's'} include a published fee value, while ${summary.specializationsWithDuration} include duration information. Before applying, confirm current eligibility, accepted entrance exams, intake, final fees, and important dates with the institution.</p></section>
+      ${(sourceUrl || updatedDate) ? `<section><h2>Source and update information</h2><p>${updatedDate ? `Profile data updated ${escapeHtml(new Date(updatedDate).toLocaleDateString('en-IN'))}.` : ''}${sourceUrl ? ` <a href="${escapeHtml(sourceUrl)}" rel="noopener noreferrer">Review the institution source</a>.` : ''}</p></section>` : ''}
+      ${relatedCourses.length ? `<section><h2>Other courses at ${escapeHtml(college.college_name || 'this college')}</h2>${renderLinkCards(relatedCourses.map((related) => {
+        const relatedSummary = getCourseDataSummary(related);
+        return {
+          href: `${collegePath}/courses/${createCourseSlug(related, related.__index)}`,
+          title: `${related.name} (${getCourseSeoQualifier(related, allCourses)})`,
+          meta: `${relatedSummary.specializationCount} specialization${relatedSummary.specializationCount === 1 ? '' : 's'}`,
+          description: [relatedSummary.durations.slice(0, 2).join(', '), relatedSummary.fees.slice(0, 1).join('')].filter(Boolean).join(' · ') || 'Open the course page for published details',
+        };
+      }))}</section>` : ''}
       <p><a href="${collegePath}">View the ${escapeHtml(college.college_name)} profile</a> or <a href="${collegePath}/courses">compare all courses at this college</a>.</p>
     </article>`;
 };
 
-const renderBlogBody = (post) => {
-  const content = safeTextFromHtml(post.full_content) || cleanText(post.short_description);
+const renderArticleText = (value) => {
+  const withBreaks = String(value || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(?:p|div|section|article|h[1-6]|li|ul|ol|blockquote)\s*>/gi, '\n')
+    .replace(/<\s*li[^>]*>/gi, '• ');
+  const blocks = withBreaks
+    .split(/\n+/)
+    .map((block) => safeTextFromHtml(block))
+    .filter(Boolean);
+  return blocks.length
+    ? blocks.map((block) => `<p>${escapeHtml(block)}</p>`).join('')
+    : '<p>Article details are being updated.</p>';
+};
+
+const renderBlogBody = (post, relatedPosts = []) => {
+  const content = post.full_content || post.short_description;
   const sourceUrls = parseArrayField(post.source_urls).map(safeHttpUrl).filter(Boolean);
   return `
     <article class="seo-page">
@@ -347,9 +421,15 @@ const renderBlogBody = (post) => {
       <h1>${escapeHtml(post.title || 'Aao College article')}</h1>
       <p class="seo-meta">By ${escapeHtml(post.author || 'Aao College Editorial Team')}${post.reviewed_by ? ` · Reviewed by ${escapeHtml(post.reviewed_by)}` : ''}${post.created_at ? ` · ${escapeHtml(new Date(post.created_at).toLocaleDateString('en-IN'))}` : ''}${post.category ? ` · ${escapeHtml(post.category)}` : ''}</p>
       ${post.short_description ? `<p class="seo-lead">${escapeHtml(post.short_description)}</p>` : ''}
-      <section><h2>Article</h2><p>${escapeHtml(content)}</p></section>
+      <section><h2>Article</h2>${renderArticleText(content)}</section>
       ${sourceUrls.length ? `<section><h2>Sources</h2><ul>${sourceUrls.map((source) => `<li><a href="${escapeHtml(source)}" rel="noopener noreferrer">${escapeHtml(source)}</a></li>`).join('')}</ul></section>` : ''}
       <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
+      ${relatedPosts.length ? `<section><h2>Related admission and career guides</h2>${renderLinkCards(relatedPosts.map((related) => ({
+        href: `/blog/${createBlogSlug(related)}/${related.id}`,
+        title: related.title,
+        meta: [related.category, related.author].filter(Boolean).join(' · '),
+        description: cleanText(related.short_description),
+      })))}</section>` : ''}
     </article>`;
 };
 
@@ -444,6 +524,34 @@ const renderTrustBody = (page) => `
     <section><h2>Questions or corrections?</h2><p>Email <a href="mailto:info@aaocollege.com">info@aaocollege.com</a> with the affected page URL and an authoritative supporting source.</p></section>
   </article>`;
 
+const SERVICE_PRERENDER_SECTIONS = {
+  'college-search': [
+    { heading: 'Build a relevant college shortlist', body: 'Start with course interest, academic profile, preferred location, budget, and campus priorities. Use these requirements to compare suitable college profiles instead of relying on a single ranking or promotional claim.' },
+    { heading: 'Compare the details that matter', body: 'Review available programs, published fees, affiliation, facilities, placement context, and admission requirements. Confirm time-sensitive information with the institution before making an application or payment.' },
+    { heading: 'Prepare for a counseling discussion', body: 'Keep recent academic results, entrance-exam details, preferred courses, location choices, and an estimated education budget ready. This helps the counselor explain relevant options and practical next steps.' },
+  ],
+  'admission-consulting': [
+    { heading: 'Plan the admission timeline', body: 'Organize target colleges, application dates, entrance requirements, documents, interviews, and enrollment deadlines in one plan. Early preparation reduces avoidable form and documentation errors.' },
+    { heading: 'Application and document support', body: 'Review the information required by each institution and prepare accurate academic, identity, category, and entrance-exam documents. Final admission decisions and document acceptance remain with the institution.' },
+    { heading: 'Make an informed final choice', body: 'Compare the complete cost, course structure, location, institutional approvals, and published outcomes before confirming a seat. Verify the final offer and payment instructions directly with the college.' },
+  ],
+  'course-counseling': [
+    { heading: 'Match courses with your profile', body: 'Consider academic strengths, subjects studied, interests, preferred learning style, budget, and long-term career direction. A suitable course should be realistic for the student and relevant to the intended outcome.' },
+    { heading: 'Compare pathways and specializations', body: 'Review degree level, curriculum focus, duration, eligibility, entrance exams, and available specializations. Similar course names can have different structures across colleges, so compare the underlying program details.' },
+    { heading: 'Plan the next academic step', body: 'Create a shortlist with primary and backup options, then note application requirements and deadlines. Confirm current eligibility and program availability with each institution before applying.' },
+  ],
+  'scholarship-guidance': [
+    { heading: 'Identify relevant scholarship options', body: 'Review merit, need, category, institution, state, and course-specific opportunities. Eligibility, award value, renewal rules, and application dates differ, so check the official scholarship notice carefully.' },
+    { heading: 'Prepare supporting documents', body: 'Common requirements can include academic records, identity documents, income or category certificates, bank details, and admission proof. Use only accurate and current documents requested by the scholarship provider.' },
+    { heading: 'Track applications and deadlines', body: 'Maintain a list of submitted forms, reference numbers, correction windows, verification steps, and result dates. Scholarship approval is controlled by the relevant provider and cannot be guaranteed by a counseling platform.' },
+  ],
+  'entrance-exam-prep': [
+    { heading: 'Understand the exam requirement', body: 'Check which entrance exams are accepted for the target course and college, along with current eligibility, pattern, syllabus, dates, and score rules. Use the official exam notice as the final authority.' },
+    { heading: 'Create a practical study plan', body: 'Break the syllabus into weekly goals, schedule revision, and use timed practice to identify weak areas. The plan should reflect the student’s available time and the weight of different exam sections.' },
+    { heading: 'Review progress before the exam', body: 'Analyse mock-test accuracy, speed, recurring mistakes, and topic coverage. Adjust revision priorities while keeping application, admit-card, and counseling deadlines in the same planning calendar.' },
+  ],
+};
+
 const staticPageDefinitions = (colleges, blogs, pgListings) => {
   const curatedLandings = getAllCuratedCollegeLandings(colleges);
   const guideLinks = [
@@ -478,6 +586,12 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
     title: pg.pg_name || 'Student PG',
     meta: [pg.location, pg.room_type, pg.rent_range].filter(Boolean).join(' · '),
     description: cleanText(pg.meta_description) || `Student accommodation${pg.location ? ` in ${pg.location}` : ''} with published room, rent, and facility details.`,
+  }));
+  const pgLocationLinks = getCuratedPgLocationLandings(pgListings).map((landing) => ({
+    href: landing.path,
+    title: `Student PG in ${landing.label}`,
+    meta: `${landing.count} approved listing${landing.count === 1 ? '' : 's'}`,
+    description: landing.description,
   }));
 
   const definitions = [
@@ -531,27 +645,59 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
     {
       route: '/get-pg',
       seo: STATIC_PAGE_SEO.pgListings,
-      body: renderStaticArticle({ heading: 'Find student PG and hostel options', intro: STATIC_PAGE_SEO.pgListings.description, links: approvedPgs }),
+      body: renderStaticArticle({
+        heading: 'Find student PG and hostel options',
+        intro: STATIC_PAGE_SEO.pgListings.description,
+        sections: [
+          { heading: 'Compare accommodation details', body: 'Review room type, published rent range, facilities, food arrangements, distance from college, deposit expectations, and house rules. Availability and pricing can change, so confirm the latest terms with the property.' },
+          { heading: 'Check before paying', body: 'Ask for the exact address, visit the property when possible, review the room and common areas, and understand refund or notice terms. Independently verify the owner or operator before making a payment.' },
+        ],
+        links: [
+          ...pgLocationLinks,
+          ...approvedPgs,
+          {
+            href: '/register-pg',
+            title: 'List your student PG or hostel',
+            description: 'Submit property details for review and possible publication on Aao College.',
+          },
+        ],
+      }),
     },
     {
       route: '/register-pg',
       seo: STATIC_PAGE_SEO.pgRegister,
-      body: renderStaticArticle({ heading: 'List your student PG or hostel', intro: STATIC_PAGE_SEO.pgRegister.description, sections: [{ heading: 'Listing review', body: 'Submit property, rent, room, facility, contact, and photo details. Listings are reviewed before they become visible to students.' }] }),
+      body: renderStaticArticle({ heading: 'List your student PG or hostel', intro: STATIC_PAGE_SEO.pgRegister.description, sections: [
+        { heading: 'Information required for a listing', body: 'Submit the property name, location, room types, rent range, facilities, contact details, and clear property photos. Accurate details help students understand whether the accommodation matches their needs.' },
+        { heading: 'Listing review', body: 'Submitted information is reviewed before it becomes visible to students. A submission does not guarantee publication, ranking, enquiries, occupancy, or verification of every claim made by the property operator.' },
+        { heading: 'Keep details current', body: 'Update availability, rent, deposit, food, facility, and contact information whenever it changes. Students should receive the same terms that are presented in the active listing.' },
+      ] }),
     },
     {
       route: '/mentorship',
       seo: STATIC_PAGE_SEO.mentorship,
-      body: renderStaticArticle({ heading: 'Mentorship for college and career decisions', intro: STATIC_PAGE_SEO.mentorship.description, sections: [{ heading: 'Personalized direction', body: 'Discuss college selection, applications, profile building, internships, placements, and long-term career planning with experienced mentors.' }] }),
+      body: renderStaticArticle({ heading: 'Mentorship for college and career decisions', intro: STATIC_PAGE_SEO.mentorship.description, sections: [
+        { heading: 'Personalized direction', body: 'Discuss college selection, applications, profile building, internships, placements, and long-term career planning. Mentoring should help the student evaluate options rather than promise a specific admission or job outcome.' },
+        { heading: 'Prepare useful context', body: 'Share academic background, current course or target program, skills, interests, preferred industries, and the decision you are trying to make. Clear context helps make a mentoring conversation more practical.' },
+        { heading: 'Turn discussion into action', body: 'Record the next research, learning, application, or networking steps after a session. Review progress regularly and update the plan when academic results, interests, or opportunities change.' },
+      ] }),
     },
     {
       route: '/contact',
       seo: STATIC_PAGE_SEO.contact,
-      body: renderStaticArticle({ heading: 'Talk to an admission counselor', intro: STATIC_PAGE_SEO.contact.description, sections: [{ heading: 'What to expect', body: 'Share your academic profile, preferred course, location, and budget so the counseling team can provide relevant college and admission guidance.' }] }),
+      body: renderStaticArticle({ heading: 'Talk to an admission counselor', intro: STATIC_PAGE_SEO.contact.description, sections: [
+        { heading: 'What to share', body: 'Provide your academic profile, preferred course, entrance-exam status, location choices, budget, and the admission stage where you need help. Do not submit passwords, payment credentials, or unnecessary sensitive documents.' },
+        { heading: 'What to expect', body: 'The counseling team can discuss college research, course selection, application planning, scholarship information, and next steps based on the details provided. Admission and scholarship decisions remain with the relevant institution or provider.' },
+        { heading: 'Verify before making a decision', body: 'Confirm current fees, eligibility, approvals, deadlines, seat availability, and payment instructions using authoritative college or exam sources. Ask for clarification whenever published information and an offer differ.' },
+      ] }),
     },
     {
       route: '/emi-calculator',
       seo: STATIC_PAGE_SEO.emi,
-      body: renderStaticArticle({ heading: 'Education loan EMI calculator', intro: STATIC_PAGE_SEO.emi.description, sections: [{ heading: 'Plan before borrowing', body: 'Estimate monthly repayments and total interest, then compare the result with your education budget and expected repayment capacity.' }] }),
+      body: renderStaticArticle({ heading: 'Education loan EMI calculator', intro: STATIC_PAGE_SEO.emi.description, sections: [
+        { heading: 'Plan before borrowing', body: 'Estimate the monthly repayment and total interest using the intended loan amount, annual interest rate, and repayment tenure. Compare the estimate with the full education budget and a realistic future repayment capacity.' },
+        { heading: 'Understand the estimate', body: 'Calculator results are illustrative and can differ from a lender’s schedule because of moratorium interest, processing charges, insurance, rate changes, rounding, or repayment structure. Review the lender’s official terms before accepting a loan.' },
+        { heading: 'Compare the complete cost', body: 'Look beyond the monthly EMI and compare total interest, fees, collateral requirements, co-applicant terms, prepayment rules, and the repayment start date. Borrow only after understanding the complete obligation.' },
+      ] }),
     },
   ];
 
@@ -599,15 +745,17 @@ const staticPageDefinitions = (colleges, blogs, pgListings) => {
   });
 
   Object.values(SERVICE_PAGE_SEO).forEach((service) => {
+    const serviceKey = service.canonicalPath.split('/').filter(Boolean).pop();
     definitions.push({
       route: service.canonicalPath,
       seo: service,
       body: renderStaticArticle({
         heading: service.title.replace(' | Aao College', ''),
         intro: service.description,
-        sections: [
-          { heading: 'Personalized student support', body: 'Recommendations are based on the student’s academic profile, course interest, preferred location, budget, and admission timeline.' },
-          { heading: 'Next step', body: 'Talk to an Aao College counselor to understand the process, required documents, relevant options, and important deadlines.' },
+        sections: SERVICE_PRERENDER_SECTIONS[serviceKey] || [],
+        links: [
+          { href: '/colleges', title: 'Browse college profiles', description: 'Compare structured college, course, fee, and location information.' },
+          { href: '/contact', title: 'Talk to a counselor', description: 'Share your profile and questions for personalized guidance.' },
         ],
       }),
     });
@@ -919,6 +1067,16 @@ const main = async () => {
     const postImage = safeHttpUrl(post.image) || (
       String(post.image || '').startsWith('/') ? routeUrl(post.image) : DEFAULT_OG_IMAGE
     );
+    const relatedPosts = [
+      ...blogs.filter((candidate) =>
+        candidate.id !== post.id &&
+        post.category &&
+        String(candidate.category || '').toLowerCase() === String(post.category).toLowerCase()
+      ),
+      ...blogs.filter((candidate) => candidate.id !== post.id),
+    ].filter((candidate, index, items) =>
+      items.findIndex((item) => item.id === candidate.id) === index
+    ).slice(0, 6);
     addPage({
       route: blogPath,
       title,
@@ -980,7 +1138,7 @@ const main = async () => {
           { label: post.title },
         ], blogPath),
       ],
-      body: renderBlogBody(post),
+      body: renderBlogBody(post, relatedPosts),
     });
     redirects.set(`/blog/${post.id}`, blogPath);
   });
@@ -1018,7 +1176,10 @@ const main = async () => {
   };
   fs.writeFileSync(path.join(DIST_DIR, 'admin.html'), renderDocument(template, adminPage), 'utf8');
 
-  const rewriteLines = ['# Generated by tools/prerender-seo.js. Do not edit dist/_redirects manually.'];
+  const rewriteLines = [
+    '# Generated by tools/prerender-seo.js. Do not edit dist/_redirects manually.',
+    '/index.html / 301!',
+  ];
   for (const [from, to] of redirects) {
     if (from !== to) rewriteLines.push(`${from} ${to} 301`);
   }

@@ -67,6 +67,7 @@ const BlogDetailPage = () => {
   const { id: legacyId, blogId, blogSlug } = useParams();
   const navigate = useNavigate();
   const [post, setPost] = useState(null);
+  const [relatedPosts, setRelatedPosts] = useState([]);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [likes, setLikes] = useState(0);
@@ -92,6 +93,17 @@ const BlogDetailPage = () => {
         if (postError) throw postError;
         setPost(postData);
         setLikes(postData.likes_count || 0);
+
+        let relatedQuery = supabase
+          .from('blogs')
+          .select('id,title,slug,short_description,category,created_at')
+          .eq('is_published', true)
+          .neq('id', resolvedId)
+          .order('created_at', { ascending: false })
+          .limit(4);
+        if (postData.category) relatedQuery = relatedQuery.eq('category', postData.category);
+        const { data: relatedData, error: relatedError } = await relatedQuery;
+        if (!relatedError) setRelatedPosts(relatedData || []);
 
         // Check local storage for like status
         const likedPosts = JSON.parse(localStorage.getItem('liked_posts') || '[]');
@@ -603,8 +615,30 @@ const BlogDetailPage = () => {
                      Talk to Counselor
                    </Button>
                 </div>
-                
-                {/* Related or recent posts could go here */}
+
+                {relatedPosts.length > 0 && (
+                  <aside className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" aria-labelledby="related-guides-heading">
+                    <h2 id="related-guides-heading" className="text-xl font-bold text-gray-900 mb-4">Related guides</h2>
+                    <div className="space-y-4">
+                      {relatedPosts.map((related) => (
+                        <article key={related.id}>
+                          <Link
+                            to={`/blog/${createBlogSlug(related)}/${related.id}`}
+                            className="font-semibold leading-snug text-gray-900 hover:text-blue-700"
+                          >
+                            {related.title}
+                          </Link>
+                          {related.short_description ? (
+                            <p className="mt-1 text-sm text-gray-600 line-clamp-2">{related.short_description}</p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                    <Link to="/blog" className="mt-5 inline-flex text-sm font-semibold text-blue-700 hover:underline">
+                      Browse all admission and career articles
+                    </Link>
+                  </aside>
+                )}
              </div>
           </div>
         </div>

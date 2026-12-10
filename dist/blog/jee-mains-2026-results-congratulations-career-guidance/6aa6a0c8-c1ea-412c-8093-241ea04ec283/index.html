@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>JEE Mains 2026 Results: Congratulations &amp; Career Guidance - Aao College Blog</title>
     <meta name="description" content="The JEE Mains 2026 results are out! Congratulations to the top scorers and guidance for those exploring college options. AAO College provides expert career counseling an…" data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -260,15 +109,45 @@ if (window.navigation && window.self !== window.top) {
       <h1>JEE Mains 2026 Results: Congratulations &amp; Career Guidance</h1>
       <p class="seo-meta">By AAO College · 18/2/2026 · Career</p>
       <p class="seo-lead">The JEE Mains 2026 results are out! Congratulations to the top scorers and guidance for those exploring college options. AAO College provides expert career counseling and support for students aiming for the best engineering colleges.</p>
-      <section><h2>Article</h2><p>JEE Mains 2026 Results: Congratulations and Career Guidance Congratulations to Top Scorers! The JEE Mains 2026 results are finally out! We would like to extend our heartfelt congratulations to all the students who have excelled in this highly competitive exam. Scoring well in JEE Mains is a significant achievement, and we commend your hard work, dedication, and perseverance. Whether you are aiming for prestigious IITs, NITs, or other top engineering colleges, this is just the beginning of your academic journey. Best of luck with the counseling and admission process ahead! For Those Looking to Explore Other College Options – Here’s How AAO College Can Help! For those who didn’t score as high as expected, it’s important to remember that there are still many opportunities to succeed. AAO College is here to help you explore the best college options based on your performance, guiding you towards the right path. Here’s how we can assist: Personalized Career Counseling: Our expert counselors will help you evaluate your options and choose the right engineering colleges for your strengths and interests. College Selection Guidance: We help you select from a wide range of institutions, whether they are private universities, state colleges, or other esteemed institutions that offer excellent academic and career opportunities. Alternative Pathways: A lower score doesn’t limit your potential. We assist in identifying alternative courses and fields within engineering or related domains to help you succeed. Preparation for Reattempts: For those planning to retake the exam, we offer preparation strategies, study materials, and guidance to ensure a better performance next time. Internships &amp; Skill Development: AAO College also connects students with internship opportunities and skill-building programs that enhance employability and give a head start in your career. Conclusion At AAO College, we believe that success is not only about the score but the determination to continue growing and improving. Whether you scored well or faced challenges, JEE Mains is just a step on your path to success. Let AAO College help guide you to the right engineering institution and provide support for your bright future.</p></section>
+      <section><h2>Article</h2><p>JEE Mains 2026 Results: Congratulations and Career Guidance</p><p>Congratulations to Top Scorers!</p><p>The JEE Mains 2026 results are finally out! We would like to extend our heartfelt congratulations to all the students who have excelled in this highly competitive exam. Scoring well in JEE Mains is a significant achievement, and we commend your hard work, dedication, and perseverance.</p><p>Whether you are aiming for prestigious IITs, NITs, or other top engineering colleges, this is just the beginning of your academic journey. Best of luck with the counseling and admission process ahead!</p><p>For Those Looking to Explore Other College Options – Here’s How AAO College Can Help!</p><p>For those who didn’t score as high as expected, it’s important to remember that there are still many opportunities to succeed. AAO College is here to help you explore the best college options based on your performance, guiding you towards the right path. Here’s how we can assist:</p><p>Personalized Career Counseling: Our expert counselors will help you evaluate your options and choose the right engineering colleges for your strengths and interests.</p><p>College Selection Guidance: We help you select from a wide range of institutions, whether they are private universities, state colleges, or other esteemed institutions that offer excellent academic and career opportunities.</p><p>Alternative Pathways: A lower score doesn’t limit your potential. We assist in identifying alternative courses and fields within engineering or related domains to help you succeed.</p><p>Preparation for Reattempts: For those planning to retake the exam, we offer preparation strategies, study materials, and guidance to ensure a better performance next time.</p><p>Internships &amp; Skill Development: AAO College also connects students with internship opportunities and skill-building programs that enhance employability and give a head start in your career.</p><p>Conclusion</p><p>At AAO College, we believe that success is not only about the score but the determination to continue growing and improving. Whether you scored well or faced challenges, JEE Mains is just a step on your path to success. Let AAO College help guide you to the right engineering institution and provide support for your bright future.</p></section>
 
       <section><h2>Editorial information</h2><p><a href="/authors/aao-college-team">About the Aao College Editorial Team</a> · <a href="/editorial-policy">Read our editorial policy</a></p></section>
+      <section><h2>Related admission and career guides</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/blog/gate-exam-2026-complete-guide-preparation-with-aao-colleg/da491afb-fb6f-4c75-ba89-f362456b12dc">GATE Exam 2026: Complete Guide &amp; Preparation with AAO Colleg</a></h2>
+          <p class="seo-meta">Career · Aao College</p>
+          <p>GATE Exam 2026 – Complete Guide, Eligibility, Syllabus &amp; Smart Preparation Strategy with AAO College.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/top-private-mba-colleges-in-uttar-pradesh-for-placements-in-2026/0af1d3e7-5105-47f2-b0f2-da4dbe20b090">Top Private MBA Colleges in Uttar Pradesh for Placements in 2026</a></h2>
+          <p class="seo-meta">Career · Aao college</p>
+          <p>Uttar Pradesh, especially Noida, Greater Noida, and Ghaziabad, has become a major hub for quality private MBA/PGDM colleges due to its proximity to Delhi NCR corporate companies. Many students prefer private MBA colleges in UP because of: ✔ Strong placement opportunities ✔ Industry exposure ✔ Better ROI compared to many expensive metros ✔ Easy connectivity to Delhi, Gurgaon, and Noida job markets At Aao College, we guide students to choose private MBA colleges based on real placement performance, approvals, and ROI — not marketing claims. Here are the best private MBA colleges in Uttar Pradesh you should consider in 2026.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/top-mba-colleges-in-india-placement-focused/611e7939-c321-43f7-94bb-c0a89d00e976">Top MBA Colleges in India (Placement-Focused)</a></h2>
+          <p class="seo-meta">Career · Aao college</p>
+          <p>Best MBA Colleges in India for Placements in 2026 (Highest Salary &amp; ROI) One of the biggest reasons students pursue an MBA is placements. A good MBA college is not just about classrooms and degrees — it’s about career opportunities, salary packages, and corporate exposure. If your goal is high salary, top recruiters, and strong career growth, then choosing the right MBA college becomes the most important decision. At Aao College, we guide students to select MBA colleges based on real placement data, ROI, and industry reputation — not just advertisements. Here’s a list of the best MBA colleges in India known for outstanding placements.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/top-pgdm-colleges-in-greater-delhi-ncr/e9371264-542e-432d-ace0-b6ac6ba22051">Top PGDM Colleges in Greater Delhi NCR</a></h2>
+          <p class="seo-meta">Career · Aao college</p>
+          <p>Choosing the right PGDM college in Greater Delhi NCR can shape your entire management career. With Delhi, Noida, Greater Noida, Ghaziabad, Gurgaon, and nearby regions hosting some of India’s best AICTE-approved B-schools, students have excellent options for quality education, industry exposure, and strong placements. At Aao College, we guide MBA/PGDM aspirants to select the best college based on ROI, placements, faculty, and specialization, not just brand name.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/cbse-board-class-12-result/8d90db9e-4a58-4bda-80f6-5ae65570a878">CBSE Board Class 12 Result</a></h2>
+          <p class="seo-meta">Exams · Aao  College </p>
+          <p>CBSE Class 12 Result 2026 has been officially declared. Read important updates, career guidance, college admission tips, and expert advice for students planning their next step after board results with Aao College.</p>
+        </article><article class="seo-card">
+          <h2><a href="/blog/bihar-board-class-12-toppers-2026/815dfd56-839a-44ce-96b7-c8fb6ce653fa">Bihar Board Class 12 Toppers 2026</a></h2>
+          <p class="seo-meta">Exams · Aao College </p>
+          <p>The Bihar School Examination Board has officially declared the Class 12 (Intermediate) Result 2026 along with the topper list. This year again, students from Science, Commerce, and Arts streams have delivered outstanding performances. At AAO College, we bring you the complete, verified topper data along with career guidance after 12th.</p>
+        </article>
+  </div></section>
     </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

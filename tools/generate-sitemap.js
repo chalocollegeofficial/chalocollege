@@ -125,20 +125,55 @@ const dedupeUrls = (urls) => {
   return Array.from(map.values());
 };
 
+const SITEMAP_FILES = {
+  pages: 'sitemap-pages.xml',
+  colleges: 'sitemap-colleges.xml',
+  courses: 'sitemap-courses.xml',
+  blogs: 'sitemap-blogs.xml',
+  pg: 'sitemap-pg.xml',
+};
+
+const buildUrlSet = (entries) => [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+  ...entries.map(buildUrlNode),
+  '</urlset>',
+  '',
+].join('\n');
+
+const buildSitemapIndex = (files, lastmod) => [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...files.map((file) => [
+    '  <sitemap>',
+    `    <loc>${xmlEscape(toAbsoluteUrl(`/${file}`))}</loc>`,
+    `    <lastmod>${lastmod}</lastmod>`,
+    '  </sitemap>',
+  ].join('\n')),
+  '</sitemapindex>',
+  '',
+].join('\n');
+
 const main = async () => {
   const { colleges, blogs, pgListings } = await fetchDynamicSeoData({ strict: true });
-  const entries = [
-    ...STATIC_URLS.map((item) => ({
-      loc: toAbsoluteUrl(item.path),
-      changefreq: item.changefreq,
-      priority: item.priority,
-    })),
-    ...Object.values(TRUST_PAGE_CONTENT).map((page) => ({
-      loc: toAbsoluteUrl(page.path),
-      changefreq: 'monthly',
-      priority: page.path.startsWith('/authors/') ? '0.5' : '0.6',
-    })),
-  ];
+  const groups = {
+    pages: [
+      ...STATIC_URLS.map((item) => ({
+        loc: toAbsoluteUrl(item.path),
+        changefreq: item.changefreq,
+        priority: item.priority,
+      })),
+      ...Object.values(TRUST_PAGE_CONTENT).map((page) => ({
+        loc: toAbsoluteUrl(page.path),
+        changefreq: 'monthly',
+        priority: page.path.startsWith('/authors/') ? '0.5' : '0.6',
+      })),
+    ],
+    colleges: [],
+    courses: [],
+    blogs: [],
+    pg: [],
+  };
 
   const collegeLandings = getAllCuratedCollegeLandings(colleges);
   [
@@ -146,7 +181,7 @@ const main = async () => {
     ...collegeLandings.categories,
     ...collegeLandings.cityCategories,
   ].forEach((landing) => {
-    entries.push({
+    groups.colleges.push({
       loc: toAbsoluteUrl(landing.path),
       changefreq: 'weekly',
       priority: landing.type === 'city-category' ? '0.6' : '0.7',
@@ -161,7 +196,7 @@ const main = async () => {
     const basePath = `/colleges/${collegeSlug}`;
     const lastmod = formatDate(college.updated_at || college.created_at) || undefined;
 
-    entries.push({
+    groups.colleges.push({
       loc: toAbsoluteUrl(basePath),
       changefreq: 'weekly',
       priority: '0.8',
@@ -169,7 +204,7 @@ const main = async () => {
       images: collectImageUrls(college.images),
     });
 
-    entries.push({
+    groups.courses.push({
       loc: toAbsoluteUrl(`${basePath}/courses`),
       changefreq: 'weekly',
       priority: '0.7',
@@ -180,7 +215,7 @@ const main = async () => {
     courses.forEach((course, index) => {
       if (!course?.name) return;
       const courseSlug = createCourseSlug(course, index);
-      entries.push({
+      groups.courses.push({
         loc: toAbsoluteUrl(`${basePath}/courses/${courseSlug}`),
         changefreq: 'weekly',
         priority: '0.6',
@@ -192,7 +227,7 @@ const main = async () => {
   blogs.forEach((blog) => {
     if (!blog?.id) return;
     const slug = createBlogSlug(blog);
-    entries.push({
+    groups.blogs.push({
       loc: toAbsoluteUrl(`/blog/${slug}/${blog.id}`),
       changefreq: 'weekly',
       priority: '0.7',
@@ -203,7 +238,7 @@ const main = async () => {
 
   pgListings.forEach((pg) => {
     if (!pg?.id || !isPgSeoEligible(pg)) return;
-    entries.push({
+    groups.pg.push({
       loc: toAbsoluteUrl(getPgPath(pg)),
       changefreq: 'weekly',
       priority: '0.7',
@@ -213,7 +248,7 @@ const main = async () => {
   });
 
   getCuratedPgLocationLandings(pgListings).forEach((landing) => {
-    entries.push({
+    groups.pg.push({
       loc: toAbsoluteUrl(landing.path),
       changefreq: 'weekly',
       priority: '0.6',
@@ -222,18 +257,21 @@ const main = async () => {
     });
   });
 
-  const uniqueEntries = dedupeUrls(entries).sort((a, b) => a.loc.localeCompare(b.loc));
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-    ...uniqueEntries.map(buildUrlNode),
-    '</urlset>',
-    '',
-  ].join('\n');
+  const publicDir = path.join(process.cwd(), 'public');
+  let totalUrls = 0;
+  const generatedFiles = [];
 
-  const outputPath = path.join(process.cwd(), 'public', 'sitemap.xml');
-  fs.writeFileSync(outputPath, xml, 'utf8');
-  console.log(`SEO generator: sitemap updated (${uniqueEntries.length} URLs)`);
+  Object.entries(SITEMAP_FILES).forEach(([groupName, fileName]) => {
+    const uniqueEntries = dedupeUrls(groups[groupName]).sort((a, b) => a.loc.localeCompare(b.loc));
+    fs.writeFileSync(path.join(publicDir, fileName), buildUrlSet(uniqueEntries), 'utf8');
+    totalUrls += uniqueEntries.length;
+    generatedFiles.push(fileName);
+    console.log(`SEO generator: ${fileName} updated (${uniqueEntries.length} URLs)`);
+  });
+
+  const sitemapIndex = buildSitemapIndex(generatedFiles, formatDate(new Date()));
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndex, 'utf8');
+  console.log(`SEO generator: sitemap index updated (${totalUrls} URLs across ${generatedFiles.length} files)`);
 };
 
 main().catch((error) => {

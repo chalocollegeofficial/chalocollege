@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>Babu Banarasi Das University Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at Babu Banarasi Das University. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -254,139 +103,211 @@ if (window.navigation && window.self !== window.top) {
       </nav>
     </header>
     <main>
-  <article class="seo-page">
+    <article class="seo-page">
 
   <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
     <a href="/colleges">Colleges</a><span>/</span><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm">Babu Banarasi Das University</a><span>/</span><span aria-current="page">Courses</span>
   </nav>
-    <h1>Babu Banarasi Das University Courses &amp; Fees</h1>
-    <p class="seo-lead">Explore 29 course groups with available specializations, fees, duration, and brochure information.</p>
+      <h1>Babu Banarasi Das University Courses &amp; Fees</h1>
+      <p class="seo-lead">Explore 29 course groups at Babu Banarasi Das University in Lucknow, with available specialization, fee, duration, and brochure information.</p>
+      <ul class="seo-facts">
+        <li><strong>Course groups:</strong> 29</li>
+        <li><strong>Specializations listed:</strong> 37</li>
+        <li><strong>Program levels:</strong> UG, PG</li>
+      </ul>
+      <section>
+        <h2>Course comparison at Babu Banarasi Das University</h2>
+        <p>The table separates every published course group by level and shows the fee and duration values currently available in the college profile. Open a course to review its individual specializations.</p>
+             <table class="seo-table"><thead><tr><th>Program</th><th>Level</th><th>Specializations</th><th>Published fees</th><th>Published duration</th></tr></thead><tbody><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/btech-engineering-ug-0">B.Tech Engineering</a></td>
+      <td>UG</td>
+      <td>4</td>
+      <td>70,250 /- Per Semester · Rs. 85,250/- per Semester</td>
+      <td>4 years / 3 years (Lateral Entry)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-ug-1">BBA</a></td>
+      <td>UG</td>
+      <td>3</td>
+      <td>5, 250/- Per Semester · 45,000/- Per Semester</td>
+      <td>3/4 Years · 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bcom-hons-ug-2">B.Com (Hons.)</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>45,250/- Per Semester</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bca-ug-3">BCA</a></td>
+      <td>UG</td>
+      <td>3</td>
+      <td>45,250/- Per Semester · 60,250/- Per Semester (1st to 5th semester) and Rs. 45,250/- (6th Semester)</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bpharm-ug-4">B.Pharm</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>72,250/- Per Semester</td>
+      <td>4 years / 3 Years(Lateral Entry )</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-optometry-ug-5">Bachelor of Optometry</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>6,95,000/- (Total Fee)</td>
+      <td>4 years (including 24 months internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-science-honors-medical-laboratory-technology-ug-6">Bachelor of Science (Honors) (Medical Laboratory Technology)</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>6,95,000/- (Total Fee)</td>
+      <td>4 years (including 24 months internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-anesthesia-and-operation-theatre-technology-ug-7">Bachelor in Anesthesia and Operation Theatre Technology</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>6,95,000/- (Total Fee)</td>
+      <td>4 years (including 24 months internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-medical-radiology-and-imaging-technology-ug-8">Bachelor in Medical Radiology and Imaging Technology</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>7,65,000/- (Total Fee)</td>
+      <td>4 years (including 24 months internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-physiotherapy-ug-9">Bachelor of Physiotherapy</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>7,65,000/- (Total Fee)</td>
+      <td>4 years (including 24 months internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-hotel-management-catering-technology-ug-10">Bachelor of Hotel Management &amp; Catering Technology</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>45,250/- Per Semester</td>
+      <td>4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-architecture-barch-ug-11">Bachelor of Architecture (B.Arch)</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>70,250/- Per Semester</td>
+      <td>5 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-interior-design-ug-12">Bachelor of Interior Design</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>45,250/- Per Semester</td>
+      <td>4 Years / 3 years (Lateral Entry)</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/ba-journalism-mass-communications-ug-13">B.A. (Journalism &amp; Mass Communications)</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>45,250 /- Per Semester</td>
+      <td>3/4 year</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-llb-integrated-ug-14">BBA + LL.B (Integrated)</a></td>
+      <td>UG</td>
+      <td>2</td>
+      <td>1,10,500/- Per Annum</td>
+      <td>5 years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bsc-hons-ug-15">B.Sc. (Hons.)</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>32,750/- Per Semester</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bed-ug-16">B.Ed</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>60,500/- Per Year (Full Time)</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bsc-hons-agriculture-ug-17">B.Sc. (Hons.) Agriculture</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>32,750/- Per Semester (Full Time)</td>
+      <td>4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/m-tech-pg-18">M. Tech</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>62, 750 /- Per Semester</td>
+      <td>2 year</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mba-pg-19">MBA</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>70,250/- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mba-integrated-pg-20">MBA (Integrated)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>45,250 Per Semester for First Two Years Rs. 70,250 Per Semester for next two years Rs.15,250 for ninth Semester</td>
+      <td>4.5 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mca-pg-21">MCA</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>55, 250/- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/masters-of-planning-urban-planning-pg-22">Masters of Planning (Urban Planning)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>50,250/- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mscmathematics-pg-23">M.Sc.(Mathematics)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>27,750/- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mhm-hotel-management-pg-24">MHM (Hotel Management)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>50,250/- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/ma-journalism-and-mass-communication-pg-25">M.A (Journalism and Mass Communication)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>50,250 /- Per Semester</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-criminal-and-security-law-pg-26">LL.M. (Criminal and Security Law)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>85,500 /- Per Annum</td>
+      <td>1 years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-corporate-and-commercial-law-pg-27">LL.M. (Corporate and Commercial Law)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>85,500 /- Per Annum</td>
+      <td>1 years</td>
+    </tr><tr>
+      <td><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-constitutional-and-administrative-law-pg-28">LL.M. (Constitutional and Administrative Law)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>1 years</td>
+      <td>85,500 /- Per Annum</td>
+    </tr></tbody></table>
+      </section>
+      <section>
+        <h2>Published data coverage</h2>
+        <p>37 specialization records currently include a fee value, and 37 include duration information. Fees, eligibility, intake, and program structure may change by academic session, so verify time-sensitive details before applying.</p>
+      </section>
 
-  <div class="seo-card-grid">
-    <article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/btech-engineering-ug-0">B.Tech Engineering (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>4 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-ug-1">BBA (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bcom-hons-ug-2">B.Com (Hons.) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bca-ug-3">BCA (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bpharm-ug-4">B.Pharm (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-optometry-ug-5">Bachelor of Optometry (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-science-honors-medical-laboratory-technology-ug-6">Bachelor of Science (Honors) (Medical Laboratory Technology) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-anesthesia-and-operation-theatre-technology-ug-7">Bachelor in Anesthesia and Operation Theatre Technology (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-in-medical-radiology-and-imaging-technology-ug-8">Bachelor in Medical Radiology and Imaging Technology (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-physiotherapy-ug-9">Bachelor of Physiotherapy (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-hotel-management-catering-technology-ug-10">Bachelor of Hotel Management &amp; Catering Technology (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-architecture-barch-ug-11">Bachelor of Architecture (B.Arch) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bachelor-of-interior-design-ug-12">Bachelor of Interior Design (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/ba-journalism-mass-communications-ug-13">B.A. (Journalism &amp; Mass Communications) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bba-llb-integrated-ug-14">BBA + LL.B (Integrated) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bsc-hons-ug-15">B.Sc. (Hons.) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bed-ug-16">B.Ed (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/bsc-hons-agriculture-ug-17">B.Sc. (Hons.) Agriculture (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/m-tech-pg-18">M. Tech (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mba-pg-19">MBA (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mba-integrated-pg-20">MBA (Integrated) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mca-pg-21">MCA (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/masters-of-planning-urban-planning-pg-22">Masters of Planning (Urban Planning) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mscmathematics-pg-23">M.Sc.(Mathematics) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/mhm-hotel-management-pg-24">MHM (Hotel Management) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/ma-journalism-and-mass-communication-pg-25">M.A (Journalism and Mass Communication) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-criminal-and-security-law-pg-26">LL.M. (Criminal and Security Law) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-corporate-and-commercial-law-pg-27">LL.M. (Corporate and Commercial Law) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm/courses/llm-constitutional-and-administrative-law-pg-28">LL.M. (Constitutional and Administrative Law) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article>
-  </div>
-  </article></main>
+      <p><a href="/colleges/babu-banarasi-das-university-2a76jcbl4b88hj59v3xxr9txm">Return to the Babu Banarasi Das University overview</a> or <a href="/colleges">compare other colleges</a>.</p>
+    </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

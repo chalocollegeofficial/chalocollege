@@ -8,7 +8,7 @@ import PGEnquiryModal from '@/components/PGEnquiryModal';
 import { Loader2, Search, MapPin, Home, PlayCircle, BedDouble, IndianRupee, ShieldCheck } from 'lucide-react';
 import SeoHead from '@/components/common/SeoHead';
 import { STATIC_PAGE_SEO } from '@/lib/seo';
-import { getPgPath, PUBLIC_PG_SELECT } from '@/lib/pgSeo';
+import { getCuratedPgLocationLandings, getPgPath, PUBLIC_PG_SELECT } from '@/lib/pgSeo';
 
 const PGListingsPage = () => {
   const pageSeo = STATIC_PAGE_SEO.pgListings;
@@ -78,6 +78,11 @@ const PGListingsPage = () => {
       return name.includes(q) || loc.includes(q);
     });
   }, [listings, searchTerm]);
+
+  const locationLandings = useMemo(
+    () => getCuratedPgLocationLandings(listings),
+    [listings]
+  );
 
   const openEnquiry = ({ location = '', pg = null } = {}) => {
     setPrefillLocation(location || '');
@@ -184,6 +189,23 @@ const PGListingsPage = () => {
         {/* Content */}
         <section className="py-8">
           <div className="container mx-auto px-4">
+            {locationLandings.length > 0 && (
+              <nav className="mb-7 rounded-xl border border-blue-100 bg-white p-5 shadow-sm" aria-label="PG location guides">
+                <h2 className="text-lg font-bold text-gray-900">Browse PGs by location</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {locationLandings.map((location) => (
+                    <Link
+                      key={location.path}
+                      to={location.path}
+                      className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 hover:bg-blue-100"
+                    >
+                      PG in {location.label} ({location.count})
+                    </Link>
+                  ))}
+                </div>
+              </nav>
+            )}
+
             <div className="mb-4 flex items-center justify-between">
               <p className="text-gray-600 text-sm">
                 {loading ? 'Loading...' : `Showing ${filtered.length} results`}

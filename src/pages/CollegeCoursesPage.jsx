@@ -14,6 +14,7 @@ import {
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
 import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
+import { getCourseDataSummary } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -92,6 +93,17 @@ const CollegeCoursesPage = () => {
     return groups;
   }, [courseCategories]);
 
+  const courseStats = useMemo(() => {
+    const summaries = courseCategories.map(getCourseDataSummary);
+    return {
+      courseGroups: courseCategories.length,
+      specializations: summaries.reduce((total, item) => total + item.specializationCount, 0),
+      feeRecords: summaries.reduce((total, item) => total + item.specializationsWithFee, 0),
+      durationRecords: summaries.reduce((total, item) => total + item.specializationsWithDuration, 0),
+      levels: Object.keys(coursesByLevel).length,
+    };
+  }, [courseCategories, coursesByLevel]);
+
   const jsonLdItemList = useMemo(() => {
     const items = courseCategories.slice(0, 20).map((c, i) => {
       const courseSlugForUrl = createCourseSlug(c, c.__index);
@@ -99,18 +111,32 @@ const CollegeCoursesPage = () => {
       return {
         '@type': 'ListItem',
         position: i + 1,
-        url,
+        name: c.name,
+        item: url,
       };
     });
 
-    if (items.length < 3) return null;
+    if (!items.length) return null;
 
     return {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
+      name: `${collegeData?.college_name || 'College'} courses`,
+      numberOfItems: items.length,
       itemListElement: items,
     };
-  }, [collegeCanonicalSlug, courseCategories]);
+  }, [collegeCanonicalSlug, collegeData?.college_name, courseCategories]);
+
+  const breadcrumbSchema = useMemo(() => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Colleges', item: `${SITE_URL}/colleges` },
+      { '@type': 'ListItem', position: 3, name: collegeData?.college_name || 'College', item: `${SITE_URL}/colleges/${collegeCanonicalSlug}` },
+      { '@type': 'ListItem', position: 4, name: 'Courses', item: canonicalUrl },
+    ],
+  }), [canonicalUrl, collegeCanonicalSlug, collegeData?.college_name]);
 
   const seoTitle = useMemo(
     () =>
@@ -169,7 +195,7 @@ const CollegeCoursesPage = () => {
         description={seoDescription}
         keywords={seoKeywords}
         canonicalUrl={canonicalUrl}
-        jsonLd={jsonLdItemList}
+        jsonLd={[jsonLdItemList, breadcrumbSchema]}
       />
 
       <div className="bg-gradient-to-b from-blue-50 to-white min-h-screen pb-12">
@@ -190,8 +216,26 @@ const CollegeCoursesPage = () => {
                   Courses & Fees at <span className="text-blue-600">{collegeData.college_name}</span>
                 </h1>
                 <p className="text-gray-600 mt-2">
-                  Browse all course levels, specializations, duration, and fee details.
+                  Browse {courseStats.courseGroups} course group{courseStats.courseGroups === 1 ? '' : 's'} and {courseStats.specializations} published specialization{courseStats.specializations === 1 ? '' : 's'}, with available duration and fee details.
                 </p>
+                <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Course groups</dt>
+                    <dd className="mt-1 font-semibold text-slate-900">{courseStats.courseGroups}</dd>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Program levels</dt>
+                    <dd className="mt-1 font-semibold text-slate-900">{courseStats.levels}</dd>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Fee records</dt>
+                    <dd className="mt-1 font-semibold text-slate-900">{courseStats.feeRecords}</dd>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Duration records</dt>
+                    <dd className="mt-1 font-semibold text-slate-900">{courseStats.durationRecords}</dd>
+                  </div>
+                </dl>
               </div>
             </div>
 
@@ -295,6 +339,18 @@ const CollegeCoursesPage = () => {
                   ))
               )}
             </div>
+
+            <section className="mt-8 rounded-2xl border border-blue-100 bg-blue-50/60 p-6" aria-labelledby="course-data-notes-heading">
+              <h2 id="course-data-notes-heading" className="text-xl font-bold text-slate-900">How to use this course information</h2>
+              <p className="mt-2 text-slate-700 leading-7">
+                Compare program level, specialization, fee, and duration before opening an individual course page. Published values can change by academic session; confirm current eligibility, intake, final fees, and admission dates with {collegeData.college_name} before applying.
+              </p>
+              <p className="mt-3 text-sm">
+                <Link to={`/colleges/${collegeCanonicalSlug}`} className="text-blue-700 hover:underline">View the complete college profile</Link>
+                {' · '}
+                <Link to="/colleges" className="text-blue-700 hover:underline">Compare other colleges</Link>
+              </p>
+            </section>
           </div>
         </section>
       </div>

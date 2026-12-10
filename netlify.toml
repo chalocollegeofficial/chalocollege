@@ -7,5 +7,21 @@
   node_bundler = "esbuild"
   external_node_modules = ["nodemailer"]
 
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/sitemap*.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+    Content-Type = "application/xml; charset=UTF-8"
+
 # Public SEO routes and the final 404 are generated in dist/_redirects by
 # tools/prerender-seo.js. This avoids rewriting every unknown URL to a 200 page.

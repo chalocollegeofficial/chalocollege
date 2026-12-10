@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>IILM College of Engineering &amp; Technology Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at IILM College of Engineering &amp; Technology. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -254,31 +103,49 @@ if (window.navigation && window.self !== window.top) {
       </nav>
     </header>
     <main>
-  <article class="seo-page">
+    <article class="seo-page">
 
   <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
     <a href="/colleges">Colleges</a><span>/</span><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9">IILM College of Engineering &amp; Technology</a><span>/</span><span aria-current="page">Courses</span>
   </nav>
-    <h1>IILM College of Engineering &amp; Technology Courses &amp; Fees</h1>
-    <p class="seo-lead">Explore 2 course groups with available specializations, fees, duration, and brochure information.</p>
+      <h1>IILM College of Engineering &amp; Technology Courses &amp; Fees</h1>
+      <p class="seo-lead">Explore 2 course groups at IILM College of Engineering &amp; Technology in Greater Noida, with available specialization, fee, duration, and brochure information.</p>
+      <ul class="seo-facts">
+        <li><strong>Course groups:</strong> 2</li>
+        <li><strong>Specializations listed:</strong> 4</li>
+        <li><strong>Program levels:</strong> UG</li>
+      </ul>
+      <section>
+        <h2>Course comparison at IILM College of Engineering &amp; Technology</h2>
+        <p>The table separates every published course group by level and shows the fee and duration values currently available in the college profile. Open a course to review its individual specializations.</p>
+             <table class="seo-table"><thead><tr><th>Program</th><th>Level</th><th>Specializations</th><th>Published fees</th><th>Published duration</th></tr></thead><tbody><tr>
+      <td><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9/courses/management-ug-0">Management</a></td>
+      <td>UG · BBA</td>
+      <td>3</td>
+      <td>₹2,25,000/year (Total ₹9,00,000) · ₹2,40,000/year (Total ₹9,60,000)</td>
+      <td>4 years</td>
+    </tr><tr>
+      <td><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9/courses/management-ug-1">Management</a></td>
+      <td>UG · BA</td>
+      <td>1</td>
+      <td>₹2,50,000/year (Total ₹10,00,000)</td>
+      <td>4 years</td>
+    </tr></tbody></table>
+      </section>
+      <section>
+        <h2>Published data coverage</h2>
+        <p>4 specialization records currently include a fee value, and 4 include duration information. Fees, eligibility, intake, and program structure may change by academic session, so verify time-sensitive details before applying.</p>
+      </section>
 
-  <div class="seo-card-grid">
-    <article class="seo-card">
-          <h2><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9/courses/management-ug-0">Management (UG · BBA)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9/courses/management-ug-1">Management (UG · BA)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article>
-  </div>
-  </article></main>
+      <p><a href="/colleges/iilm-college-of-engineering-technology-ctfc5gh58qye427toh3qgt9z9">Return to the IILM College of Engineering &amp; Technology overview</a> or <a href="/colleges">compare other colleges</a>.</p>
+    </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

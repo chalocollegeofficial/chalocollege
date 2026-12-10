@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>Sharda University Courses &amp; Fees | Aao College</title>
     <meta name="description" content="Explore courses and fees at Sharda University. Compare program levels, specializations, duration, and available brochures." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -254,195 +103,295 @@ if (window.navigation && window.self !== window.top) {
       </nav>
     </header>
     <main>
-  <article class="seo-page">
+    <article class="seo-page">
 
   <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
     <a href="/colleges">Colleges</a><span>/</span><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo">Sharda University</a><span>/</span><span aria-current="page">Courses</span>
   </nav>
-    <h1>Sharda University Courses &amp; Fees</h1>
-    <p class="seo-lead">Explore 43 course groups with available specializations, fees, duration, and brochure information.</p>
+      <h1>Sharda University Courses &amp; Fees</h1>
+      <p class="seo-lead">Explore 43 course groups at Sharda University in Greater Noida, with available specialization, fee, duration, and brochure information.</p>
+      <ul class="seo-facts">
+        <li><strong>Course groups:</strong> 43</li>
+        <li><strong>Specializations listed:</strong> 253</li>
+        <li><strong>Program levels:</strong> UG/PG, UG, PG</li>
+      </ul>
+      <section>
+        <h2>Course comparison at Sharda University</h2>
+        <p>The table separates every published course group by level and shows the fee and duration values currently available in the college profile. Open a course to review its individual specializations.</p>
+             <table class="seo-table"><thead><tr><th>Program</th><th>Level</th><th>Specializations</th><th>Published fees</th><th>Published duration</th></tr></thead><tbody><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/b-tech-ug-pg-programs-0">B. Tech</a></td>
+      <td>UG + PG</td>
+      <td>20</td>
+      <td>295000 per year · 212000 per year</td>
+      <td>4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-ug-1">BSC</a></td>
+      <td>UG</td>
+      <td>12</td>
+      <td>116000 per year · 260000 per year</td>
+      <td>3 Years · 4+1 Yr (Internship)</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-computer-application-ug-pg-programs-2">Bachelor of Computer Application</a></td>
+      <td>UG + PG</td>
+      <td>1</td>
+      <td>180000 per year</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/mtech-pg-3">M.Tech</a></td>
+      <td>PG</td>
+      <td>21</td>
+      <td>113000 per year</td>
+      <td>2 year</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-computer-application-pg-4">Master of Computer Application</a></td>
+      <td>PG</td>
+      <td>3</td>
+      <td>180000 per year · 180000  per year</td>
+      <td>2 year</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-5">Master of Science</a></td>
+      <td>PG · Master of Science</td>
+      <td>9</td>
+      <td>122000 per year · 153000 per year</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-physiotherapy-pg-6">Master of Physiotherapy</a></td>
+      <td>PG</td>
+      <td>4</td>
+      <td>230000 per year</td>
+      <td>2 year</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/dental-ug-7">Dental</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>365000 per year</td>
+      <td>4+1 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-dental-surgery-pg-8">Master of Dental Surgery</a></td>
+      <td>PG</td>
+      <td>7</td>
+      <td>923280 + Misc. fee 110000 per year</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/nursing-ug-9">Nursing</a></td>
+      <td>UG</td>
+      <td>2</td>
+      <td>260000 per year · 162000 per year</td>
+      <td>4 years · 2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/msc-nursing-pg-10">M.SC Nursing</a></td>
+      <td>PG</td>
+      <td>5</td>
+      <td>203000 per year · 203000  per year</td>
+      <td>2 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-ug-11">Medical</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>15,23,183 per year</td>
+      <td>4.5+1 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-pg-12">Medical</a></td>
+      <td>PG</td>
+      <td>24</td>
+      <td>977116 per year · 977116  per year</td>
+      <td>3 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/management-ug-13">Management</a></td>
+      <td>UG</td>
+      <td>10</td>
+      <td>231000 per year · 175000 per year</td>
+      <td>3 years · 4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/management-pg-14">Management</a></td>
+      <td>PG</td>
+      <td>5</td>
+      <td>396550 per year · 396550  per year</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-science-ug-15">Bachelor of Science</a></td>
+      <td>UG</td>
+      <td>22</td>
+      <td>110000 per year · 110000  per year</td>
+      <td>3 years · 4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-science-physics-ug-16">Bachelor of Science- Physics</a></td>
+      <td>UG</td>
+      <td>3</td>
+      <td>110000 per year</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-honsby-research-physics-ug-17">B.Sc. (Hons./by Research) Physics</a></td>
+      <td>UG</td>
+      <td>3</td>
+      <td>110000 per year</td>
+      <td>4 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-18">Master of Science</a></td>
+      <td>PG · Environmental Science</td>
+      <td>12</td>
+      <td>125000 per year · 130000  per year</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-arts-ug-19">Bachelor of Arts</a></td>
+      <td>UG</td>
+      <td>9</td>
+      <td>130000 per year · 150000 per year</td>
+      <td>3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/ba-honsby-research-ug-20">BA (Hons./by Research)</a></td>
+      <td>UG</td>
+      <td>9</td>
+      <td>130000 per year · 150000 per year</td>
+      <td>4 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-arts-pg-21">Master of Arts</a></td>
+      <td>PG</td>
+      <td>11</td>
+      <td>110000 per years · 150000 per years</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/post-graduate-diploma-in-yogic-science-pgdysc-pg-22">Post Graduate Diploma in Yogic Science (PGDYSc)</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>30000 year</td>
+      <td>1 year</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-design-ug-23">Bachelor of Design</a></td>
+      <td>UG</td>
+      <td>3</td>
+      <td>285000 per year</td>
+      <td>4 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/masters-of-design-pg-24">Masters of Design</a></td>
+      <td>PG</td>
+      <td>2</td>
+      <td>285000 per year</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/pharmacy-ug-25">Pharmacy</a></td>
+      <td>UG</td>
+      <td>1</td>
+      <td>250000 per year</td>
+      <td>4 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/pharmacy-pg-26">Pharmacy</a></td>
+      <td>PG</td>
+      <td>2</td>
+      <td>190000 per year · 370000 per year</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-engineering-pg-27">Ph.D in Engineering</a></td>
+      <td>PG</td>
+      <td>7</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-allied-health-sciences-pg-28">Ph.D in Allied Health Sciences</a></td>
+      <td>PG</td>
+      <td>4</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/law-pg-29">Law</a></td>
+      <td>PG</td>
+      <td>4</td>
+      <td>185000/-</td>
+      <td>1 year</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-law-pg-30">Ph.D in Law</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-dental-pg-31">Ph.D in Dental</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-nursing-pg-32">Ph.D in Nursing</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-medical-pg-33">Ph.D in Medical</a></td>
+      <td>PG</td>
+      <td>2</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-management-pg-34">Ph.D in Management</a></td>
+      <td>PG</td>
+      <td>7</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-basic-science-pg-35">Ph.D in Basic Science</a></td>
+      <td>PG</td>
+      <td>8</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-humanities-social-sciences-pg-36">Ph.D in Humanities &amp; Social Sciences</a></td>
+      <td>PG</td>
+      <td>5</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-mass-communication-pg-37">Ph.D in Mass Communication</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-architecture-design-pg-38">Ph.D in Architecture &amp; Design</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-pharmacy-pg-39">Ph.D in Pharmacy</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>75000 per year</td>
+      <td>Min. 3 Years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/diploma-in-pharmacy-pg-40">Diploma in Pharmacy</a></td>
+      <td>PG</td>
+      <td>1</td>
+      <td>98000 per years</td>
+      <td>2 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/law-ug-41">Law</a></td>
+      <td>UG</td>
+      <td>2</td>
+      <td>255000 per year · 255000  per year</td>
+      <td>5 years</td>
+    </tr><tr>
+      <td><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/humanities-social-sciences-ug-42">Humanities &amp; Social Sciences</a></td>
+      <td>UG</td>
+      <td>4</td>
+      <td>61800 /- · 30900 /-</td>
+      <td>1 Year · 6 months</td>
+    </tr></tbody></table>
+      </section>
+      <section>
+        <h2>Published data coverage</h2>
+        <p>250 specialization records currently include a fee value, and 251 include duration information. Fees, eligibility, intake, and program structure may change by academic session, so verify time-sensitive details before applying.</p>
+      </section>
 
-  <div class="seo-card-grid">
-    <article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/b-tech-ug-pg-programs-0">B. Tech (UG + PG)</a></h2>
-          <p class="seo-meta">UG/PG</p>
-          <p>20 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-ug-1">BSC (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>12 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-computer-application-ug-pg-programs-2">Bachelor of Computer Application (UG + PG)</a></h2>
-          <p class="seo-meta">UG/PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/mtech-pg-3">M.Tech (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>21 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-computer-application-pg-4">Master of Computer Application (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-5">Master of Science (PG · Master of Science)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>9 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-physiotherapy-pg-6">Master of Physiotherapy (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>4 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/dental-ug-7">Dental (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-dental-surgery-pg-8">Master of Dental Surgery (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>7 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/nursing-ug-9">Nursing (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/msc-nursing-pg-10">M.SC Nursing (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>5 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-ug-11">Medical (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/medical-pg-12">Medical (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>24 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/management-ug-13">Management (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>10 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/management-pg-14">Management (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>5 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-science-ug-15">Bachelor of Science (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>22 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-science-physics-ug-16">Bachelor of Science- Physics (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bsc-honsby-research-physics-ug-17">B.Sc. (Hons./by Research) Physics (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-science-pg-18">Master of Science (PG · Environmental Science)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>12 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-arts-ug-19">Bachelor of Arts (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>9 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/ba-honsby-research-ug-20">BA (Hons./by Research) (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>9 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/master-of-arts-pg-21">Master of Arts (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>11 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/post-graduate-diploma-in-yogic-science-pgdysc-pg-22">Post Graduate Diploma in Yogic Science (PGDYSc) (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/bachelor-of-design-ug-23">Bachelor of Design (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>3 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/masters-of-design-pg-24">Masters of Design (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/pharmacy-ug-25">Pharmacy (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/pharmacy-pg-26">Pharmacy (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-engineering-pg-27">Ph.D in Engineering (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>7 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-allied-health-sciences-pg-28">Ph.D in Allied Health Sciences (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>4 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/law-pg-29">Law (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>4 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-law-pg-30">Ph.D in Law (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-dental-pg-31">Ph.D in Dental (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-nursing-pg-32">Ph.D in Nursing (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-medical-pg-33">Ph.D in Medical (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-management-pg-34">Ph.D in Management (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>7 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-basic-science-pg-35">Ph.D in Basic Science (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>8 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-humanities-social-sciences-pg-36">Ph.D in Humanities &amp; Social Sciences (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>5 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-mass-communication-pg-37">Ph.D in Mass Communication (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-architecture-design-pg-38">Ph.D in Architecture &amp; Design (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/phd-in-pharmacy-pg-39">Ph.D in Pharmacy (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/diploma-in-pharmacy-pg-40">Diploma in Pharmacy (PG)</a></h2>
-          <p class="seo-meta">PG</p>
-          <p>1 specialization</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/law-ug-41">Law (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>2 specializations</p>
-        </article><article class="seo-card">
-          <h2><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo/courses/humanities-social-sciences-ug-42">Humanities &amp; Social Sciences (UG)</a></h2>
-          <p class="seo-meta">UG</p>
-          <p>4 specializations</p>
-        </article>
-  </div>
-  </article></main>
+      <p><a href="/colleges/sharda-university-drbsqp7pm7ggkgv6l5zb165lo">Return to the Sharda University overview</a> or <a href="/colleges">compare other colleges</a>.</p>
+    </article></main>
     <footer>
       <p>College search, admission guidance, mentorship, and student accommodation support across India.</p>
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

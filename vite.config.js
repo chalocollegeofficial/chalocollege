@@ -167,7 +167,10 @@ if (window.navigation && window.self !== window.top) {
 const addTransformIndexHtml = {
 	name: 'add-transform-index-html',
 	transformIndexHtml(html) {
-		const tags = [
+			// Hostinger/Horizons helpers are useful in the visual editor, but they
+			// add several blocking inline scripts and a fetch monkey patch to the
+			// production document. Keep them strictly development-only.
+			const tags = isDev ? [
 			{
 				tag: 'script',
 				attrs: { type: 'module' },
@@ -198,7 +201,7 @@ const addTransformIndexHtml = {
 				children: configNavigationHandler,
 				injectTo: 'head',
 			},
-		];
+			] : [];
 
 		if (!isDev && process.env.TEMPLATE_BANNER_SCRIPT_URL && process.env.TEMPLATE_REDIRECT_URL) {
 			tags.push(

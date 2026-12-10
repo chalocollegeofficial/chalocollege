@@ -12,7 +12,7 @@ import {
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
 import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
-import { getCourseSeoQualifier } from '@/lib/courseSeo';
+import { getCourseDataSummary, getCourseSeoQualifier } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -26,6 +26,27 @@ const parseCourseCategories = (raw) => {
     }
   }
   return [];
+};
+
+const toValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(String(value || '').trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+};
+
+const formatDisplayDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 };
 
 const CollegeCourseDetailPage = () => {
@@ -100,6 +121,26 @@ const CollegeCourseDetailPage = () => {
     [courses, selectedCourse]
   );
 
+  const courseSummary = useMemo(
+    () => getCourseDataSummary(selectedCourse),
+    [selectedCourse]
+  );
+
+  const relatedCourses = useMemo(
+    () => courses.filter((course) => course.__index !== selectedCourse?.__index).slice(0, 8),
+    [courses, selectedCourse?.__index]
+  );
+
+  const sourceUrl = useMemo(
+    () => toValidHttpUrl(collegeData?.data_source_url || collegeData?.website_url),
+    [collegeData?.data_source_url, collegeData?.website_url]
+  );
+
+  const profileUpdatedDate = useMemo(
+    () => formatDisplayDate(collegeData?.last_verified_at || collegeData?.updated_at),
+    [collegeData?.last_verified_at, collegeData?.updated_at]
+  );
+
   const courseSchema = useMemo(() => {
     if (!selectedCourse || !collegeData) return null;
 
@@ -115,6 +156,21 @@ const CollegeCourseDetailPage = () => {
       },
     };
   }, [selectedCourse, collegeData, collegeCanonicalSlug, courseQualifier]);
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!selectedCourse || !collegeData) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Colleges', item: `${SITE_URL}/colleges` },
+        { '@type': 'ListItem', position: 3, name: collegeData.college_name, item: `${SITE_URL}/colleges/${collegeCanonicalSlug}` },
+        { '@type': 'ListItem', position: 4, name: 'Courses', item: `${SITE_URL}/colleges/${collegeCanonicalSlug}/courses` },
+        { '@type': 'ListItem', position: 5, name: `${selectedCourse.name} (${courseQualifier})`, item: canonicalUrl },
+      ],
+    };
+  }, [canonicalUrl, collegeCanonicalSlug, collegeData, courseQualifier, selectedCourse]);
 
   const seoTitle = useMemo(
     () =>
@@ -145,9 +201,7 @@ const CollegeCourseDetailPage = () => {
     [collegeData?.college_name, collegeData?.meta_keywords, selectedCourse?.name]
   );
 
-  const specializationCount = Array.isArray(selectedCourse?.subcategories)
-    ? selectedCourse.subcategories.filter((item) => String(item?.name || '').trim()).length
-    : 0;
+  const specializationCount = courseSummary.specializationCount;
 
   if (loading) {
     return (
@@ -196,7 +250,7 @@ const CollegeCourseDetailPage = () => {
         description={seoDescription}
         keywords={seoKeywords}
         canonicalUrl={canonicalUrl}
-        jsonLd={courseSchema}
+        jsonLd={[courseSchema, breadcrumbSchema]}
       />
 
       <div className="bg-gradient-to-b from-blue-50 to-white min-h-screen pb-12">
@@ -253,7 +307,7 @@ const CollegeCourseDetailPage = () => {
                   {collegeData.city ? ` in ${collegeData.city}` : ''}, including available fee and duration information.
                 </p>
 
-                <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+                <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-lg bg-slate-50 p-3">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Program level</dt>
                     <dd className="mt-1 font-medium text-slate-900">
@@ -267,6 +321,12 @@ const CollegeCourseDetailPage = () => {
                   <div className="rounded-lg bg-slate-50 p-3">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Specializations</dt>
                     <dd className="mt-1 font-medium text-slate-900">{specializationCount}</dd>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Published duration</dt>
+                    <dd className="mt-1 font-medium text-slate-900">
+                      {courseSummary.durations.slice(0, 2).join(', ') || 'Being updated'}
+                    </dd>
                   </div>
                 </dl>
 
@@ -293,6 +353,18 @@ const CollegeCourseDetailPage = () => {
                     </a>
                   ) : null}
                 </div>
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-xl p-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-3">Program overview</h2>
+                <p className="text-gray-600 leading-7">
+                  {collegeData.college_name} lists {selectedCourse.name} as a {courseQualifier} program
+                  {collegeData.city ? ` in ${collegeData.city}` : ''}.{' '}
+                  {courseSummary.specializationCount > 0
+                    ? `${courseSummary.specializationCount} specialization${courseSummary.specializationCount === 1 ? '' : 's'} are currently published, including ${courseSummary.specializations.slice(0, 5).map((item) => item.name).join(', ')}${courseSummary.specializationCount > 5 ? ', and more' : ''}.`
+                    : 'The structured specialization list is currently being updated.'}
+                  {' '}Use the table below to compare the fee and duration values available for each pathway.
+                </p>
               </div>
 
               <div className="bg-white rounded-2xl shadow-xl p-6">
@@ -338,6 +410,46 @@ const CollegeCourseDetailPage = () => {
                   overview and brochure, then confirm the latest requirements with the institution before applying.
                 </p>
               </div>
+
+              {(sourceUrl || profileUpdatedDate) && (
+                <div className="bg-white rounded-2xl shadow-xl p-6">
+                  <h2 className="text-xl font-bold text-gray-900 mb-3">Source and update information</h2>
+                  <p className="text-gray-600">
+                    {profileUpdatedDate ? `Profile data updated ${profileUpdatedDate}. ` : ''}
+                    {sourceUrl ? (
+                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+                        Review the institution source.
+                      </a>
+                    ) : null}
+                  </p>
+                </div>
+              )}
+
+              {relatedCourses.length > 0 && (
+                <section className="bg-white rounded-2xl shadow-xl p-6" aria-labelledby="related-courses-heading">
+                  <h2 id="related-courses-heading" className="text-xl font-bold text-gray-900 mb-4">
+                    Other courses at {collegeData.college_name}
+                  </h2>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {relatedCourses.map((course) => {
+                      const slug = createCourseSlug(course, course.__index);
+                      const summary = getCourseDataSummary(course);
+                      return (
+                        <Link
+                          key={course.__index}
+                          to={`/colleges/${collegeCanonicalSlug}/courses/${slug}`}
+                          className="rounded-xl border border-slate-200 p-4 hover:border-blue-300 hover:bg-blue-50/40"
+                        >
+                          <span className="font-semibold text-slate-900">{course.name}</span>
+                          <span className="mt-1 block text-sm text-slate-600">
+                            {getCourseSeoQualifier(course, courses)} · {summary.specializationCount} specialization{summary.specializationCount === 1 ? '' : 's'}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
           </div>
         </section>

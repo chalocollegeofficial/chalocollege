@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 
 <head>
   <!-- =========================================================
@@ -55,159 +55,8 @@
     }
   </script>
 
-  <script type="module" crossorigin src="/assets/index-8d5ceb70.js"></script>
-  <link rel="stylesheet" href="/assets/index-8dc42c2b.css">
-  <script type="module">
-window.onerror = (message, source, lineno, colno, errorObj) => {
-	const errorDetails = errorObj ? JSON.stringify({
-		name: errorObj.name,
-		message: errorObj.message,
-		stack: errorObj.stack,
-		source,
-		lineno,
-		colno,
-	}) : null;
-
-	window.parent.postMessage({
-		type: 'horizons-runtime-error',
-		message,
-		error: errorDetails
-	}, '*');
-};
-</script>
-  <script type="module">
-const observer = new MutationObserver((mutations) => {
-	for (const mutation of mutations) {
-		for (const addedNode of mutation.addedNodes) {
-			if (
-				addedNode.nodeType === Node.ELEMENT_NODE &&
-				(
-					addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
-					addedNode.classList?.contains('backdrop')
-				)
-			) {
-				handleViteOverlay(addedNode);
-			}
-		}
-	}
-});
-
-observer.observe(document.documentElement, {
-	childList: true,
-	subtree: true
-});
-
-function handleViteOverlay(node) {
-	if (!node.shadowRoot) {
-		return;
-	}
-
-	const backdrop = node.shadowRoot.querySelector('.backdrop');
-
-	if (backdrop) {
-		const overlayHtml = backdrop.outerHTML;
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(overlayHtml, 'text/html');
-		const messageBodyElement = doc.querySelector('.message-body');
-		const fileElement = doc.querySelector('.file');
-		const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
-		const fileText = fileElement ? fileElement.textContent.trim() : '';
-		const error = messageText + (fileText ? ' File:' + fileText : '');
-
-		window.parent.postMessage({
-			type: 'horizons-vite-error',
-			error,
-		}, '*');
-	}
-}
-</script>
-  <script type="module">
-const originalConsoleError = console.error;
-console.error = function(...args) {
-	originalConsoleError.apply(console, args);
-
-	let errorString = '';
-
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		if (arg instanceof Error) {
-			errorString = arg.stack || `${arg.name}: ${arg.message}`;
-			break;
-		}
-	}
-
-	if (!errorString) {
-		errorString = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' ');
-	}
-
-	window.parent.postMessage({
-		type: 'horizons-console-error',
-		error: errorString
-	}, '*');
-};
-</script>
-  <script type="module">
-const originalFetch = window.fetch;
-
-window.fetch = function(...args) {
-	const url = args[0] instanceof Request ? args[0].url : args[0];
-
-	// Skip WebSocket URLs
-	if (url.startsWith('ws:') || url.startsWith('wss:')) {
-		return originalFetch.apply(this, args);
-	}
-
-	return originalFetch.apply(this, args)
-		.then(async response => {
-			const contentType = response.headers.get('Content-Type') || '';
-
-			// Exclude HTML document responses
-			const isDocumentResponse =
-				contentType.includes('text/html') ||
-				contentType.includes('application/xhtml+xml');
-
-			if (!response.ok && !isDocumentResponse) {
-					const responseClone = response.clone();
-					const errorFromRes = await responseClone.text();
-					const requestUrl = response.url;
-					console.error(`Fetch error from ${requestUrl}: ${errorFromRes}`);
-			}
-
-			return response;
-		})
-		.catch(error => {
-			if (!url.match(/.html?$/i)) {
-				console.error(error);
-			}
-
-			throw error;
-		});
-};
-</script>
-  <script type="module">
-if (window.navigation && window.self !== window.top) {
-	window.navigation.addEventListener('navigate', (event) => {
-		const url = event.destination.url;
-
-		try {
-			const destinationUrl = new URL(url);
-			const destinationOrigin = destinationUrl.origin;
-			const currentOrigin = window.location.origin;
-
-			if (destinationOrigin === currentOrigin) {
-				return;
-			}
-		} catch (error) {
-			return;
-		}
-
-		window.parent.postMessage({
-			type: 'horizons-navigation-error',
-			url,
-		}, '*');
-	});
-}
-</script>
+  <script type="module" crossorigin src="/assets/index-0285543a.js"></script>
+  <link rel="stylesheet" href="/assets/index-50c1d141.css">
     <title>Sciences (UG · M.Sc) at Noida International University (NIU) | Aao College</title>
     <meta name="description" content="Explore the UG · M.Sc Sciences program at Noida International University (NIU). Compare published specializations, fees, duration, and admission information." data-react-helmet="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-react-helmet="true" />
@@ -264,14 +113,57 @@ if (window.navigation && window.self !== window.top) {
       <ul class="seo-facts">
         <li><strong>Level:</strong> UG</li>
         <li><strong>Specializations:</strong> 1</li>
+        <li><strong>Published duration:</strong> 2 years</li>
+        <li><strong>Published fee values:</strong> 1</li>
         <li><strong>Location:</strong> Greater Noida, Uttar Pradesh</li>
       </ul>
+      <section>
+        <h2>Sciences program overview</h2>
+        <p>Noida International University (NIU) lists this as a UG · M.Sc program in Greater Noida. Published study pathways include M.Sc – Biotechnology/Microbiology/IT. Use the comparison below to review the information available for each pathway.</p>
+      </section>
       <section>
         <h2>Specializations, fees and duration</h2>
         <table class="seo-table"><thead><tr><th>Specialization</th><th>Fee</th><th>Duration</th></tr></thead><tbody><tr><td>M.Sc – Biotechnology/Microbiology/IT</td><td>₹81,000 (Yr1)</td><td>2 years</td></tr></tbody></table>
       </section>
 
-      <section><h2>Admission information</h2><p>Eligibility, fees, intake, and duration can change by academic session. Verify the latest details with the college before applying.</p></section>
+      <section><h2>Data coverage and admission checks</h2><p>1 of 1 listed specialization include a published fee value, while 1 include duration information. Before applying, confirm current eligibility, accepted entrance exams, intake, final fees, and important dates with the institution.</p></section>
+
+      <section><h2>Other courses at Noida International University (NIU)</h2>
+  <div class="seo-card-grid">
+    <article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-ug-0">Engineering &amp; Technology (UG)</a></h2>
+          <p class="seo-meta">9 specializations</p>
+          <p>4 years, 3 years · ₹1,81,600(1st Yr)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/engineering-technology-diploma-programs-1">Engineering &amp; Technology (Diploma)</a></h2>
+          <p class="seo-meta">2 specializations</p>
+          <p>3 years · ₹70,000 (1st Yr)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-commerce-ug-2">Management &amp; Commerce (UG)</a></h2>
+          <p class="seo-meta">1 specialization</p>
+          <p>3/4 years · ₹1,04,000</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/management-ug-3">Management (UG)</a></h2>
+          <p class="seo-meta">3 specializations</p>
+          <p>3/4 years · ₹1,30,500 (Yr1)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/law-ug-4">Law (UG)</a></h2>
+          <p class="seo-meta">3 specializations</p>
+          <p>5 years, 3 years · ₹1,30,500 (Yr1)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/journalism-mass-comm-ug-5">Journalism &amp; Mass Comm. (UG)</a></h2>
+          <p class="seo-meta">1 specialization</p>
+          <p>3/4 years · ₹81,500 (Yr1)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/sciences-ug-6">Sciences (UG · B.Sc)</a></h2>
+          <p class="seo-meta">3 specializations</p>
+          <p>3/4 years, 4 years · ₹90,000 (Yr1)</p>
+        </article><article class="seo-card">
+          <h2><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses/computer-applications-ug-7">Computer Applications (UG · BCA)</a></h2>
+          <p class="seo-meta">1 specialization</p>
+          <p>3/4 years · ₹1,05,500 (Yr1)</p>
+        </article>
+  </div></section>
       <p><a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to">View the Noida International University (NIU) profile</a> or <a href="/colleges/noida-international-university-niu-344x9lcu3ipaicslm5x1y93to/courses">compare all courses at this college</a>.</p>
     </article></main>
     <footer>
@@ -279,6 +171,8 @@ if (window.navigation && window.self !== window.top) {
       <nav aria-label="Footer navigation">
         <a href="/colleges">Browse colleges</a>
         <a href="/blog">Admission resources</a>
+        <a href="/register-pg">List your PG</a>
+        <a href="/emi-calculator">Education loan EMI calculator</a>
         <a href="/editorial-policy">Editorial policy</a>
         <a href="/college-data-methodology">Data methodology</a>
         <a href="/contact">Talk to a counselor</a>

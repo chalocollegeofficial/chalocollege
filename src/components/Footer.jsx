@@ -55,6 +55,8 @@ const Footer = () => {
               <li><Link to="/services" className="text-gray-400 hover:text-blue-400 transition-colors">Services</Link></li>
               <li><Link to="/colleges" className="text-gray-400 hover:text-blue-400 transition-colors">Colleges</Link></li>
               <li><Link to="/blog" className="text-gray-400 hover:text-blue-400 transition-colors">Blog</Link></li>
+              <li><Link to="/register-pg" className="text-gray-400 hover:text-blue-400 transition-colors">List Your PG</Link></li>
+              <li><Link to="/emi-calculator" className="text-gray-400 hover:text-blue-400 transition-colors">Education Loan EMI Calculator</Link></li>
             </ul>
           </div>
 
@@ -102,7 +104,7 @@ const Footer = () => {
 
         <div className="mt-6 text-center">
           <p className="text-gray-400">
-            © 2025 Aao College. All rights reserved || © Design & Developed by sofra consultancy services.
+            © {new Date().getFullYear()} Aao College. All rights reserved || © Design & Developed by sofra consultancy services.
           </p>
         </div>
       </div>
