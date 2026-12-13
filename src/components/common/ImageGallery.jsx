@@ -100,7 +100,7 @@ const ImageGallery = ({
         width={width}
         height={height}
         loading={resolvedLoading}
-        fetchpriority={resolvedFetchPriority}
+        fetchPriority={resolvedFetchPriority}
         decoding="async"
         className={`w-full h-full object-cover transition-transform duration-500 ${imageClassName}`}
       />

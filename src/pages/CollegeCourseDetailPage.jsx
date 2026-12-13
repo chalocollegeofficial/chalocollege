@@ -11,7 +11,7 @@ import {
   normalizeCourseLevel,
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
-import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
+import { composeCourseSeoTitle, SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle, truncate } from '@/lib/seo';
 import { getCourseDataSummary, getCourseSeoQualifier } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
@@ -84,6 +84,7 @@ const CollegeCourseDetailPage = () => {
   const courses = useMemo(() => {
     const list = parseCourseCategories(collegeData?.courses)
       .map((c, idx) => ({
+        ...c,
         __index: idx,
         name: c?.name || '',
         level: normalizeCourseLevel(c?.level || DEFAULT_COURSE_LEVEL),
@@ -127,18 +128,24 @@ const CollegeCourseDetailPage = () => {
   );
 
   const relatedCourses = useMemo(
-    () => courses.filter((course) => course.__index !== selectedCourse?.__index).slice(0, 8),
+    () => {
+      if (!selectedCourse || courses.length < 2) return [];
+      const selectedPosition = courses.findIndex((course) => course.__index === selectedCourse.__index);
+      return Array.from({ length: Math.min(8, courses.length - 1) }, (_, offset) =>
+        courses[(selectedPosition + offset + 1) % courses.length]
+      );
+    },
     [courses, selectedCourse?.__index]
   );
 
   const sourceUrl = useMemo(
-    () => toValidHttpUrl(collegeData?.data_source_url || collegeData?.website_url),
-    [collegeData?.data_source_url, collegeData?.website_url]
+    () => courseSummary.officialUrl || toValidHttpUrl(collegeData?.data_source_url || collegeData?.website_url),
+    [collegeData?.data_source_url, collegeData?.website_url, courseSummary.officialUrl]
   );
 
   const profileUpdatedDate = useMemo(
-    () => formatDisplayDate(collegeData?.last_verified_at || collegeData?.updated_at),
-    [collegeData?.last_verified_at, collegeData?.updated_at]
+    () => formatDisplayDate(courseSummary.lastVerifiedAt || collegeData?.last_verified_at || collegeData?.updated_at),
+    [collegeData?.last_verified_at, collegeData?.updated_at, courseSummary.lastVerifiedAt]
   );
 
   const courseSchema = useMemo(() => {
@@ -148,14 +155,20 @@ const CollegeCourseDetailPage = () => {
       '@context': 'https://schema.org',
       '@type': 'Course',
       name: `${selectedCourse.name} (${courseQualifier}) - ${collegeData.college_name}`,
-      description: `${courseQualifier} course offered by ${collegeData.college_name}. Explore specializations, duration, and fee details.`,
+      description: truncate(
+        courseSummary.description || `${courseQualifier} ${selectedCourse.name} course at ${collegeData.college_name}.`,
+        60
+      ),
       provider: {
         '@type': 'CollegeOrUniversity',
         name: collegeData.college_name,
         url: `${SITE_URL}/colleges/${collegeCanonicalSlug}`,
+        ...(toValidHttpUrl(collegeData.data_source_url || collegeData.website_url)
+          ? { sameAs: toValidHttpUrl(collegeData.data_source_url || collegeData.website_url) }
+          : {}),
       },
     };
-  }, [selectedCourse, collegeData, collegeCanonicalSlug, courseQualifier]);
+  }, [selectedCourse, collegeData, collegeCanonicalSlug, courseQualifier, courseSummary.description]);
 
   const breadcrumbSchema = useMemo(() => {
     if (!selectedCourse || !collegeData) return null;
@@ -176,7 +189,11 @@ const CollegeCourseDetailPage = () => {
     () =>
       pickSeoTitle(
         '',
-        `${selectedCourse?.name || 'Course'} (${courseQualifier}) at ${collegeData?.college_name || 'College'} | Aao College`
+        composeCourseSeoTitle(
+          selectedCourse?.name || 'Course',
+          courseQualifier,
+          collegeData?.college_name || 'College'
+        )
       ),
     [selectedCourse?.name, courseQualifier, collegeData?.college_name]
   );
@@ -185,9 +202,9 @@ const CollegeCourseDetailPage = () => {
     () =>
       pickSeoDescription(
         '',
-        `Explore the ${courseQualifier} ${selectedCourse?.name || 'course'} program at ${collegeData?.college_name || 'this college'}. View specializations, fees, duration, and brochure links.`
+        courseSummary.description || `Explore the ${courseQualifier} ${selectedCourse?.name || 'course'} program at ${collegeData?.college_name || 'this college'}. View specializations, fees, duration, and brochure links.`
       ),
-    [selectedCourse?.name, courseQualifier, collegeData?.college_name]
+    [selectedCourse?.name, courseQualifier, collegeData?.college_name, courseSummary.description]
   );
 
   const seoKeywords = useMemo(
@@ -358,14 +375,27 @@ const CollegeCourseDetailPage = () => {
               <div className="bg-white rounded-2xl shadow-xl p-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-3">Program overview</h2>
                 <p className="text-gray-600 leading-7">
-                  {collegeData.college_name} lists {selectedCourse.name} as a {courseQualifier} program
-                  {collegeData.city ? ` in ${collegeData.city}` : ''}.{' '}
+                  {courseSummary.description || `${collegeData.college_name} lists ${selectedCourse.name} as a ${courseQualifier} program${collegeData.city ? ` in ${collegeData.city}` : ''}.`}{' '}
                   {courseSummary.specializationCount > 0
                     ? `${courseSummary.specializationCount} specialization${courseSummary.specializationCount === 1 ? '' : 's'} are currently published, including ${courseSummary.specializations.slice(0, 5).map((item) => item.name).join(', ')}${courseSummary.specializationCount > 5 ? ', and more' : ''}.`
                     : 'The structured specialization list is currently being updated.'}
                   {' '}Use the table below to compare the fee and duration values available for each pathway.
                 </p>
               </div>
+
+              {(courseSummary.eligibility || courseSummary.entranceExams.length > 0 || courseSummary.intake || courseSummary.curriculum.length > 0 || courseSummary.admissionProcess || courseSummary.careerOpportunities.length > 0) && (
+                <section className="bg-white rounded-2xl shadow-xl p-6" aria-labelledby="verified-course-facts-heading">
+                  <h2 id="verified-course-facts-heading" className="text-xl font-bold text-gray-900 mb-4">Verified course facts</h2>
+                  <dl className="grid gap-4 md:grid-cols-2">
+                    {courseSummary.eligibility && <div><dt className="font-semibold text-slate-900">Eligibility</dt><dd className="mt-1 text-slate-600 leading-7">{courseSummary.eligibility}</dd></div>}
+                    {courseSummary.entranceExams.length > 0 && <div><dt className="font-semibold text-slate-900">Accepted entrance exams</dt><dd className="mt-1 text-slate-600">{courseSummary.entranceExams.join(', ')}</dd></div>}
+                    {courseSummary.intake && <div><dt className="font-semibold text-slate-900">Published intake</dt><dd className="mt-1 text-slate-600">{courseSummary.intake}</dd></div>}
+                    {courseSummary.curriculum.length > 0 && <div><dt className="font-semibold text-slate-900">Curriculum highlights</dt><dd className="mt-1 text-slate-600">{courseSummary.curriculum.join(', ')}</dd></div>}
+                    {courseSummary.admissionProcess && <div><dt className="font-semibold text-slate-900">Admission process</dt><dd className="mt-1 text-slate-600 leading-7">{courseSummary.admissionProcess}</dd></div>}
+                    {courseSummary.careerOpportunities.length > 0 && <div><dt className="font-semibold text-slate-900">Career opportunities</dt><dd className="mt-1 text-slate-600">{courseSummary.careerOpportunities.join(', ')}</dd></div>}
+                  </dl>
+                </section>
+              )}
 
               <div className="bg-white rounded-2xl shadow-xl p-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -406,8 +436,9 @@ const CollegeCourseDetailPage = () => {
               <div className="bg-white rounded-2xl shadow-xl p-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-3">Admission information</h2>
                 <p className="text-gray-600">
-                  Eligibility, intake, fees, and program duration can change by academic session. Review the college
-                  overview and brochure, then confirm the latest requirements with the institution before applying.
+                  {courseSummary.admissionProcess
+                    ? courseSummary.admissionProcess
+                    : 'Eligibility, intake, fees, and program duration can change by academic session. Review the college overview and brochure, then confirm the latest requirements with the institution before applying.'}
                 </p>
               </div>
 
@@ -418,7 +449,7 @@ const CollegeCourseDetailPage = () => {
                     {profileUpdatedDate ? `Profile data updated ${profileUpdatedDate}. ` : ''}
                     {sourceUrl ? (
                       <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
-                        Review the institution source.
+                        Review the official course or institution source.
                       </a>
                     ) : null}
                   </p>

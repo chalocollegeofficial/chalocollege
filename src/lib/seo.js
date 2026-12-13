@@ -66,6 +66,99 @@ export const truncate = (value = '', max = 160) => {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 };
 
+export const truncateAtWord = (value = '', max = 65) => {
+  const clean = collapseWhitespace(value);
+  if (!clean || clean.length <= max) return clean;
+  if (max <= 1) return clean.slice(0, Math.max(0, max));
+
+  const available = max - 1;
+  const initial = clean.slice(0, available).trimEnd();
+  const lastSpace = initial.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(available * 0.65)
+    ? initial.slice(0, lastSpace)
+    : initial;
+  return `${cut.trimEnd()}…`;
+};
+
+export const fitSeoTitle = (value = '', max = 65) =>
+  truncateAtWord(value, max) || SITE_NAME;
+
+export const truncateMiddle = (value = '', max = 32) => {
+  const clean = collapseWhitespace(value);
+  if (!clean || clean.length <= max) return clean;
+  if (max < 5) return truncateAtWord(clean, max);
+  const available = max - 1;
+  const startLength = Math.ceil(available * 0.55);
+  const endLength = available - startLength;
+  return `${clean.slice(0, startLength).trimEnd()}…${clean.slice(-endLength).trimStart()}`;
+};
+
+export const composeCourseSeoTitle = (courseName, qualifier, collegeName, max = 65) => {
+  const segments = [courseName, qualifier, collegeName].map(collapseWhitespace).filter(Boolean);
+  if (segments.length < 3) return composeSeoTitle(segments, { max });
+  const separator = ' | ';
+  const available = max - separator.length * 2;
+  // The qualifier often carries the only disambiguator (BCA vs MCA, DJMC vs
+  // BJMC), so preserve short qualifiers in full before distributing space.
+  const minimums = [18, 15, 14].map((size, index) => Math.min(size, segments[index].length));
+  const allocations = [...minimums];
+
+  while (allocations.reduce((sum, size) => sum + size, 0) < available) {
+    let candidate = -1;
+    let remaining = 0;
+    allocations.forEach((size, index) => {
+      const room = segments[index].length - size;
+      if (room > remaining) {
+        candidate = index;
+        remaining = room;
+      }
+    });
+    if (candidate < 0) break;
+    allocations[candidate] += 1;
+  }
+
+  return segments.map((segment, index) => truncateMiddle(segment, allocations[index])).join(separator);
+};
+
+/**
+ * Fits multiple meaningful title segments while keeping every segment visible.
+ * This is preferable to cutting a long course title before its college name.
+ */
+export const composeSeoTitle = (parts = [], options = {}) => {
+  const max = Number.isFinite(options.max) ? options.max : 65;
+  const separator = options.separator || ' | ';
+  const segments = parts.map(collapseWhitespace).filter(Boolean);
+  if (!segments.length) return SITE_NAME;
+
+  const joined = segments.join(separator);
+  if (joined.length <= max) return joined;
+  if (segments.length === 1) return fitSeoTitle(joined, max);
+
+  const separatorLength = separator.length * (segments.length - 1);
+  const available = Math.max(segments.length * 8, max - separatorLength);
+  const allocations = segments.map((segment) => segment.length);
+  const minimums = segments.map((segment) => Math.min(segment.length, 10));
+
+  while (allocations.reduce((total, size) => total + size, 0) > available) {
+    let candidate = -1;
+    let reducible = -1;
+    allocations.forEach((size, index) => {
+      const room = size - minimums[index];
+      if (room > reducible) {
+        candidate = index;
+        reducible = room;
+      }
+    });
+    if (candidate < 0 || reducible <= 0) break;
+    allocations[candidate] -= 1;
+  }
+
+  return fitSeoTitle(
+    segments.map((segment, index) => truncateAtWord(segment, allocations[index])).join(separator),
+    max
+  );
+};
+
 const STOP_WORDS = new Set([
   'a',
   'an',
@@ -180,13 +273,20 @@ export const toAbsoluteUrl = (pathOrUrl = '/') => {
 export const pickSeoTitle = (customTitle, fallbackTitle) => {
   const custom = textOrEmpty(customTitle);
   const fallback = textOrEmpty(fallbackTitle);
-  return custom || fallback || SITE_NAME;
+  return fitSeoTitle(custom || fallback || SITE_NAME);
 };
 
 export const pickSeoDescription = (customDescription, fallbackDescription) => {
   const custom = collapseWhitespace(customDescription);
   const fallback = collapseWhitespace(fallbackDescription);
-  return truncate(custom || fallback, 170);
+  if (!custom) return truncate(fallback, 170);
+  if (custom.length >= 105 || !fallback) return truncate(custom, 170);
+
+  const normalizedCustom = custom.toLowerCase();
+  const additionalContext = fallback
+    .split(/(?<=[.!?])\s+/)
+    .find((sentence) => sentence && !normalizedCustom.includes(sentence.toLowerCase())) || fallback;
+  return truncate(`${custom} ${additionalContext}`, 170);
 };
 
 export const pickSeoKeywords = (customKeywords, fallbackKeywords = []) =>
@@ -194,7 +294,7 @@ export const pickSeoKeywords = (customKeywords, fallbackKeywords = []) =>
 
 export const STATIC_PAGE_SEO = {
   home: {
-    title: 'Aao College | College Search, Admission Guidance & PG Listings in India',
+    title: 'Aao College: College Search & Admission Guidance',
     description:
       'Compare colleges, courses, fees, and student reviews. Get expert admission consulting, course counseling, scholarship guidance, and PG search support.',
     keywords: [
@@ -230,21 +330,21 @@ export const STATIC_PAGE_SEO = {
     canonicalPath: '/services',
   },
   colleges: {
-    title: 'Colleges in India | Compare Courses, Fees & Placements | Aao College',
+    title: 'Colleges in India: Courses, Fees & Admission | Aao College',
     description:
       'Browse and compare colleges by city, state, category, courses, fees, and placements. Find the right college with expert guidance.',
     keywords: ['colleges in india', 'college list', 'college comparison', 'college fees', 'college placements'],
     canonicalPath: '/colleges',
   },
   blog: {
-    title: 'College Admission Blog | Career, Courses & Exam Tips | Aao College',
+    title: 'College Admission, Courses & Career Blog | Aao College',
     description:
       'Read practical articles on admissions, entrance exams, scholarships, career planning, and college life to make better education decisions.',
     keywords: ['college blog', 'admission tips', 'entrance exam tips', 'career guidance blog'],
     canonicalPath: '/blog',
   },
   pgListings: {
-    title: 'Find PG Near Colleges | Student PG & Hostel Listings | Aao College',
+    title: 'Student PG & Hostel Listings Near Colleges | Aao College',
     description:
       'Discover approved PG and hostel listings near colleges with room types, rent range, facilities, and quick enquiry support.',
     keywords: ['pg near college', 'student pg', 'hostel near college', 'pg listing'],
@@ -258,7 +358,7 @@ export const STATIC_PAGE_SEO = {
     canonicalPath: '/register-pg',
   },
   mentorship: {
-    title: 'Mentorship Program | College Seniors & Career Guidance | Aao College',
+    title: 'College Mentorship & Career Guidance | Aao College',
     description:
       'Connect with mentors from top colleges for admission strategy, profile building, and long-term career planning.',
     keywords: ['college mentorship', 'student mentor', 'career mentorship'],
@@ -297,7 +397,7 @@ export const SERVICE_PAGE_SEO = {
   },
   'course-counseling': {
     title: 'Course Counseling Service | Aao College',
-    description: 'One-on-one course counseling to match your academic profile, interests, and career plan.',
+    description: 'Get one-on-one course counseling to match your academic profile, interests, budget, preferred subjects, and long-term career plan.',
     keywords: ['course counseling', 'career counseling', 'course selection guidance'],
     canonicalPath: '/services/course-counseling',
     anchor: 'course-counseling',
@@ -311,7 +411,7 @@ export const SERVICE_PAGE_SEO = {
   },
   'entrance-exam-prep': {
     title: 'Entrance Exam Prep Guidance | Aao College',
-    description: 'Get structured guidance for entrance exam planning, strategy, mock tests, and score improvement.',
+    description: 'Get structured guidance for entrance-exam planning, syllabus coverage, study strategy, mock-test review, revision, and score improvement.',
     keywords: ['entrance exam prep', 'exam preparation guidance', 'college entrance coaching support'],
     canonicalPath: '/services/entrance-exam-prep',
     anchor: 'entrance-exam-prep',

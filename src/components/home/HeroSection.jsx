@@ -138,7 +138,7 @@ const HeroSection = () => {
               width="1280"
               height="698"
               loading="eager"
-              fetchpriority="high"
+              fetchPriority="high"
               decoding="async"
               className="w-full h-auto rounded-2xl shadow-2xl"
             />

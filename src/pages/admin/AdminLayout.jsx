@@ -9,7 +9,8 @@ import {
   LogOut,
   Home,
   CheckCircle,
-  GraduationCap
+  GraduationCap,
+  SearchCheck
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ const AdminLayout = () => {
   const menuItems = [
     // Updated path to reflect new routing structure
     { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/admin/seo', icon: SearchCheck, label: 'SEO Control Center' },
     { path: '/admin/unified-leads', icon: Users, label: 'Unified Leads' },
     { path: '/admin/leads', icon: Users, label: 'Legacy Leads' },
     { path: '/admin/colleges', icon: Building2, label: 'Colleges' },

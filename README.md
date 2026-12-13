@@ -52,3 +52,25 @@ import AnalyticsTracker from '@/components/common/AnalyticsTracker';
 ```
 
 Conversion helpers live in `src/lib/analytics.js`. Call them only after a successful database submission. They accept only non-personal context such as a page source, college/listing ID, slug, or city; do not send names, phone numbers, email addresses, free-text messages, or other student data to GA4. Advertising and personalization signals are disabled, and the loader honors browser Do Not Track and Global Privacy Control signals.
+
+## SEO quality and Search Console reports
+
+The production build generates the sitemap index, prerenders every public sitemap route, and fails if a URL is missing, non-indexable, duplicated, incorrectly canonicalized, or unreachable through internal links:
+
+```bash
+npm run build
+```
+
+Use the content report to identify missing verified college, course, and blog facts without inventing values:
+
+```bash
+npm run seo:content-audit
+```
+
+For a live Search Console report, provide a temporary server-side OAuth token with access to the configured property. Never expose this token through a `VITE_` variable or commit it:
+
+```bash
+GSC_ACCESS_TOKEN='temporary-oauth-token' npm run seo:gsc-report
+```
+
+The report shows sitemap submitted/indexed counts, top pages for the previous 28-day window, and up to five configured URL Inspection samples.

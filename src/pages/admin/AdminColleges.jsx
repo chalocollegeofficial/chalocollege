@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
 import { Loader2, Plus, Trash2, Edit2, Upload, X, PlayCircle } from 'lucide-react';
@@ -18,8 +19,31 @@ import {
   getCourseLevelShortLabel,
   normalizeCourseLevel,
 } from '@/lib/courseLevels';
+import { getCollegeSeoCompleteness, getCourseSeoCompleteness } from '@/lib/seoQuality';
+
+const createEmptySpecialization = () => ({ name: '', fee: '', duration: '' });
+const createEmptyCourse = () => ({
+  name: '',
+  level: DEFAULT_COURSE_LEVEL,
+  brochure_url: '',
+  description: '',
+  eligibility: '',
+  entrance_exams: '',
+  intake: '',
+  curriculum: '',
+  admission_process: '',
+  career_opportunities: '',
+  official_url: '',
+  last_verified_at: '',
+  subcategories: [createEmptySpecialization()],
+});
+
+const listToInput = (value) => Array.isArray(value) ? value.join(', ') : (value || '');
+const inputToList = (value) => [...new Set(String(value || '').split(/[,\n;]+/).map((item) => item.trim()).filter(Boolean))];
 
 const AdminColleges = () => {
+  const [searchParams] = useSearchParams();
+  const directEditHandledRef = useRef('');
   const [colleges, setColleges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -74,7 +98,7 @@ const AdminColleges = () => {
     // brochure_url moved to course categories
 
     // Course categories with specializations
-    courses: [{ name: '', level: DEFAULT_COURSE_LEVEL, brochure_url: '', subcategories: [{ name: '', fee: '', duration: '' }] }],
+    courses: [createEmptyCourse()],
   };
 
   const [formData, setFormData] = useState(initialFormState);
@@ -217,7 +241,7 @@ const AdminColleges = () => {
       ...prev,
       courses: [
         ...(prev.courses || []),
-        { name: '', level: DEFAULT_COURSE_LEVEL, brochure_url: '', subcategories: [{ name: '', fee: '', duration: '' }] }
+        createEmptyCourse()
       ]
     }));
   };
@@ -243,7 +267,7 @@ const AdminColleges = () => {
         if (i !== categoryIdx) return c;
         return {
           ...c,
-          subcategories: [...(c.subcategories || []), { name: '', fee: '', duration: '' }]
+          subcategories: [...(c.subcategories || []), createEmptySpecialization()]
         };
       })
     }));
@@ -328,6 +352,15 @@ const AdminColleges = () => {
             name: (c.name || '').trim(),
             level: level || DEFAULT_COURSE_LEVEL,
             brochure_url: (c.brochure_url || '').trim(),
+            description: (c.description || '').trim(),
+            eligibility: (c.eligibility || '').trim(),
+            entrance_exams: inputToList(c.entrance_exams),
+            intake: (c.intake || '').trim(),
+            curriculum: inputToList(c.curriculum),
+            admission_process: (c.admission_process || '').trim(),
+            career_opportunities: inputToList(c.career_opportunities),
+            official_url: (c.official_url || '').trim(),
+            last_verified_at: c.last_verified_at || null,
             subcategories,
           };
         })
@@ -485,17 +518,26 @@ const AdminColleges = () => {
         name: c?.name || '',
         level: normalizeCourseLevel(c?.level || DEFAULT_COURSE_LEVEL),
         brochure_url: c?.brochure_url || '',
+        description: c?.description || '',
+        eligibility: c?.eligibility || '',
+        entrance_exams: listToInput(c?.entrance_exams),
+        intake: c?.intake || '',
+        curriculum: listToInput(c?.curriculum),
+        admission_process: c?.admission_process || '',
+        career_opportunities: listToInput(c?.career_opportunities),
+        official_url: c?.official_url || '',
+        last_verified_at: c?.last_verified_at ? String(c.last_verified_at).slice(0, 10) : '',
         subcategories: subcategories.length
           ? subcategories.map((s) => ({
             name: s?.name || '',
             fee: s?.fee || '',
             duration: s?.duration || '',
           }))
-          : [{ name: '', fee: '', duration: '' }],
+          : [createEmptySpecialization()],
       };
     });
     if (!courses.length) {
-      courses = [{ name: '', level: DEFAULT_COURSE_LEVEL, brochure_url: '', subcategories: [{ name: '', fee: '', duration: '' }] }];
+      courses = [createEmptyCourse()];
     }
 
     setFormData({
@@ -529,6 +571,17 @@ const AdminColleges = () => {
     setIsDialogOpen(true);
   };
 
+  useEffect(() => {
+    const directEditId = searchParams.get('edit') || '';
+    if (!directEditId || directEditHandledRef.current === directEditId || !colleges.length) return;
+    const college = colleges.find((item) => String(item.id) === directEditId);
+    if (!college) return;
+    directEditHandledRef.current = directEditId;
+    handleEdit(college);
+    // handleEdit intentionally remains local to this editor; rerun only when URL/data changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colleges, searchParams]);
+
   const getCollegeCourses = (college) => {
     if (!college) return [];
     let raw = [];
@@ -554,6 +607,8 @@ const AdminColleges = () => {
     setFormData(initialFormState);
     setEditingId(null);
   };
+
+  const formQuality = getCollegeSeoCompleteness(formData);
 
   return (
     <div>
@@ -609,6 +664,22 @@ const AdminColleges = () => {
               </DialogHeader>
 
               <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+                <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-indigo-950">SEO & data completeness</h3>
+                      <p className="mt-1 text-xs text-indigo-800">Calculated only from real information entered in this form.</p>
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-sm font-bold ${formQuality.score >= 80 ? 'bg-green-100 text-green-800' : formQuality.score >= 55 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                      {formQuality.score}% complete
+                    </span>
+                  </div>
+                  {formQuality.missing.length > 0 && (
+                    <p className="mt-3 text-xs text-indigo-900">
+                      Next: {formQuality.missing.slice(0, 6).join(', ')}{formQuality.missing.length > 6 ? ', and more' : ''}.
+                    </p>
+                  )}
+                </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="col-span-1">
                     <label className="block text-sm font-medium mb-1">College Name</label>
@@ -755,7 +826,9 @@ const AdminColleges = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-1">SEO Title</label>
+                    <label className="flex justify-between text-sm font-medium mb-1">
+                      <span>SEO Title</span><span className="text-xs text-gray-500">{String(formData.meta_title || '').length}/65</span>
+                    </label>
                     <input
                       className="w-full p-2 border rounded"
                       value={formData.meta_title}
@@ -776,7 +849,9 @@ const AdminColleges = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">SEO Description</label>
+                  <label className="flex justify-between text-sm font-medium mb-1">
+                    <span>SEO Description</span><span className="text-xs text-gray-500">{String(formData.meta_description || '').length}/170</span>
+                  </label>
                   <textarea
                     rows={2}
                     className="w-full p-2 border rounded"
@@ -836,6 +911,12 @@ const AdminColleges = () => {
                   <div className="space-y-4">
                     {(formData.courses || []).map((c, idx) => (
                       <div key={idx} className="border rounded bg-white p-3 space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-xs font-semibold text-gray-600">Course data completeness</p>
+                          <span className={`rounded-full px-2 py-1 text-xs font-bold ${getCourseSeoCompleteness(c).score >= 80 ? 'bg-green-100 text-green-800' : getCourseSeoCompleteness(c).score >= 55 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                            {getCourseSeoCompleteness(c).score}%
+                          </span>
+                        </div>
                         <div className="grid grid-cols-12 gap-2 items-center">
                           <div className="col-span-6">
                             <input
@@ -894,6 +975,57 @@ const AdminColleges = () => {
                             </div>
                           </div>
                           {c.brochure_url && <p className="text-xs text-green-600 mt-1">Brochure saved.</p>}
+                        </div>
+
+                        <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-3 space-y-3">
+                          <div>
+                            <h4 className="text-sm font-semibold text-gray-800">Verified course facts</h4>
+                            <p className="mt-1 text-xs text-gray-500">Unknown fields blank chhodo; guessed values enter mat karo.</p>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium mb-1">Unique course description</label>
+                            <textarea
+                              rows={3}
+                              className="w-full p-2 border rounded bg-white text-sm"
+                              value={c.description || ''}
+                              onChange={(e) => updateCourseCategoryRow(idx, 'description', e.target.value)}
+                              placeholder="Describe verified curriculum focus and educational outcome."
+                            />
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Eligibility</label>
+                              <textarea rows={2} className="w-full p-2 border rounded bg-white text-sm" value={c.eligibility || ''} onChange={(e) => updateCourseCategoryRow(idx, 'eligibility', e.target.value)} placeholder="Minimum qualification and criteria" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Admission process</label>
+                              <textarea rows={2} className="w-full p-2 border rounded bg-white text-sm" value={c.admission_process || ''} onChange={(e) => updateCourseCategoryRow(idx, 'admission_process', e.target.value)} placeholder="Application, test, counseling and confirmation steps" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Accepted entrance exams</label>
+                              <input className="w-full p-2 border rounded bg-white text-sm" value={c.entrance_exams || ''} onChange={(e) => updateCourseCategoryRow(idx, 'entrance_exams', e.target.value)} placeholder="JEE Main, CUET (comma separated)" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Published intake / seats</label>
+                              <input className="w-full p-2 border rounded bg-white text-sm" value={c.intake || ''} onChange={(e) => updateCourseCategoryRow(idx, 'intake', e.target.value)} placeholder="e.g. 120 seats" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Curriculum highlights</label>
+                              <input className="w-full p-2 border rounded bg-white text-sm" value={c.curriculum || ''} onChange={(e) => updateCourseCategoryRow(idx, 'curriculum', e.target.value)} placeholder="Core subjects, labs, project (comma separated)" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Career opportunities</label>
+                              <input className="w-full p-2 border rounded bg-white text-sm" value={c.career_opportunities || ''} onChange={(e) => updateCourseCategoryRow(idx, 'career_opportunities', e.target.value)} placeholder="Roles or pathways (comma separated)" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Official course URL</label>
+                              <input type="url" className="w-full p-2 border rounded bg-white text-sm" value={c.official_url || ''} onChange={(e) => updateCourseCategoryRow(idx, 'official_url', e.target.value)} placeholder="https://college.edu/program" />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1">Course last verified</label>
+                              <input type="date" className="w-full p-2 border rounded bg-white text-sm" value={c.last_verified_at || ''} onChange={(e) => updateCourseCategoryRow(idx, 'last_verified_at', e.target.value)} />
+                            </div>
+                          </div>
                         </div>
 
                         <div className="pl-2">
@@ -1044,6 +1176,7 @@ const AdminColleges = () => {
             <div className="grid gap-4">
               {colleges.map((college) => {
                 const courseCategories = getCollegeCourses(college);
+                const quality = getCollegeSeoCompleteness(college);
                 return (
                   <div key={college.id} className="bg-white p-4 rounded-lg shadow flex justify-between items-center">
                     <div>
@@ -1056,6 +1189,14 @@ const AdminColleges = () => {
                       )}
                       {college.category && <p className="text-xs text-gray-400 mt-1">Category: {college.category}</p>}
                       {college.affiliation && <p className="text-xs text-gray-400 mt-1">Affiliation: {college.affiliation}</p>}
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2 py-1 text-xs font-bold ${quality.score >= 80 ? 'bg-green-100 text-green-800' : quality.score >= 55 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                          SEO/data {quality.score}%
+                        </span>
+                        {quality.missing.length > 0 && (
+                          <span className="text-xs text-gray-500">Missing: {quality.missing.slice(0, 3).join(', ')}</span>
+                        )}
+                      </div>
                       {college.video_url && (
                         <span className="text-xs text-blue-600 flex items-center mt-1">
                           <PlayCircle className="w-3 h-3 mr-1" /> Video Link Active

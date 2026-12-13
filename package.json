@@ -7,6 +7,8 @@
     "dev": "vite --host :: --port 3000",
     "seo:generate": "node tools/generate-sitemap.js && node tools/generate-llms.js",
     "seo:audit": "node tools/audit-seo-output.js",
+    "seo:content-audit": "node tools/audit-content-quality.js",
+    "seo:gsc-report": "node tools/search-console-report.js",
     "build": "npm run seo:generate && vite build && node tools/prerender-seo.js && npm run seo:audit",
     "preview": "vite preview --host :: --port 3000",
     "lint": "eslint src"

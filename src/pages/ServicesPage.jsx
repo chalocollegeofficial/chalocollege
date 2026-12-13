@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Search, UserCheck, MessageSquare, FileText, Award, BookOpen, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import SeoHead from '@/components/common/SeoHead';
 import { SERVICE_PAGE_SEO, STATIC_PAGE_SEO } from '@/lib/seo';
 
@@ -50,6 +50,7 @@ const ServicesPage = () => {
       color: 'bg-blue-100 text-blue-600',
     },
     {
+      slug: 'college-search',
       icon: Search,
       title: 'College Search & Selection',
       description: 'Find the perfect college that matches your academic profile, interests, and career goals.',
@@ -63,6 +64,7 @@ const ServicesPage = () => {
       color: 'bg-blue-100 text-blue-600',
     },
     {
+      slug: 'admission-consulting',
       icon: UserCheck,
       title: 'Admission Consulting',
       description: 'Expert guidance through every step of the admission process to maximize your chances of success.',
@@ -76,6 +78,7 @@ const ServicesPage = () => {
       color: 'bg-green-100 text-green-600',
     },
     {
+      slug: 'course-counseling',
       icon: MessageSquare,
       title: 'Personalized Counseling',
       description: 'One-on-one counseling sessions with experienced education experts tailored to your needs.',
@@ -102,6 +105,7 @@ const ServicesPage = () => {
       color: 'bg-yellow-100 text-yellow-600',
     },
     {
+      slug: 'scholarship-guidance',
       icon: Award,
       title: 'Scholarship Guidance',
       description: 'Help you discover and apply for scholarships to make education more affordable.',
@@ -115,6 +119,7 @@ const ServicesPage = () => {
       color: 'bg-red-100 text-red-600',
     },
     {
+      slug: 'entrance-exam-prep',
       icon: BookOpen,
       title: 'Entrance Exam Guidance',
       description: 'Strategic guidance for entrance exam preparation and performance optimization.',
@@ -129,6 +134,10 @@ const ServicesPage = () => {
     },
     
   ];
+
+  const displayedServices = selectedService
+    ? services.filter((service) => service.slug === serviceSlug)
+    : services;
 
   useEffect(() => {
     if (!selectedService?.anchor) return;
@@ -173,34 +182,34 @@ const ServicesPage = () => {
               className="text-center mb-12"
             >
               <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                Our Services
+                {selectedService ? selectedService.title.replace(' | Aao College', '') : 'Our Services'}
               </h1>
               <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                Comprehensive support for every step of your college admission journey
+                {selectedService ? selectedService.description : 'Comprehensive support for every step of your college admission journey'}
               </p>
             </motion.div>
 
+            <nav className="mb-10 flex flex-wrap justify-center gap-3" aria-label="Admission services">
+              {Object.values(SERVICE_PAGE_SEO).map((service) => (
+                <Link
+                  key={service.canonicalPath}
+                  to={service.canonicalPath}
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold ${pageSeo.canonicalPath === service.canonicalPath ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-200 bg-white text-blue-800 hover:bg-blue-50'}`}
+                >
+                  {service.title.replace(' Service | Aao College', '').replace(' | Aao College', '')}
+                </Link>
+              ))}
+            </nav>
+
             <div className="space-y-12">
-              {services.map((service, index) => (
+              {displayedServices.map((service, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  id={
-                    service.title === 'College Search & Selection'
-                      ? 'college-search'
-                      : service.title === 'Admission Consulting'
-                        ? 'admission-consulting'
-                        : service.title === 'Personalized Counseling'
-                          ? 'course-counseling'
-                          : service.title === 'Scholarship Guidance'
-                            ? 'scholarship-guidance'
-                            : service.title === 'Entrance Exam Guidance'
-                              ? 'entrance-exam-prep'
-                              : undefined
-                  }
+                  id={service.slug}
                   className="bg-white rounded-2xl shadow-xl overflow-hidden"
                 >
                   <div className="grid md:grid-cols-2 gap-8">

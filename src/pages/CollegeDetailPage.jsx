@@ -40,6 +40,7 @@ import SeoHead from '@/components/common/SeoHead';
 import {
   autoDescriptionFromText,
   extractKeywordsFromText,
+  composeSeoTitle,
   pickSeoDescription,
   pickSeoKeywords,
   pickSeoTitle,
@@ -421,7 +422,11 @@ const CollegeDetailPage = () => {
     () =>
       pickSeoTitle(
         collegeData?.meta_title,
-        `${collegeData?.college_name || 'College'}${collegeData?.city ? `, ${collegeData.city}` : ''} - Courses, Fees, Placements | Aao College`
+        composeSeoTitle([
+          collegeData?.college_name || 'College',
+          collegeData?.city || '',
+          'Courses & Fees',
+        ])
       ),
     [collegeData?.city, collegeData?.college_name, collegeData?.meta_title]
   );

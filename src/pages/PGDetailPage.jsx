@@ -12,6 +12,7 @@ import {
   createPgSlug,
   extractPgIdFromSlug,
   getPgPath,
+  getPgLocationPath,
   isPgApproved,
   parsePgArray,
   PUBLIC_PG_SELECT,
@@ -50,6 +51,7 @@ const PGDetailPage = () => {
     ? [
         { label: 'Home', path: '/' },
         { label: 'Student PG', path: '/get-pg' },
+        ...(pg.location ? [{ label: `PG in ${pg.location}`, path: getPgLocationPath(pg.location) }] : []),
         { label: pg.pg_name || 'PG details' },
       ]
     : [];

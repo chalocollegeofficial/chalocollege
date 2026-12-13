@@ -105,6 +105,7 @@ const TrustPage = lazy(() => import('@/pages/TrustPage'));
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
 const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
+const AdminSeoDashboard = lazy(() => import('@/pages/admin/AdminSeoDashboard'));
 const AdminLeads = lazy(() => import('@/pages/admin/AdminLeads'));
 const AdminUnifiedLeads = lazy(() => import('@/pages/admin/AdminUnifiedLeads'));
 const AdminBlogs = lazy(() => import('@/pages/admin/AdminBlogs'));
@@ -122,6 +123,7 @@ const AuthProvider = lazy(() =>
 
 const RouteLoadingFallback = () => (
   <div
+    data-route-loading="true"
     className="min-h-[50vh] flex items-center justify-center text-sm text-gray-500"
     role="status"
     aria-live="polite"
@@ -166,6 +168,7 @@ function App() {
 
             {/* Actual Dashboard Route */}
             <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="seo" element={<AdminSeoDashboard />} />
 
             <Route path="leads" element={<AdminLeads />} />
             <Route path="unified-leads" element={<AdminUnifiedLeads />} />

@@ -18,6 +18,30 @@ const uniqueMeaningfulValues = (values = []) =>
     ).values()
   );
 
+const parseList = (value) => {
+  if (Array.isArray(value)) return uniqueMeaningfulValues(value);
+  const raw = text(value);
+  if (!raw) return [];
+  if (raw.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return uniqueMeaningfulValues(parsed);
+    } catch {
+      // Fall back to the comma/newline parser for malformed legacy values.
+    }
+  }
+  return uniqueMeaningfulValues(raw.split(/[,\n;]+/).map((item) => item.trim()));
+};
+
+const validHttpUrl = (value) => {
+  try {
+    const parsed = new URL(text(value));
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+  } catch {
+    return '';
+  }
+};
+
 export const getCourseSpecializations = (course) =>
   (Array.isArray(course?.subcategories) ? course.subcategories : []).filter((specialization) =>
     text(specialization?.name)
@@ -32,6 +56,9 @@ export const getCourseDataSummary = (course) => {
   const specializations = getCourseSpecializations(course);
   const fees = uniqueMeaningfulValues(specializations.map((item) => item?.fee));
   const durations = uniqueMeaningfulValues(specializations.map((item) => item?.duration));
+  const entranceExams = parseList(course?.entrance_exams);
+  const curriculum = parseList(course?.curriculum);
+  const careerOpportunities = parseList(course?.career_opportunities);
 
   return {
     specializations,
@@ -43,6 +70,15 @@ export const getCourseDataSummary = (course) => {
     specializationsWithFee: specializations.filter((item) => isMeaningfulCourseValue(item?.fee)).length,
     specializationsWithDuration: specializations.filter((item) => isMeaningfulCourseValue(item?.duration)).length,
     hasBrochure: /^https?:\/\//i.test(text(course?.brochure_url)),
+    description: text(course?.description),
+    eligibility: text(course?.eligibility),
+    entranceExams,
+    intake: text(course?.intake),
+    curriculum,
+    admissionProcess: text(course?.admission_process),
+    careerOpportunities,
+    officialUrl: validHttpUrl(course?.official_url),
+    lastVerifiedAt: text(course?.last_verified_at),
   };
 };
 

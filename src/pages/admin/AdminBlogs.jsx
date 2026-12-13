@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
 import { Loader2, Plus, Trash2, Edit2, Upload, MessageSquare, X, Eye, EyeOff, CheckCircle, AlertCircle, BarChart3, ThumbsUp } from 'lucide-react';
@@ -12,6 +13,7 @@ import {
   DialogDescription
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getBlogSeoCompleteness } from '@/lib/seoQuality';
 
 const parseSourceUrls = (value) => {
   const entries = Array.isArray(value)
@@ -31,6 +33,8 @@ const isValidHttpUrl = (value) => {
 };
 
 const AdminBlogs = () => {
+  const [searchParams] = useSearchParams();
+  const directEditHandledRef = useRef('');
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -169,6 +173,15 @@ const AdminBlogs = () => {
       setIsSubmitting(false);
       return;
     }
+    if (formData.is_published && sourceUrls.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Research source required',
+        description: 'Published articles need at least one authoritative http:// or https:// source URL.',
+      });
+      setIsSubmitting(false);
+      return;
+    }
 
     const hasProvenance = Boolean(formData.reviewed_by.trim() || sourceUrls.length);
     let seoColumnsMissing = false;
@@ -283,6 +296,16 @@ const AdminBlogs = () => {
     setIsDialogOpen(true);
   };
 
+  useEffect(() => {
+    const directEditId = searchParams.get('edit') || '';
+    if (!directEditId || directEditHandledRef.current === directEditId || !posts.length) return;
+    const post = posts.find((item) => String(item.id) === directEditId);
+    if (!post) return;
+    directEditHandledRef.current = directEditId;
+    handleEdit(post);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posts, searchParams]);
+
   const handleOpenComments = (post) => {
     setSelectedPostId(post.id);
     fetchComments(post.id);
@@ -371,6 +394,7 @@ const AdminBlogs = () => {
                     <div>
                         <label className="block text-sm font-medium mb-1">Category</label>
                         <select
+                          required
                           className="w-full p-2 border rounded bg-white"
                           value={formData.category}
                           onChange={e => setFormData({ ...formData, category: e.target.value })}
@@ -457,7 +481,9 @@ const AdminBlogs = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">SEO Title</label>
+                  <label className="flex justify-between text-sm font-medium mb-1">
+                    <span>SEO Title</span><span className="text-xs text-gray-500">{String(formData.meta_title || '').length}/65</span>
+                  </label>
                   <input
                     className="w-full p-2 border rounded"
                     value={formData.meta_title}
@@ -477,7 +503,9 @@ const AdminBlogs = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">SEO Description</label>
+                <label className="flex justify-between text-sm font-medium mb-1">
+                  <span>SEO Description</span><span className="text-xs text-gray-500">{String(formData.meta_description || '').length}/170</span>
+                </label>
                 <textarea
                   rows={2}
                   className="w-full p-2 border rounded"
@@ -530,6 +558,17 @@ const AdminBlogs = () => {
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 line-clamp-2 max-w-xl">{post.short_description}</p>
+                  {(() => {
+                    const quality = getBlogSeoCompleteness(post);
+                    return (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2 py-1 text-xs font-bold ${quality.score >= 80 ? 'bg-green-100 text-green-800' : quality.score >= 55 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                          SEO/data {quality.score}%
+                        </span>
+                        {quality.missing.length > 0 && <span className="text-xs text-gray-500">Missing: {quality.missing.slice(0, 3).join(', ')}</span>}
+                      </div>
+                    );
+                  })()}
                   
                   <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 font-medium">
                       <div className="flex items-center gap-1" title="Likes">

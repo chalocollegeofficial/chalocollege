@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/use-toast';
 import SeoHead from '@/components/common/SeoHead';
 import {
   autoDescriptionFromText,
+  composeSeoTitle,
   extractKeywordsFromText,
   pickSeoDescription,
   pickSeoKeywords,
@@ -24,7 +25,7 @@ const truncateTitle = (value = '', max = 58) => {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 };
 
-const EDITORIAL_TEAM_URL = `${SITE_URL}/about`;
+const EDITORIAL_TEAM_URL = `${SITE_URL}/authors/aao-college-team`;
 
 const toValidHttpUrl = (value) => {
   try {
@@ -94,16 +95,34 @@ const BlogDetailPage = () => {
         setPost(postData);
         setLikes(postData.likes_count || 0);
 
-        let relatedQuery = supabase
+        const relatedQuery = supabase
           .from('blogs')
           .select('id,title,slug,short_description,category,created_at')
           .eq('is_published', true)
-          .neq('id', resolvedId)
           .order('created_at', { ascending: false })
-          .limit(4);
-        if (postData.category) relatedQuery = relatedQuery.eq('category', postData.category);
+          .limit(100);
         const { data: relatedData, error: relatedError } = await relatedQuery;
-        if (!relatedError) setRelatedPosts(relatedData || []);
+        if (!relatedError) {
+          const allPosts = relatedData || [];
+          const currentIndex = allPosts.findIndex((item) => item.id === resolvedId);
+          const neighbours = currentIndex >= 0 && allPosts.length > 1
+            ? [
+                allPosts[(currentIndex - 1 + allPosts.length) % allPosts.length],
+                allPosts[(currentIndex + 1) % allPosts.length],
+              ]
+            : [];
+          const categoryMatches = allPosts.filter((item) =>
+            item.id !== resolvedId &&
+            postData.category &&
+            String(item.category || '').toLowerCase() === String(postData.category).toLowerCase()
+          );
+          const fallback = allPosts.filter((item) => item.id !== resolvedId);
+          setRelatedPosts(
+            [...neighbours, ...categoryMatches, ...fallback]
+              .filter((item, index, items) => item && items.findIndex((candidate) => candidate.id === item.id) === index)
+              .slice(0, 8)
+          );
+        }
 
         // Check local storage for like status
         const likedPosts = JSON.parse(localStorage.getItem('liked_posts') || '[]');
@@ -161,7 +180,7 @@ const BlogDetailPage = () => {
     () =>
       pickSeoTitle(
         post?.meta_title,
-        `${post?.title || truncateTitle(post?.short_description) || 'Blog'} - Aao College Blog`
+        composeSeoTitle([post?.title || truncateTitle(post?.short_description) || 'Blog', 'Aao College'])
       ),
     [post]
   );
@@ -188,6 +207,11 @@ const BlogDetailPage = () => {
   );
 
   const sourceUrls = useMemo(() => normalizeSourceUrls(post?.source_urls), [post?.source_urls]);
+  const articleImages = useMemo(() => {
+    const primary = toValidHttpUrl(post?.image);
+    const gallery = normalizeSourceUrls(post?.images);
+    return [...new Set([primary, ...gallery].filter(Boolean))];
+  }, [post?.image, post?.images]);
   const publishedDate = useMemo(() => formatDisplayDate(post?.created_at), [post?.created_at]);
   const updatedDate = useMemo(
     () => formatDisplayDate(post?.updated_at || post?.created_at),
@@ -249,10 +273,10 @@ const BlogDetailPage = () => {
             }
           : {}),
       },
-      image: post.image || `${SITE_URL}/og-banner.jpg`,
+      image: articleImages.length ? articleImages : [`${SITE_URL}/og-banner.jpg`],
       ...(sourceUrls.length ? { citation: sourceUrls } : {}),
     };
-  }, [canonicalPath, post, seoDescription, sourceUrls]);
+  }, [articleImages, canonicalPath, post, seoDescription, sourceUrls]);
 
   const breadcrumbSchema = useMemo(() => {
     if (!post?.id) return null;
@@ -389,7 +413,7 @@ const BlogDetailPage = () => {
              height="900"
              sizes="100vw"
              loading="eager"
-             fetchpriority="high"
+             fetchPriority="high"
              decoding="async"
              className="w-full h-full object-cover opacity-60"
           />

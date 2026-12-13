@@ -15,6 +15,11 @@ const decodeXml = (value = '') => String(value)
   .replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>');
 
+const decodeHtml = (value = '') => decodeXml(value)
+  .replace(/&#39;|&#x27;/gi, "'")
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)));
+
 const extractLocs = (xml = '') =>
   [...String(xml).matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map((match) => decodeXml(match[1].trim()));
 
@@ -38,6 +43,45 @@ const canonicalPath = (value) => {
   } catch {
     return '';
   }
+};
+
+const schemaTypes = (node) => {
+  const type = node?.['@type'];
+  return Array.isArray(type) ? type : [type].filter(Boolean);
+};
+
+const validateStructuredData = (node, pageUrl, errors) => {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    node.forEach((item) => validateStructuredData(item, pageUrl, errors));
+    return;
+  }
+
+  const types = schemaTypes(node);
+  if (types.includes('Course')) {
+    if (!String(node.name || '').trim()) errors.push(`Course schema missing name: ${pageUrl}`);
+    if (!String(node.description || '').trim()) errors.push(`Course schema missing description: ${pageUrl}`);
+    if (String(node.description || '').length > 60) errors.push(`Course schema description exceeds 60 characters: ${pageUrl}`);
+    if (!String(node.provider?.name || '').trim()) errors.push(`Course schema missing provider: ${pageUrl}`);
+  }
+
+  if (types.includes('Article')) {
+    if (!String(node.headline || '').trim()) errors.push(`Article schema missing headline: ${pageUrl}`);
+    if (!String(node.author?.name || '').trim()) errors.push(`Article schema missing author: ${pageUrl}`);
+    if (!node.datePublished || !node.dateModified) errors.push(`Article schema missing publish/modified date: ${pageUrl}`);
+    if (!node.image || (Array.isArray(node.image) && node.image.length === 0)) errors.push(`Article schema missing image: ${pageUrl}`);
+  }
+
+  if (types.includes('ItemList')) {
+    for (const listItem of node.itemListElement || []) {
+      const courseItem = schemaTypes(listItem?.item).includes('Course');
+      if (courseItem && !String(listItem.url || listItem.item?.url || '').trim()) {
+        errors.push(`Course ItemList entry missing URL: ${pageUrl}`);
+      }
+    }
+  }
+
+  Object.values(node).forEach((value) => validateStructuredData(value, pageUrl, errors));
 };
 
 const main = () => {
@@ -99,13 +143,16 @@ const main = () => {
           .filter(Boolean)
       )
     );
-    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '';
-    const description = getAttribute(html, /<meta\b[^>]*name=["']description["'][^>]*>/i, 'content');
+    const title = decodeHtml(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '');
+    const description = decodeHtml(getAttribute(html, /<meta\b[^>]*name=["']description["'][^>]*>/i, 'content'));
     const robots = getAttribute(html, /<meta\b[^>]*name=["']robots["'][^>]*>/i, 'content').toLowerCase();
     const canonical = getAttribute(html, /<link\b[^>]*rel=["']canonical["'][^>]*>/i, 'href');
 
     if (!title) errors.push(`Missing title: ${pageUrl}`);
+    if (title.length > 65) errors.push(`Title exceeds 65 characters (${title.length}): ${pageUrl}`);
     if (!description) errors.push(`Missing meta description: ${pageUrl}`);
+    if (description.length > 170) errors.push(`Description exceeds 170 characters (${description.length}): ${pageUrl}`);
+    if (description && description.length < 90) warnings.push(`Short meta description (${description.length} characters): ${pageUrl}`);
     if (!robots.includes('index') || robots.includes('noindex')) errors.push(`Page is not indexable: ${pageUrl} (${robots || 'missing robots'})`);
     if (canonical !== pageUrl) errors.push(`Canonical mismatch: ${pageUrl} -> ${canonical || 'missing'}`);
 
@@ -121,7 +168,8 @@ const main = () => {
     const jsonLdBlocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
     for (const [, jsonText] of jsonLdBlocks) {
       try {
-        JSON.parse(jsonText);
+        const parsedJson = JSON.parse(jsonText);
+        validateStructuredData(parsedJson, pageUrl, errors);
       } catch (error) {
         errors.push(`Invalid JSON-LD on ${pageUrl}: ${error.message}`);
       }
@@ -136,6 +184,8 @@ const main = () => {
       .trim();
     const wordCount = mainText ? mainText.split(/\s+/).length : 0;
     if (wordCount < 60) warnings.push(`Low prerendered text (${wordCount} words): ${pageUrl}`);
+    const h1Count = (html.match(/<h1\b/gi) || []).length;
+    if (h1Count !== 1) errors.push(`Expected exactly one H1, found ${h1Count}: ${pageUrl}`);
   }
 
   const sitemapPaths = new Set([...uniqueUrls].map(canonicalPath));
@@ -154,6 +204,15 @@ const main = () => {
       errors.push(`Sitemap URL is unreachable through prerendered internal links: ${SITE_URL}${sitemapPath}`);
     }
   }
+
+  const inboundCounts = new Map([...sitemapPaths].map((sitemapPath) => [sitemapPath, 0]));
+  for (const links of internalLinks.values()) {
+    for (const linkedPath of links) {
+      if (inboundCounts.has(linkedPath)) inboundCounts.set(linkedPath, inboundCounts.get(linkedPath) + 1);
+    }
+  }
+  const weaklyLinked = [...inboundCounts].filter(([sitemapPath, count]) => sitemapPath !== '/' && count < 2);
+  if (weaklyLinked.length) warnings.push(`${weaklyLinked.length} sitemap URLs have fewer than two prerendered internal inlinks`);
 
   console.log(`SEO audit: ${uniqueUrls.size} indexable and internally reachable URLs across ${sitemapUrls.length} child sitemaps`);
   if (warnings.length) {

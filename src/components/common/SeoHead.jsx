@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { DEFAULT_OG_IMAGE, INDEX_ROBOTS, SITE_NAME, toAbsoluteUrl } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, fitSeoTitle, INDEX_ROBOTS, SITE_NAME, toAbsoluteUrl, truncate } from '@/lib/seo';
 
 const SeoHead = ({
   title,
@@ -13,8 +13,8 @@ const SeoHead = ({
   jsonLd,
   children,
 }) => {
-  const resolvedTitle = String(title || SITE_NAME).trim();
-  const resolvedDescription = String(description || '').trim();
+  const resolvedTitle = fitSeoTitle(title || SITE_NAME);
+  const resolvedDescription = truncate(String(description || '').trim(), 170);
   const resolvedCanonicalUrl = toAbsoluteUrl(canonicalUrl || canonicalPath);
   const resolvedImage = toAbsoluteUrl(ogImage);
   const jsonLdScripts = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : [jsonLd].filter(Boolean);

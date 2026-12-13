@@ -3,6 +3,7 @@ import {
   collegeMatchesCourseCategory,
   getCourseCategoryByKey,
 } from './courseCategories.js';
+import { composeSeoTitle } from './seo.js';
 
 export const MIN_CITY_COLLEGES = 1;
 export const MIN_CATEGORY_COLLEGES = 1;
@@ -60,7 +61,7 @@ export const getCuratedCityLandings = (colleges = []) => {
       count: landing.colleges.length,
       colleges: sortColleges(landing.colleges),
       path: `/colleges-in/${landing.slug}`,
-      title: `Colleges in ${landing.label}: Courses, Fees & Admission | Aao College`,
+      title: composeSeoTitle([`Colleges in ${landing.label}`, 'Fees & Admission', 'Aao College']),
       description: `Compare ${landing.colleges.length} colleges in ${landing.label} by courses, fees, affiliation and placement details. Explore detailed college profiles and get admission guidance.`,
     }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
@@ -80,7 +81,7 @@ export const getCuratedCategoryLandings = (colleges = []) =>
       count: matching.length,
       colleges: matching,
       path: `/courses/${category.key}/colleges`,
-      title: `${category.label} Colleges: Courses, Fees & Admission | Aao College`,
+      title: composeSeoTitle([`${category.label} Colleges`, 'India', 'Fees & Admission']),
       description: `Compare ${matching.length} colleges offering ${category.label.toLowerCase()} programs. Check available courses, fees, locations and admission details.`,
     };
   })
@@ -109,7 +110,7 @@ export const getCuratedCityCategoryLandings = (colleges = []) => {
         count: matching.length,
         colleges: sortColleges(matching),
         path: `/colleges-in/${city.slug}/${category.key}`,
-        title: `${category.label} Colleges in ${city.label}: Fees & Admission | Aao College`,
+        title: composeSeoTitle([`${category.label} Colleges`, city.label, 'Fees & Admission']),
         description: `Compare ${matching.length} ${category.label.toLowerCase()} colleges in ${city.label}. Review courses, fees, affiliation and admission information in one place.`,
       });
     }

@@ -13,8 +13,8 @@ import {
   normalizeCourseLevel,
 } from '@/lib/courseLevels';
 import SeoHead from '@/components/common/SeoHead';
-import { SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle } from '@/lib/seo';
-import { getCourseDataSummary } from '@/lib/courseSeo';
+import { composeSeoTitle, SITE_URL, pickSeoDescription, pickSeoKeywords, pickSeoTitle, truncate } from '@/lib/seo';
+import { getCourseDataSummary, getCourseSeoQualifier } from '@/lib/courseSeo';
 
 const parseCourseCategories = (raw) => {
   if (!raw) return [];
@@ -72,6 +72,7 @@ const CollegeCoursesPage = () => {
   const courseCategories = useMemo(() => {
     const list = parseCourseCategories(collegeData?.courses)
       .map((c, idx) => ({
+        ...c,
         __index: idx,
         name: c?.name || '',
         level: normalizeCourseLevel(c?.level || DEFAULT_COURSE_LEVEL),
@@ -108,11 +109,23 @@ const CollegeCoursesPage = () => {
     const items = courseCategories.slice(0, 20).map((c, i) => {
       const courseSlugForUrl = createCourseSlug(c, c.__index);
       const url = `${SITE_URL}/colleges/${collegeCanonicalSlug}/courses/${courseSlugForUrl}`;
+      const summary = getCourseDataSummary(c);
       return {
         '@type': 'ListItem',
         position: i + 1,
         name: c.name,
-        item: url,
+        url,
+        item: {
+          '@type': 'Course',
+          url,
+          name: `${c.name} (${getCourseSeoQualifier(c, courseCategories)})`,
+          description: truncate(summary.description || `${c.name} course at ${collegeData?.college_name || 'this college'}.`, 60),
+          provider: {
+            '@type': 'CollegeOrUniversity',
+            name: collegeData?.college_name || 'College',
+            url: `${SITE_URL}/colleges/${collegeCanonicalSlug}`,
+          },
+        },
       };
     });
 
@@ -142,7 +155,7 @@ const CollegeCoursesPage = () => {
     () =>
       pickSeoTitle(
         '',
-        `${collegeData?.college_name || 'College'} Courses & Fees | Aao College`
+        composeSeoTitle(['Courses & Fees', collegeData?.college_name || 'College'])
       ),
     [collegeData?.college_name]
   );

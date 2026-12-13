@@ -1,5 +1,6 @@
 /* FULL FILE (large) */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,8 @@ import {
 
 const AdminPGListings = () => {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const directEditHandledRef = useRef('');
 
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -228,6 +231,16 @@ const AdminPGListings = () => {
 
     setIsDialogOpen(true);
   };
+
+  useEffect(() => {
+    const directEditId = searchParams.get('edit') || '';
+    if (!directEditId || directEditHandledRef.current === directEditId || !listings.length) return;
+    const listing = listings.find((item) => String(item.id) === directEditId);
+    if (!listing) return;
+    directEditHandledRef.current = directEditId;
+    openEdit(listing);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listings, searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

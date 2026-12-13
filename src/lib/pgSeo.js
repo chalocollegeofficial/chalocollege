@@ -1,3 +1,5 @@
+import { composeSeoTitle } from './seo.js';
+
 const UUID_REGEX = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 // Public pages deliberately exclude owner phone/email/name fields. Enquiries
@@ -127,7 +129,7 @@ export const getCuratedPgLocationLandings = (pgListings = [], minimum = 1) => {
       slug: getPgLocationSlug(landing.label),
       path: getPgLocationPath(landing.label),
       count: landing.listings.length,
-      title: `Student PG in ${landing.label}: Rent, Rooms & Facilities | Aao College`,
+      title: composeSeoTitle([`Student PG in ${landing.label}`, 'Rent & Rooms', 'Aao College']),
       description: `Compare ${landing.listings.length} approved student PG listings in ${landing.label}. Check room types, rent ranges and facilities, then send a private enquiry.`,
     }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
