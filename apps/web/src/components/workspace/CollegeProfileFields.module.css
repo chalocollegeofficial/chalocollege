@@ -1,0 +1,7 @@
+.fields { margin: 24px 0; border: 1px solid var(--border); padding: 20px; min-width: 0; }
+.fields legend { font-weight: 600; color: var(--ink); padding-inline: 8px; }
+.fields label { display: flex; flex-direction: column; gap: 8px; margin-block: 16px; }
+.fields textarea, .fields input { width: 100%; min-width: 0; }
+.fields textarea { resize: vertical; }
+.fields summary { cursor: pointer; min-height: 44px; padding-block: 12px; color: var(--brand-blue-strong); }
+.fields details textarea { font-family: Consolas, monospace; font-size: 12px; }

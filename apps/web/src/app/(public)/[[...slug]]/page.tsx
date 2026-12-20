@@ -15,6 +15,8 @@ import { FaqSection } from "@/components/public/FaqSection";
 import { LeadForm } from "@/components/public/LeadForm";
 import { EmiCalculator } from "@/components/public/EmiCalculator";
 import { SubmissionForm } from "@/components/public/SubmissionForm";
+import { CollegePage } from "@/components/public/college/CollegePage";
+import { collegeDescription, collegeSchemas } from "@/lib/college-content";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     path === "/"
       ? "Explore colleges and courses across India. Compare eligibility, fees and locations, find student accommodation, and get personal admission guidance."
-      : page.description;
+      : page.kind === "college" ? page.description || collegeDescription(page) : page.description;
   const socialImage =
     path === "/"
       ? {
@@ -44,7 +46,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           height: 630,
           alt: "The main building at IIT Roorkee in Uttarakhand, India",
         }
-      : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
+      : page.kind === "college" && page.college_data?.images?.[0]
+        ? { url: page.college_data.images[0], alt: `${page.heading} campus` }
+        : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
   return {
     title,
     description,
@@ -90,7 +94,7 @@ export default async function PublicPage({ params }: Props) {
     url: siteUrl,
     logo: `${siteUrl}/nobglogo-128.webp`,
   };
-  const schemas = page.structured_data.filter(
+  const schemas: Record<string, unknown>[] = page.kind === "college" ? collegeSchemas(page, siteUrl) : page.structured_data.filter(
     (item) => item["@type"] !== "FAQPage",
   );
   if (path === "/") {
@@ -128,6 +132,7 @@ export default async function PublicPage({ params }: Props) {
   const related = pages
     .filter((item) => item.kind === page.kind && item.path !== path)
     .slice(0, 3);
+  if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} /></>;
   return (
     <>
       {schemaScript}

@@ -22,6 +22,7 @@ export interface PageSummary {
 }
 export interface ContentPage extends PageSummary {
   id: number;
+  college_data?: CollegeData;
   body_html: string;
   faqs: Faq[];
   structured_data: Record<string, unknown>[];
@@ -37,6 +38,37 @@ export interface ContentPage extends PageSummary {
     payload: { message: string; rating?: number };
     created_at: string;
   }[];
+}
+export interface CollegeCourse {
+  name: string;
+  level: string;
+  level_note: string;
+  description: string;
+  eligibility: string;
+  admission_process: string;
+  intake: string;
+  entrance_exams: string[];
+  curriculum: string[];
+  career_opportunities: string[];
+  official_url: string;
+  brochure_url: string;
+  path?: string;
+  subcategories: { name: string; fee: string; duration: string }[];
+}
+export interface CollegeData {
+  legacy_id?: string;
+  city: string;
+  state: string;
+  college_type: string;
+  affiliation: string;
+  fee_range: string;
+  overview: string;
+  summary: string;
+  website_url: string;
+  brochure_url: string;
+  images: string[];
+  facilities: string[];
+  courses: CollegeCourse[];
 }
 export interface Paginated<T> {
   count: number;

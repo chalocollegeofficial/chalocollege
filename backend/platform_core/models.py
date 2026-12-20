@@ -41,6 +41,7 @@ class ContentPage(models.Model):
     description = models.CharField(max_length=400, blank=True)
     heading = models.CharField(max_length=300)
     body_html = models.TextField(blank=True)
+    college_data = models.JSONField(default=dict, blank=True)
     faqs = models.JSONField(default=list)
     structured_data = models.JSONField(default=list)
     source_urls = models.JSONField(default=list)

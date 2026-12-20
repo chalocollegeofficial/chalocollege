@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/lib/api";
 import type { ContentPage, Faq } from "@/lib/types";
 import { Modal } from "./Modal";
 import { useWorkspace } from "./WorkspaceProvider";
+import { CollegeProfileFields, readCollegeProfile } from "./CollegeProfileFields";
 
 export function PageEditor({
   page,
@@ -20,6 +21,7 @@ export function PageEditor({
   const [faqs, setFaqs] = useState<Faq[]>(page?.faqs || []);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [kind, setKind] = useState(page?.kind || "page");
   const editorRef = useRef<HTMLDivElement>(null);
   const [initialHtml] = useState(body);
   const canPublish = user.capabilities.includes("content.publish");
@@ -47,6 +49,7 @@ export function PageEditor({
     };
     if (canPublish) payload.published = form.get("published") === "on";
     try {
+      if (kind === "college") payload.college_data = readCollegeProfile(form, page?.college_data);
       await api(page ? `cms/pages/${page.id}/` : "cms/pages/", {
         method: page ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -92,7 +95,7 @@ export function PageEditor({
           </label>
           <label>
             Content type
-            <select name="kind" defaultValue={page?.kind || "page"}>
+            <select name="kind" value={kind} onChange={event => setKind(event.target.value)}>
               {[
                 "page",
                 "college",
@@ -129,6 +132,7 @@ export function PageEditor({
             maxLength={400}
           />
         </label>
+        {kind === "college" ? <CollegeProfileFields data={page?.college_data} /> : <>
         <label id="content-editor-label">Page content</label>
         <div className="rich-editor">
           <div
@@ -186,8 +190,10 @@ export function PageEditor({
             onInput={(event) => setBody(event.currentTarget.innerHTML)}
           />
         </div>
+        </>}
         <section className="faq-editor">
           <h3>Page FAQs</h3>
+          {kind === "college" && <p className="small-note">Location, course and fee questions are generated from the college profile. Additional questions entered here also appear on the college page.</p>}
           <p className="muted">
             Answer real questions about this page. FAQs are visible to readers;
             FAQ rich results have been retired by Google.

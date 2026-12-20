@@ -13,6 +13,9 @@ const config: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, "../.."),
   poweredByHeader: false,
   reactStrictMode: true,
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "vavkmgwwhhykktqrmwdm.supabase.co", pathname: "/storage/v1/object/public/images/**", search: "" }],
+  },
   async headers() {
     return [
       {

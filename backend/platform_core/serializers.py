@@ -65,6 +65,10 @@ class PageSerializer(serializers.ModelSerializer):
     def validate_body_html(self, value):
         return clean_html(value)
 
+    def validate_college_data(self, value):
+        from .college_profiles import normalize_college_data
+        return normalize_college_data(value)
+
     def validate_faqs(self, value):
         return validate_faqs(value)
 
