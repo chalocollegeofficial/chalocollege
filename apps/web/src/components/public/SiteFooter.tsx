@@ -42,7 +42,6 @@ export function SiteFooter() {
           <Link href="/editorial-policy">Editorial policy</Link>
           <Link href="/college-data-methodology">Data methodology</Link>
           <Link href="/authors/aao-college-team">Editorial team</Link>
-          <Link href="/dashboard">Team sign in</Link>
         </div>
       </div>
       <div className="container footer-bottom">

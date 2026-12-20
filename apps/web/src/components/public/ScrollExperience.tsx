@@ -38,21 +38,6 @@ export function ScrollExperience({ children }: { children: ReactNode }) {
               ease: "power3.out",
               clearProps: "all",
             });
-            gsap.fromTo(
-              ".cinema-image",
-              { scale: 1.06, yPercent: -3 },
-              {
-                scale: 1,
-                yPercent: 7,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: hero,
-                  start: "top top",
-                  end: "bottom top",
-                  scrub: 0.6,
-                },
-              },
-            );
           }
           gsap.utils
             .toArray<HTMLElement>(
@@ -60,14 +45,14 @@ export function ScrollExperience({ children }: { children: ReactNode }) {
             )
             .forEach((element) => {
               gsap.from(element, {
-                y: 32,
+                y: 28,
                 opacity: 0,
-                duration: 0.8,
+                duration: 0.9,
                 ease: "power2.out",
                 clearProps: "all",
                 scrollTrigger: {
                   trigger: element,
-                  start: "top 92%",
+                  start: "top 94%",
                   once: true,
                 },
               });
@@ -78,6 +63,63 @@ export function ScrollExperience({ children }: { children: ReactNode }) {
       media.add(
         "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
         () => {
+          const hero = root.current?.querySelector(".cinema-hero");
+          if (!hero) return;
+          if (hero) {
+            gsap.fromTo(
+              ".cinema-image",
+              { scale: 1.08, yPercent: -2 },
+              {
+                scale: 1,
+                yPercent: 7,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: hero,
+                  start: "top top",
+                  end: "bottom top",
+                  scrub: 0.8,
+                },
+              },
+            );
+          }
+          gsap.to(".cinema-copy", {
+            y: 64,
+            ease: "none",
+            scrollTrigger: {
+              trigger: hero,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          });
+          gsap.fromTo(
+            ".campus-portrait-image img",
+            { scale: 1.12 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".campus-portrait",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1,
+              },
+            },
+          );
+          gsap.fromTo(
+            ".journey-progress > span",
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".journey-chapters",
+                start: "top 55%",
+                end: "bottom 55%",
+                scrub: 0.5,
+              },
+            },
+          );
           const images =
             root.current?.querySelectorAll<HTMLElement>(".journey-frame");
           const steps =

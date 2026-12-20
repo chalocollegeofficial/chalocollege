@@ -8,28 +8,34 @@ export function HomeHero() {
       <section className="cinema-hero" aria-labelledby="home-heading">
         <div className="cinema-image">
           <Image
-            src="/images/campus.jpg"
-            alt="Students spending time together on the UPES campus in Dehradun"
+            src="/images/iit-roorkee-campus.webp"
+            alt="The domed James Thomason Building and green lawns at IIT Roorkee in Uttarakhand, India"
             fill
             sizes="100vw"
             preload
+            aria-describedby="hero-campus-caption"
           />
         </div>
         <div className="cinema-shade" />
         <div className="container cinema-content">
+          <div className="cinema-overline" aria-hidden="true">
+            <span>A WORLD OF POSSIBILITY</span>
+            <span>YOUR NEXT CHAPTER / INDIA</span>
+          </div>
           <div className="cinema-copy">
             <span className="edition-label">
-              COLLEGE DISCOVERY & ADMISSION GUIDANCE
+              COLLEGES. COURSES. A CLEARER WAY FORWARD.
             </span>
             <h1 id="home-heading">
-              Find your place.
-              <br />
-              <span>Build your future.</span>
+              <span className="cinema-title-line">Find your college.</span>
+              <span className="cinema-title-line cinema-title-serif">
+                Shape your future.
+              </span>
             </h1>
             <p>
-              A course that excites you. A college that feels right.
-              <br className="desktop-break" /> Let’s work out how to get you
-              there.
+              Discover colleges across India. Compare your options.
+              <br className="desktop-break" /> Take the next step with someone
+              in your corner.
             </p>
             <div className="cinema-actions">
               <Link href="/colleges" className="button">
@@ -44,8 +50,9 @@ export function HomeHero() {
             <a href="#your-next-step" className="scroll-cue">
               <ArrowDown size={17} /> Scroll to explore
             </a>
-            <span>
-              Campus life, Dehradun <span aria-hidden="true">↗</span>
+            <span className="cinema-location" id="hero-campus-caption">
+              <span>ON CAMPUS</span>
+              IIT Roorkee, Uttarakhand
             </span>
           </div>
         </div>

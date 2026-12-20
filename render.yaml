@@ -50,7 +50,7 @@ services:
       - key: PORT
         value: "3000"
       - key: SITE_URL
-        value: https://aaocollege.com
+        value: https://aaocollege-web.onrender.com
       - key: API_INTERNAL_URL
         fromService:
           type: web

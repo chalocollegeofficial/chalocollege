@@ -28,9 +28,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: "Page not found | Aao College",
       robots: { index: false, follow: false },
     };
+  const title =
+    path === "/"
+      ? "Find Colleges in India & Admission Guidance | Aao College"
+      : page.title;
+  const description =
+    path === "/"
+      ? "Explore colleges and courses across India. Compare eligibility, fees and locations, find student accommodation, and get personal admission guidance."
+      : page.description;
+  const socialImage =
+    path === "/"
+      ? {
+          url: "/images/india-campus-social.jpg",
+          width: 1200,
+          height: 630,
+          alt: "The main building at IIT Roorkee in Uttarakhand, India",
+        }
+      : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
   return {
-    title: page.title,
-    description: page.description,
+    title,
+    description,
     alternates: { canonical: path },
     robots: {
       index: page.indexable,
@@ -43,12 +60,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     },
     openGraph: {
-      title: page.title,
-      description: page.description,
+      title,
+      description,
       url: path,
       type: page.kind === "blog" ? "article" : "website",
+      siteName: "Aao College",
+      locale: "en_IN",
+      images: [socialImage],
     },
-    twitter: { title: page.title, description: page.description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [socialImage],
+    },
   };
 }
 
@@ -68,6 +93,17 @@ export default async function PublicPage({ params }: Props) {
   const schemas = page.structured_data.filter(
     (item) => item["@type"] !== "FAQPage",
   );
+  if (path === "/") {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "Aao College",
+      url: siteUrl,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    });
+  }
   const schemaScript = (
     <script
       type="application/ld+json"

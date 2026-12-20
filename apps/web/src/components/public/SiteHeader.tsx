@@ -9,7 +9,7 @@ const navigation = [
   ["/colleges", "Colleges"],
   ["/services", "How we help"],
   ["/get-pg", "Find a PG"],
-  ["/blog", "Journal"],
+  ["/blog", "Admission guides"],
 ];
 
 export function SiteHeader() {
@@ -18,7 +18,7 @@ export function SiteHeader() {
     <>
       <div className="utility-bar">
         <div className="container utility-inner">
-          <span>College admissions. A more personal approach.</span>
+          <span>College discovery & admission guidance across India.</span>
           <a href="tel:+917065657041">
             <Phone size={12} aria-hidden="true" /> +91 70656 57041
           </a>
@@ -41,11 +41,8 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="header-actions">
-            <Link className="text-link workspace-link" href="/dashboard">
-              Team login <ArrowUpRight size={14} />
-            </Link>
             <Link href="/contact" className="button button-small">
-              Let’s talk <ArrowUpRight size={16} />
+              Get guidance <ArrowUpRight size={16} />
             </Link>
           </div>
           <details key={pathname} className="mobile-navigation">
@@ -60,7 +57,6 @@ export function SiteHeader() {
                 </Link>
               ))}
               <Link href="/contact">Talk to a counselor</Link>
-              <Link href="/dashboard">Team workspace</Link>
             </nav>
           </details>
         </div>

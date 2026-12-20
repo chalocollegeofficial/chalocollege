@@ -5,6 +5,9 @@ test("the scroll story changes photographs and reverses without trapping navigat
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
+  await expect(
+    page.locator('a[href="/dashboard"], a[href="/login"]'),
+  ).toHaveCount(0);
   const secondPhoto = page.locator(".journey-frame").nth(1);
   const secondChapter = page.locator(".journey-step").nth(1);
   await secondChapter.scrollIntoViewIfNeeded();
@@ -82,7 +85,7 @@ test("the homepage is readable and its FAQ works without JavaScript", async ({
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Find your place.Build your future.",
+    "Find your college.Shape your future.",
   );
   await expect(
     page.getByRole("link", { name: "Find your college", exact: true }),

@@ -9,8 +9,13 @@ const chapters = [
     text: "A good college is personal. Compare courses, eligibility and fees against what matters to you, then build a shortlist you understand.",
     href: "/colleges",
     action: "Explore the colleges",
-    image: "/images/library.jpg",
-    alt: "Bookshelves and study spaces in a university library",
+    image: "/images/iit-roorkee-campus.webp",
+    alt: "The historic main building and lawns at IIT Roorkee, India",
+    caption: "IIT Roorkee, Uttarakhand",
+    points: [
+      "Courses & entrance requirements",
+      "Fees, location & your priorities",
+    ],
   },
   {
     title: "Make a plan.",
@@ -20,6 +25,8 @@ const chapters = [
     action: "See how we can help",
     image: "/images/students.jpg",
     alt: "Three students studying together outdoors with books and a laptop",
+    caption: "Student life in India",
+    points: ["Applications & documents", "Questions for the admissions office"],
   },
   {
     title: "Feel at home.",
@@ -29,6 +36,11 @@ const chapters = [
     action: "Find student accommodation",
     image: "/images/campus.jpg",
     alt: "Students meeting outdoors on a campus in Dehradun",
+    caption: "UPES campus, Dehradun",
+    points: [
+      "Accommodation & the daily commute",
+      "Rent, deposits & living costs",
+    ],
   },
 ];
 
@@ -57,10 +69,14 @@ export function JourneySection() {
                   fill
                   sizes="(min-width: 900px) 48vw, 100vw"
                 />
+                <figcaption className="journey-photo-label">
+                  <span>THE POSSIBILITIES AHEAD</span>
+                  {chapter.caption}
+                </figcaption>
               </figure>
             ))}
-            <div className="journey-photo-label">
-              <span>EXPLORE / PLAN / BELONG</span>A new perspective.
+            <div className="journey-progress">
+              <span />
             </div>
           </div>
           <div className="journey-chapters">
@@ -71,6 +87,11 @@ export function JourneySection() {
                   <span className="edition-label">{chapter.label}</span>
                   <h3>{chapter.title}</h3>
                   <p>{chapter.text}</p>
+                  <ul className="chapter-points">
+                    {chapter.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                   <Link href={chapter.href} className="journal-link">
                     {chapter.action}
                     <ArrowUpRight size={19} />

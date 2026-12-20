@@ -6,6 +6,8 @@ import { LeadForm } from "./LeadForm";
 import { HomeHero } from "./home/HomeHero";
 import { JourneySection } from "./home/JourneySection";
 import { CollegeDiscovery } from "./home/CollegeDiscovery";
+import { CampusPerspective } from "./home/CampusPerspective";
+import { ApplicationChecklist } from "./home/ApplicationChecklist";
 
 export function HomePage({
   page,
@@ -19,7 +21,9 @@ export function HomePage({
     <div className="editorial-home">
       <HomeHero />
       <CollegeDiscovery pages={pages} />
+      <CampusPerspective />
       <JourneySection />
+      <ApplicationChecklist />
       <section
         className="journal-section container"
         aria-labelledby="journal-heading"

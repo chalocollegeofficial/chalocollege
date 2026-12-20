@@ -5,17 +5,17 @@ import "@/styles/globals.css";
 import "@/styles/content-additions.css";
 import "@/styles/public-site.css";
 
-const publicSans = localFont({
-  src: "./fonts/public-sans.woff2",
+const sourceSans = localFont({
+  src: "./fonts/source-sans-3.woff2",
   variable: "--font-public",
   display: "swap",
-  weight: "100 900",
+  weight: "200 900",
 });
-const newsreader = localFont({
-  src: "./fonts/newsreader.woff2",
+const libreCaslon = localFont({
+  src: "./fonts/libre-caslon-display.woff2",
   variable: "--font-editorial",
   display: "swap",
-  weight: "200 800",
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -51,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${publicSans.variable} ${newsreader.variable}`}
+      className={`${sourceSans.variable} ${libreCaslon.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>
