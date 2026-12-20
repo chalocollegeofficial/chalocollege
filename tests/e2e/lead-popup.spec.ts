@@ -53,6 +53,7 @@ for (const width of [320, 768, 1024, 1440]) {
 test("popup enquiry needs consent, recovers from an error and reaches the CRM once", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto("/blog");
   await page
     .locator(".site-header")
@@ -83,6 +84,9 @@ test("popup enquiry needs consent, recovers from an error and reaches the CRM on
   await expect(
     dialog.getByRole("heading", { name: "Your next step is in motion." }),
   ).toBeVisible();
+  await dialog.getByRole("button", { name: "Close guidance form" }).click();
+  await page.clock.fastForward(10 * 60_000);
+  await expect(dialog).toHaveCount(0);
   expect(submissions).toHaveLength(2);
   expect(submissions[0].submission_id).toBe(submissions[1].submission_id);
   const csrf = await (await page.request.get("/api/auth/csrf/")).json();
@@ -103,29 +107,47 @@ test("popup enquiry needs consent, recovers from an error and reaches the CRM on
   });
 });
 
-test("reading prompt does not cover content with a modal and stays dismissed across pages", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/blog");
-  await page.waitForLoadState("networkidle");
-  const prompt = page.getByRole("complementary", {
-    name: "College counselling",
+for (const width of [320, 1440]) {
+  test(`automatic popup repeats every five minutes across pages at ${width}px`, async ({ page }) => {
+    const now = new Date("2026-12-21T10:00:00Z");
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(new Date(now.getTime() + 1000));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/blog");
+    await page.waitForLoadState("networkidle");
+    const dialog = page.getByRole("dialog");
+    await page.clock.runFor(19_999);
+    await expect(dialog).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Close guidance form" }).click();
+    await page.clock.runFor(120_000);
+    await page.goto("/colleges");
+    await page.waitForLoadState("networkidle");
+    await page.clock.runFor(179_999);
+    await expect(dialog).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Full name").fill("Unfinished enquiry");
+    await page.clock.fastForward(5 * 60_000);
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog.getByLabel("Full name")).toHaveValue("Unfinished enquiry");
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(299_999);
+    await expect(dialog).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(dialog).toBeVisible();
   });
-  await expect(prompt).toHaveCount(0);
-  await page.clock.fastForward(21000);
-  await page.mouse.wheel(0, 8000);
-  await page.clock.runFor(1000);
-  await expect(prompt).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await prompt
-    .getByRole("button", { name: "Dismiss counselling prompt" })
-    .click();
-  await page.goto("/colleges");
+}
+
+test("automatic popup waits while another form is being filled", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/contact");
   await page.waitForLoadState("networkidle");
-  await page.clock.fastForward(21000);
-  await page.mouse.wheel(0, 8000);
-  await page.clock.runFor(1000);
-  await expect(prompt).toHaveCount(0);
+  await page.getByLabel("Full name").fill("Still typing");
+  await page.clock.fastForward(21_000);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.clock.runFor(10_000);
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

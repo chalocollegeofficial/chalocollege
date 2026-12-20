@@ -15,8 +15,7 @@
 .dialog::backdrop {
   background: #122f4c80;
 }
-.close,
-.dismiss {
+.close {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -31,8 +30,7 @@
   cursor: pointer;
   z-index: 1;
 }
-.close:hover,
-.dismiss:hover {
+.close:hover {
   background: var(--brand-blue-soft);
 }
 .layout {
@@ -158,61 +156,7 @@
 .mobileTrigger {
   display: none;
 }
-.prompt {
-  position: fixed;
-  bottom: 100px;
-  right: 24px;
-  z-index: 45;
-  width: min(352px, calc(100vw - 48px));
-  padding: 28px 24px 24px;
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--brand-green);
-  box-shadow: 0 8px 40px #123b801f;
-}
-.prompt .eyebrow {
-  display: block;
-  padding-right: 24px;
-  font-size: 9px;
-}
-.dismiss {
-  width: 32px;
-  height: 32px;
-  top: 8px;
-  right: 8px;
-}
-.prompt h2 {
-  font-size: 23px;
-  line-height: 1.15;
-  font-weight: 550;
-  margin: 16px 0 12px;
-}
-.prompt p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 20px;
-}
-.prompt > button:last-child {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  background: var(--brand-green-strong);
-  border: 0;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  padding: 12px 16px;
-  cursor: pointer;
-}
 @media (max-width: 899px) {
-  .prompt {
-    display: none;
-  }
   .mobileTrigger {
     display: flex;
     align-items: center;

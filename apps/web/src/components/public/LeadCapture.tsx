@@ -1,30 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, MessageCircle, X } from "lucide-react";
 import { LeadForm } from "./LeadForm";
+import { deferLeadPrompt, useAutomaticLeadPrompt } from "./useAutomaticLeadPrompt";
 import styles from "./LeadCapture.module.css";
-
-const seenKey = "aaocollege:lead-prompt-seen";
-let seenThisVisit = false;
-
-function rememberPrompt() {
-  seenThisVisit = true;
-  try {
-    sessionStorage.setItem(seenKey, "1");
-  } catch {
-    /* Private browsing can disable storage. */
-  }
-}
-
-function hasSeenPrompt() {
-  try {
-    return seenThisVisit || sessionStorage.getItem(seenKey) === "1";
-  } catch {
-    return seenThisVisit;
-  }
-}
 
 function LeadDialog({
   sourcePage,
@@ -42,10 +23,11 @@ function LeadDialog({
         ? document.activeElement
         : null;
     const previousOverflow = document.body.style.overflow;
-    rememberPrompt();
+    deferLeadPrompt();
     element?.showModal();
     document.body.style.overflow = "hidden";
     return () => {
+      deferLeadPrompt();
       element?.close();
       document.body.style.overflow = previousOverflow;
       if (previousFocus?.isConnected)
@@ -131,94 +113,6 @@ function LeadDialog({
   );
 }
 
-function ReadingPrompt({
-  sourcePage,
-  onOpen,
-}: {
-  sourcePage: string;
-  onOpen: () => void;
-}) {
-  const [prompt, setPrompt] = useState(false);
-  const prompted = useRef(false);
-  useEffect(() => {
-    let readingTimeElapsed = false;
-    const offerGuidance = () => {
-      if (
-        !readingTimeElapsed ||
-        prompted.current ||
-        hasSeenPrompt() ||
-        document.visibilityState !== "visible" ||
-        !matchMedia("(min-width: 900px)").matches
-      )
-        return;
-      if (
-        sourcePage === "/contact" ||
-        /privacy|terms|editorial|methodology/.test(sourcePage)
-      )
-        return;
-      if (
-        document.activeElement?.matches("input, textarea, select") ||
-        document.querySelector("dialog[open]")
-      )
-        return;
-      const distance = document.documentElement.scrollHeight - innerHeight;
-      if (distance <= 0 || scrollY < distance * 0.25) return;
-      prompted.current = true;
-      rememberPrompt();
-      setPrompt(true);
-    };
-    const submitted = () => {
-      rememberPrompt();
-      setPrompt(false);
-    };
-    const timer = window.setTimeout(() => {
-      readingTimeElapsed = true;
-      offerGuidance();
-    }, 20000);
-    window.addEventListener("scroll", offerGuidance, { passive: true });
-    window.addEventListener("aaocollege:enquiry-submitted", submitted);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("scroll", offerGuidance);
-      window.removeEventListener("aaocollege:enquiry-submitted", submitted);
-    };
-  }, [sourcePage]);
-  const requestGuidance = () => {
-    rememberPrompt();
-    setPrompt(false);
-    onOpen();
-  };
-  return (
-    <>
-      {prompt && (
-        <aside className={styles.prompt} aria-label="College counselling">
-          <button
-            type="button"
-            className={styles.dismiss}
-            aria-label="Dismiss counselling prompt"
-            onClick={() => setPrompt(false)}
-          >
-            <X size={18} />
-          </button>
-          <span className={styles.eyebrow}>
-            A LITTLE HELP WITH THE NEXT STEP?
-          </span>
-          <h2>Let’s talk about your options.</h2>
-          <p>Get personal guidance on colleges, courses and applications.</p>
-          <button
-            type="button"
-            onClick={requestGuidance}
-            aria-haspopup="dialog"
-          >
-            Talk to a counselor
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </button>
-        </aside>
-      )}
-    </>
-  );
-}
-
 export function LeadCapture({
   sourcePage,
   open,
@@ -230,6 +124,7 @@ export function LeadCapture({
   onOpen: () => void;
   onClose: () => void;
 }) {
+  useAutomaticLeadPrompt(open, onOpen);
   return (
     <>
       <button
@@ -242,10 +137,8 @@ export function LeadCapture({
         Get guidance
         <ArrowUpRight size={16} aria-hidden="true" />
       </button>
-      {open ? (
+      {open && (
         <LeadDialog sourcePage={sourcePage} onClose={onClose} />
-      ) : (
-        <ReadingPrompt sourcePage={sourcePage} onOpen={onOpen} />
       )}
     </>
   );
