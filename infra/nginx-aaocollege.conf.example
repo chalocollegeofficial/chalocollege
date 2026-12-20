@@ -1,0 +1,31 @@
+# Add only as a NEW virtual host after inspecting existing Nginx configuration.
+# Substitute the reviewed hostnames/ports and configure their own TLS certificates.
+# Do not replace nginx.conf, another site, or the default server.
+server {
+    listen 80;
+    server_name aaocollege.com www.aaocollege.com;
+    client_max_body_size 2m;
+    location / {
+        proxy_pass http://127.0.0.1:3200;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 90s;
+    }
+}
+
+server {
+    listen 80;
+    server_name api.aaocollege.com;
+    client_max_body_size 26m;
+    location / {
+        proxy_pass http://127.0.0.1:8200;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 120s;
+    }
+}
