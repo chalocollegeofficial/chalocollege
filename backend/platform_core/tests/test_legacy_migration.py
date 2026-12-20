@@ -52,6 +52,17 @@ class LegacyMigrationTests(TestCase):
             self.assertEqual(self.client.get("/api/v1/system/migration/").status_code, 403)
             self.assertEqual(self.client.post("/api/v1/system/migration/", {"action": "register"}, format="json").status_code, 403)
             self.assertEqual(self.client.post("/api/v1/system/migration/assets/", {}, format="multipart").status_code, 403)
+            self.assertEqual(self.client.post("/api/v1/system/migration/", {"action": "export-platform"}, format="json").status_code, 403)
+
+    def test_owner_host_move_export_preserves_existing_password_hashes(self):
+        import json
+        response = self.client.post("/api/v1/system/migration/", {"action": "export-platform"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        records = json.loads(response.content)
+        owner = next(row for row in records if row["model"] == "platform_core.user" and row["pk"] == self.owner.pk)
+        self.assertEqual(owner["fields"]["password"], self.owner.password)
+        self.assertEqual(response["X-Content-SHA256"], digest(response.content))
+        self.assertEqual(response["Cache-Control"], "private, no-store")
 
     def test_leads_preserve_dates_notes_consent_and_edits_on_repeat(self):
         row = {"id": str(uuid.uuid4()), "user_name": "Legacy student", "email": "student@example.test", "phone_number": "9000000000", "status": "Closed", "created_at": "2025-03-04T11:00:00Z", "admin_notes": "Original counselor note", "want_mentorship": True}

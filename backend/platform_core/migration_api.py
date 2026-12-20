@@ -2,6 +2,7 @@
 import re
 
 from django.db import transaction
+from django.db import connection
 from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -43,6 +44,28 @@ class MigrationView(APIView):
     def post(self, request):
         owner_only(request.user)
         action = request.data.get("action")
+        if action == "export-platform":
+            # Preserve existing dashboard password hashes during a host move.
+            # A media-bearing deployment must use its native PostgreSQL backup.
+            if connection.vendor == "postgresql":
+                with connection.cursor() as cursor:
+                    cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            if StoredAsset.objects.exists():
+                raise ValidationError("Use the native PostgreSQL backup for a deployment containing file bytes.")
+            from itertools import chain
+            from django.contrib.auth.models import Group
+            from django.core import serializers
+            from .models import Activity, ExamFeedState, FollowUp, Lead, PageRedirect, Role, Stage, Submission, User, WebhookEvent
+            models = (Group, Role, User, Stage, ContentPage, Lead, Activity, FollowUp, Submission, PageRedirect,
+                      WebhookEvent, AuditLog, ExamFeedState, LegacySnapshot, LegacyRecord)
+            objects = chain.from_iterable(model.objects.order_by("pk").iterator(chunk_size=100) for model in models)
+            payload = serializers.serialize("json", objects, use_natural_foreign_keys=True).encode("utf-8")
+            AuditLog.objects.create(actor=request.user, action="migration.platform_exported", object_id="host-move")
+            response = HttpResponse(payload, content_type="application/json")
+            response["Content-Disposition"] = 'attachment; filename="aaocollege-platform-private.json"'
+            response["Cache-Control"] = "private, no-store"
+            response["X-Content-SHA256"] = digest(payload)
+            return response
         if action == "register":
             existing = LegacySnapshot.objects.filter(pk=SOURCE).first()
             checksum = str(request.data.get("checksum", ""))
