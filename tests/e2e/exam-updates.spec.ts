@@ -33,8 +33,7 @@ test("the exam strip pauses and opens official notices without JavaScript", asyn
     name: "Entrance exam updates",
   });
   await expect(strip).toBeVisible();
-  await page.locator(".exam-pause-control").click();
-  await expect(page.getByRole("checkbox", { name: "Pause scrolling exam updates" })).toBeChecked();
+  await page.locator(".exam-ticker-viewport").hover();
   await expect(page.locator(".exam-ticker-track")).toHaveCSS(
     "animation-play-state",
     "paused",

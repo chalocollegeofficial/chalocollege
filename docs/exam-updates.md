@@ -10,7 +10,7 @@ The public `/api/v1/public/exam-updates/` endpoint returns at most twelve notice
 
 Set `EXAM_FEED_SYNC_ENABLED=true` on the API; the Render Free Blueprint enables it. The initial refresh starts on API startup and subsequent refreshes respect the saved schedule. Render Free sleeping pauses background processing, which resumes automatically when the service wakes. This does not provide continuous execution while a free instance is asleep. The NTA feeds are year-independent; the institute-specific GATE source needs replacing for later exam years.
 
-The scrolling ticker, pause checkbox and full list work without JavaScript. Keyboard focus, hovering and opening the list pause movement. Reduced-motion visitors get a static scrollable list. JavaScript is only needed to refresh an already-open page automatically.
+The scrolling ticker and full list work without JavaScript. Keyboard focus, hovering and opening the list pause movement. Reduced-motion visitors get a static scrollable list. JavaScript is only needed to refresh an already-open page automatically.
 
 Reviewed on 20 December 2026:
 

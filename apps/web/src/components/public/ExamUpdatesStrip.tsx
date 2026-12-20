@@ -2,9 +2,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   Newspaper,
-  Pause,
   Phone,
-  Play,
 } from "lucide-react";
 import { examDateLabel, examUpdateLabel } from "@/lib/exam-updates";
 import { getLiveExamUpdates } from "@/lib/exam-feed";
@@ -93,19 +91,6 @@ export async function ExamUpdatesStrip() {
             ))}
           </div>
         </div>
-        <label className="exam-pause-control">
-          <input
-            type="checkbox"
-            className="sr-only"
-            aria-label="Pause scrolling exam updates"
-          />
-          <span className="exam-pause-icon">
-            <Pause size={14} aria-hidden="true" />
-          </span>
-          <span className="exam-play-icon">
-            <Play size={14} aria-hidden="true" />
-          </span>
-        </label>
         <details className="exam-updates-details">
           <summary>
             All updates <ChevronDown size={13} aria-hidden="true" />
