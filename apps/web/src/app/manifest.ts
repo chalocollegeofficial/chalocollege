@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "College discovery, admission guidance, and your team workspace.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8faf9",
-    theme_color: "#163f3a",
+    background_color: "#ffffff",
+    theme_color: "#2863ed",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

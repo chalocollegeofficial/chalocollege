@@ -4,7 +4,7 @@
 .exam-strip {
   position: relative;
   z-index: 40;
-  background: var(--ink);
+  background: var(--brand-blue-strong);
   color: #f3f6fc;
 }
 .exam-strip-inner {
@@ -19,8 +19,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-right: 16px;
-  border-right: 1px solid #ffffff3b;
+  padding: 6px 10px;
+  background: var(--brand-green-strong);
   font-size: 10px;
   text-transform: uppercase;
   font-weight: 650;
@@ -54,7 +54,7 @@
   width: 3px;
   height: 3px;
   margin-inline: 28px;
-  background: #8ea5c1;
+  background: #c4dbff;
   border-radius: 50%;
 }
 .exam-ticker-items a {
@@ -71,8 +71,9 @@
 }
 .exam-status {
   padding: 2px 5px;
-  border: 1px solid #91b6a4;
-  color: #d5f1df;
+  border: 1px solid #d1efdb;
+  background: #e4f7eb;
+  color: var(--brand-green-dark);
   text-transform: uppercase;
   font-size: 8px;
   letter-spacing: 0.05em;
@@ -157,10 +158,10 @@
 }
 .exam-notice-meta strong {
   font-size: 11px;
-  color: #284e89;
+  color: var(--brand-blue-strong);
 }
 .exam-notice-meta > span {
-  color: #42634e;
+  color: var(--brand-green-dark);
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -197,7 +198,7 @@
   gap: 12px;
   min-height: 44px;
   margin-top: 8px;
-  color: #174ba9;
+  color: var(--brand-blue-strong);
   font-size: 12px;
 }
 .exam-strip-phone {

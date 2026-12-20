@@ -22,17 +22,17 @@
   top: -16px;
 }
 .brand-wordmark {
-  font-family: var(--font-public), Arial, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 28px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -1px;
   line-height: 1;
 }
 .brand-wordmark > span:first-child {
-  color: #2863ed;
+  color: var(--brand-blue);
 }
 .brand-wordmark > span:last-child {
-  color: #119e47;
+  color: var(--brand-green);
 }
 .workspace-brand .brand-wordmark {
   font-size: 22px;
@@ -46,16 +46,16 @@
 }
 
 .public-site {
-  --ink: #132d4f;
-  --text: #3f4b5a;
-  --muted: #647080;
-  --green: #205cce;
-  --green-dark: #174ba9;
-  --green-soft: #edf3fc;
-  --accent: #e1ecff;
-  --border: #dce1e6;
-  --canvas: #f6f7f8;
-  --paper: #f6f4ef;
+  --ink: #17365d;
+  --text: #394b60;
+  --muted: #596b80;
+  --green: var(--brand-blue);
+  --green-dark: var(--brand-blue-strong);
+  --green-soft: var(--brand-blue-soft);
+  --accent: #dff4e6;
+  --border: #dce6ee;
+  --canvas: #f6f9ff;
+  --paper: var(--brand-green-soft);
   color: var(--text);
   background: #fff;
 }
@@ -70,6 +70,23 @@
   min-height: 50px;
   font-size: 13px;
   font-weight: 550;
+  background: var(--brand-green-strong);
+  border-color: var(--brand-green-strong);
+  color: #fff;
+}
+.public-site .button:hover {
+  background: var(--brand-green-dark);
+  border-color: var(--brand-green-dark);
+}
+.public-site .button-outline {
+  color: var(--brand-blue-strong);
+  background: transparent;
+  border-color: var(--brand-blue);
+}
+.public-site .button-outline:hover {
+  color: var(--brand-blue-strong);
+  background: var(--brand-blue-soft);
+  border-color: var(--brand-blue);
 }
 .public-site .button-small {
   min-height: 44px;
@@ -120,7 +137,11 @@
   inset: 0 0 auto;
   z-index: 60;
   height: 3px;
-  background: #2863ed;
+  background: linear-gradient(
+    90deg,
+    var(--brand-blue) 0 60%,
+    var(--brand-green) 60% 100%
+  );
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
@@ -141,7 +162,7 @@
   font-size: 13px;
   font-weight: 550;
   line-height: 1.6;
-  color: var(--ink);
+  color: var(--brand-blue-strong);
 }
 .public-site .journal-link svg {
   flex-shrink: 0;
@@ -243,15 +264,15 @@
   flex-wrap: wrap;
 }
 .cinema-actions .button {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ink);
+  background: var(--brand-green-strong);
+  border-color: var(--brand-green-strong);
+  color: #fff;
   min-height: 54px;
   padding-inline: 24px;
   gap: 36px;
 }
 .cinema-actions .button:hover {
-  background: #eaf0fc;
+  background: var(--brand-green-dark);
 }
 .cinema-text-link {
   display: inline-flex;
@@ -321,7 +342,7 @@
   padding-right: 0;
 }
 .home-shortcuts a:hover {
-  background: var(--canvas);
+  background: var(--brand-green-soft);
 }
 .home-shortcuts a svg {
   flex-shrink: 0;
@@ -502,14 +523,14 @@
   display: block;
   margin-top: 48px;
   font-family: var(--font-editorial), Georgia, serif;
-  color: #586252;
+  color: var(--brand-green-dark);
   font-size: 26px;
 }
 
 /* The photographs stay in view while the three chapters pass naturally. */
 .journey-section {
-  background: #122c48;
-  color: #cfdae6;
+  background: var(--brand-blue-deep);
+  color: #d8e7ff;
   padding-block: 96px 112px;
 }
 .journey-heading {
@@ -517,7 +538,7 @@
   padding-bottom: 72px;
 }
 .journey-heading > .edition-label {
-  color: #b7d0f6;
+  color: #b8edc9;
   margin-bottom: 24px;
 }
 .journey-heading h2 {
@@ -572,7 +593,7 @@
 .journey-progress > span {
   display: block;
   height: 100%;
-  background: #fff;
+  background: #a5e5bc;
   transform-origin: top;
 }
 .journey-photo-label {
@@ -606,7 +627,7 @@
 }
 .chapter-number {
   display: block;
-  color: #8fb5ec;
+  color: #a5e5bc;
   font-family: var(--font-editorial), Georgia, serif;
   font-size: 40px;
   line-height: 1;
@@ -615,7 +636,7 @@
   margin-bottom: 32px;
 }
 .chapter-copy > .edition-label {
-  color: #b7cbe4;
+  color: #c8dcff;
   font-size: 9px;
   margin-bottom: 24px;
 }
@@ -626,7 +647,7 @@
   letter-spacing: -0.04em;
 }
 .chapter-copy > p {
-  color: #cfdae6;
+  color: #d8e7ff;
   font-size: 16px;
   line-height: 2;
   margin-block: 24px;
@@ -648,7 +669,7 @@
   width: 12px;
   height: 1px;
   flex: 0 0 12px;
-  background: #8fb5ec;
+  background: #a5e5bc;
   align-self: center;
 }
 .journey-section .journal-link {
@@ -692,7 +713,7 @@
   padding-bottom: 0;
 }
 .checklist-number {
-  color: var(--green);
+  color: var(--brand-green-strong);
   font-size: 12px;
   padding-top: 4px;
 }
@@ -807,7 +828,7 @@
   border-top: 0;
 }
 .home-questions {
-  background: var(--paper);
+  background: var(--brand-blue-soft);
 }
 .home-questions .faq-section {
   border-top: 0;
@@ -837,7 +858,7 @@
   padding-top: 88px;
 }
 .public-site .enquiry-section {
-  background: #f0f4fa;
+  background: var(--brand-green-soft);
   border: 0;
   border-radius: 0;
   padding: 56px;
@@ -873,8 +894,8 @@
   min-height: 0;
 }
 .public-site .site-footer {
-  background: #fafbfc;
-  border-top: 1px solid var(--border);
+  background: #f8fbff;
+  border-top: 3px solid var(--brand-green);
   padding-top: 64px;
   color: #546174;
 }
@@ -904,7 +925,7 @@
   margin-top: 48px;
 }
 .public-site .page-banner {
-  background: var(--paper);
+  background: var(--brand-blue-soft);
   border-color: var(--border);
   padding-block: 32px 56px;
 }
@@ -917,7 +938,7 @@
   line-height: 1.9;
 }
 .public-site .article-aside {
-  background: #f0f4fa;
+  background: var(--brand-green-soft);
   border-radius: 0;
 }
 

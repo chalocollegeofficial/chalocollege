@@ -2,6 +2,8 @@
 
 The website uses the existing `nobglogo.png` AC symbol, matching the logo supplied by the owner, with a blue and green AaoCollege wordmark. CSS trims its transparent padding for the navigation lockup; the original asset is preserved.
 
+The brand palette follows the supplied logo: blue `#2863ed` and green `#119e47`, with white, pale blue and pale green surfaces. Shared tokens live in `globals.css`. Action buttons use the darker green `#087f38` for readable white text; blue links, the blue exam strip, green notice badges and mint chapter accents carry the same palette through the public site. The wordmark uses a bold Arial/Helvetica lockup close to the supplied reference, and PWA/browser chrome uses brand blue.
+
 Source Sans 3 (interface and body) and Libre Caslon Display (editorial headings) are self-hosted through `next/font/local`. WOFF2 files are stored in `apps/web/src/app/fonts` alongside their SIL Open Font License notices. Sources: [Source Sans 3](https://fontsource.org/fonts/source-sans-3), [Libre Caslon Display](https://fontsource.org/fonts/libre-caslon-display). The older font files remain available for rollback but are not loaded by the layout.
 
 Photography is stored locally in `apps/web/public/images` and served responsively through Next Image. It is illustrative photography, not a claim that the pictured institutions are partners or that the pictured students are clients.
