@@ -57,7 +57,7 @@ The initial content import preserves **647 public URLs** and **163 legacy redire
 
 Imported content retains its existing facts and source dates. The SEO dashboard flags missing sources and editorial verification; these fields are not invented. FAQs use existing page content and can be edited individually. Google retired FAQ rich results in May 2026, so the application displays useful FAQs without claiming the retired rich-result feature. See [SEO implementation](docs/seo.md).
 
-Private legacy accounts, leads, storage objects, and documents require a separate authorized export/import before a production cutover. The fixture is an initial public-content import, not a complete backup of Supabase.
+Private legacy accounts, leads, storage objects, and documents use the separate owner-authorized [Supabase snapshot migration](docs/supabase-migration.md). It preserves source rows, maps enquiries into the CRM, copies actual files into PostgreSQL, and verifies counts and checksums before locking the import. The initial public fixture alone is not a complete backup of Supabase.
 
 ## Ads connection
 

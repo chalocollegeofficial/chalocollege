@@ -178,3 +178,48 @@ class PageRedirect(models.Model):
     source = models.CharField(max_length=600, unique=True)
     page = models.ForeignKey(ContentPage, on_delete=models.CASCADE, related_name="redirects")
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class StoredAsset(models.Model):
+    """Durable file bytes in PostgreSQL; private documents never use public storage."""
+
+    id = models.CharField(max_length=64, primary_key=True)
+    source_key = models.TextField()
+    source_url = models.TextField(blank=True)
+    filename = models.CharField(max_length=300)
+    content_type = models.CharField(max_length=100)
+    data = models.BinaryField(editable=False)
+    byte_length = models.PositiveIntegerField()
+    checksum = models.CharField(max_length=64)
+    is_public = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class LegacyRecord(models.Model):
+    """Lossless owner-only source archive alongside the working application models."""
+
+    id = models.CharField(max_length=64, primary_key=True)
+    source = models.CharField(max_length=40)
+    table_name = models.CharField(max_length=100, db_index=True)
+    source_id = models.CharField(max_length=300)
+    payload = models.JSONField()
+    checksum = models.CharField(max_length=64)
+    target_model = models.CharField(max_length=60, blank=True)
+    target_id = models.CharField(max_length=600, blank=True)
+    imported_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "table_name", "source_id"], name="unique_legacy_source_record")]
+
+
+class LegacySnapshot(models.Model):
+    source = models.CharField(max_length=40, primary_key=True)
+    checksum = models.CharField(max_length=64)
+    expected_counts = models.JSONField(default=dict)
+    expected_records = models.JSONField(default=dict)
+    expected_assets = models.JSONField(default=dict)
+    source_inventory = models.JSONField(default=list)
+    exported_at = models.DateTimeField()
+    registered_at = models.DateTimeField(auto_now_add=True)
+    rewritten_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)

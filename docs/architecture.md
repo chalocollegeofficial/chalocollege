@@ -50,7 +50,7 @@ Property registrations, article comments, and college reviews enter a moderation
 
 The fixture preserves 647 existing public pages and their original paths. Importing it is idempotent and does not overwrite editor changes. FAQ answers are derived from existing page content, with explicit answers for the website's forms and tools. Existing source dates are preserved; verification dates are not invented.
 
-Private Supabase accounts, CRM records, storage documents, and private attachments are not included in the public fixture. Export them with authorized server-side access, map them to the new models, and verify record counts and ownership before any production cutover. Stored legacy public HTML is sanitized before use. Database and media backups must be retained independently of the source repository.
+Private Supabase accounts, CRM records, storage documents, and private attachments are not included in the public fixture. A separate owner-authorized [snapshot migration](supabase-migration.md) preserves their source fields in PostgreSQL, maps enquiries and missing content into the application, and copies actual storage bytes into `StoredAsset`. Row counts, hashes, file lengths and visibility must reconcile before finalization. Source identities are imported inactive without granting dashboard permissions. Stored legacy public HTML is sanitized before use. Database and media backups must be retained independently of the source repository.
 
 ## Applications
 

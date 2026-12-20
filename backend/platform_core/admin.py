@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, Role, Stage, User, WebhookEvent
+from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, LegacyRecord, LegacySnapshot, Role, Stage, StoredAsset, User, WebhookEvent
 
 
 @admin.register(User)
@@ -11,3 +11,37 @@ class PlatformUserAdmin(UserAdmin):
 
 for model in (Role, ContentPage, Lead, Stage, Activity, FollowUp, WebhookEvent, AuditLog):
     admin.site.register(model)
+
+
+class OwnerArchiveAdmin(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(LegacyRecord)
+class LegacyRecordAdmin(OwnerArchiveAdmin):
+    list_display = ("table_name", "source_id", "target_model", "imported_at")
+    list_filter = ("table_name",)
+    search_fields = ("source_id",)
+
+
+@admin.register(StoredAsset)
+class StoredAssetAdmin(OwnerArchiveAdmin):
+    exclude = ("data",)
+    list_display = ("filename", "content_type", "byte_length", "is_public")
+    list_filter = ("is_public", "content_type")
+
+
+admin.site.register(LegacySnapshot, OwnerArchiveAdmin)

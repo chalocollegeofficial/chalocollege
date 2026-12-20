@@ -22,6 +22,8 @@ def text(value, limit=12000):
 
 def public_url(value, image=False):
     value = str(value or "").strip()
+    if re.fullmatch(r"/media/[a-f0-9]{64}", value):
+        return value
     if image and value.startswith("/images/") and ".." not in value.split("/") and not any(c in value for c in "?#\\"):
         return value
     try:

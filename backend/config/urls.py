@@ -3,6 +3,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from platform_core import views
+from platform_core.migration_api import MediaView, MigrationAssetView, MigrationView
 from platform_core.submissions import ModerationViewSet, PublicSubmissionView
 
 router = DefaultRouter()
@@ -13,6 +14,9 @@ router.register("team/users", views.UserViewSet, basename="users")
 router.register("cms/submissions", ModerationViewSet, basename="submissions")
 
 urlpatterns = [
+    path("api/v1/media/<str:asset_id>/", MediaView.as_view()),
+    path("api/v1/system/migration/", MigrationView.as_view()),
+    path("api/v1/system/migration/assets/", MigrationAssetView.as_view()),
     path("data-admin/", admin.site.urls),
     path("api/v1/auth/csrf/", views.csrf_token),
     path("api/v1/auth/login/", views.LoginView.as_view()),
