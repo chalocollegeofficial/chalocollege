@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" != "worker" ]; then
+  python manage.py migrate --noinput
+  python manage.py collectstatic --noinput
+  python manage.py bootstrap_platform
+  python manage.py import_legacy_content --fixture fixtures/public-content.json
+  exec "$@"
+fi
+exec python manage.py process_webhooks

@@ -1,0 +1,223 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, ChevronRight, ArrowUpRight } from "lucide-react";
+import {
+  getPage,
+  getPages,
+  jsonLd,
+  pageCategory,
+  siteUrl,
+} from "@/lib/catalog";
+import { HomePage } from "@/components/public/HomePage";
+import { CatalogBrowser } from "@/components/public/CatalogBrowser";
+import { FaqSection } from "@/components/public/FaqSection";
+import { LeadForm } from "@/components/public/LeadForm";
+import { EmiCalculator } from "@/components/public/EmiCalculator";
+import { SubmissionForm } from "@/components/public/SubmissionForm";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ slug?: string[] }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const path = "/" + (slug || []).join("/");
+  const page = await getPage(path);
+  if (!page)
+    return {
+      title: "Page not found | Aao College",
+      robots: { index: false, follow: false },
+    };
+  return {
+    title: page.title,
+    description: page.description,
+    alternates: { canonical: path },
+    robots: {
+      index: page.indexable,
+      follow: true,
+      googleBot: {
+        index: page.indexable,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+    openGraph: {
+      title: page.title,
+      description: page.description,
+      url: path,
+      type: page.kind === "blog" ? "article" : "website",
+    },
+    twitter: { title: page.title, description: page.description },
+  };
+}
+
+export default async function PublicPage({ params }: Props) {
+  const { slug } = await params;
+  const path = "/" + (slug || []).join("/");
+  const [page, pages] = await Promise.all([getPage(path), getPages()]);
+  if (!page) notFound();
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
+    name: "Aao College",
+    url: siteUrl,
+    logo: `${siteUrl}/nobglogo-128.webp`,
+  };
+  const schemas = page.structured_data.filter(
+    (item) => item["@type"] !== "FAQPage",
+  );
+  const schemaScript = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: jsonLd([organization, ...schemas]) }}
+    />
+  );
+  if (path === "/")
+    return (
+      <>
+        {schemaScript}
+        <HomePage page={page} pages={pages} />
+      </>
+    );
+  const listingKind =
+    path === "/colleges"
+      ? "college"
+      : path === "/blog"
+        ? "blog"
+        : path === "/get-pg"
+          ? "pg"
+          : "";
+  const related = pages
+    .filter((item) => item.kind === page.kind && item.path !== path)
+    .slice(0, 3);
+  return (
+    <>
+      {schemaScript}
+      <div className="page-banner">
+        <div className="container">
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <ChevronRight size={13} />
+            <span>{pageCategory(path)}</span>
+          </nav>
+          <span className="eyebrow">{pageCategory(path)}</span>
+          <h1>{page.heading}</h1>
+          {listingKind && <p>{page.description}</p>}
+          {page.author && (
+            <div className="byline">
+              By {page.author}
+              {page.reviewed_by && ` · Reviewed by ${page.reviewed_by}`}
+              {page.reviewed_at && (
+                <span>
+                  {" "}
+                  · Verified{" "}
+                  <time dateTime={page.reviewed_at}>
+                    {new Date(page.reviewed_at).toLocaleDateString("en-IN", {
+                      dateStyle: "medium",
+                    })}
+                  </time>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="container page-content">
+        {listingKind ? (
+          <CatalogBrowser
+            pages={pages.filter((item) => item.kind === listingKind)}
+            kind={listingKind}
+          />
+        ) : (
+          <div className="article-layout">
+            <article
+              className="article-body"
+              dangerouslySetInnerHTML={{ __html: page.body_html }}
+            />
+            <aside className="article-aside">
+              <span className="eyebrow">A little expert guidance</span>
+              <h2>Let’s find your next step.</h2>
+              <p>
+                Bring your questions. We can help you compare options and
+                prepare your application.
+              </p>
+              <a href="#get-guidance" className="button">
+                Get guidance <ArrowUpRight size={16} />
+              </a>
+              <Link href="/colleges" className="text-link">
+                Explore colleges <ArrowRight size={15} />
+              </Link>
+            </aside>
+          </div>
+        )}
+        {path === "/emi-calculator" && <EmiCalculator />}
+        {path === "/register-pg" && <SubmissionForm kind="pg" path={path} />}
+        {(page.kind === "college" || page.kind === "blog") && (
+          <section className="feedback-section">
+            {!!page.feedback?.length && (
+              <div className="feedback-list">
+                <h2>
+                  {page.kind === "college"
+                    ? "Student experiences"
+                    : "Reader conversation"}
+                </h2>
+                {page.feedback.map((item) => (
+                  <article key={item.id}>
+                    <strong>{item.author_name}</strong>
+                    {item.payload.rating && (
+                      <span> · {item.payload.rating} / 5</span>
+                    )}
+                    <p>{item.payload.message}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+            <SubmissionForm
+              kind={page.kind === "college" ? "review" : "comment"}
+              path={path}
+            />
+          </section>
+        )}
+        {!!page.source_urls.length && (
+          <section className="sources">
+            <h2>Sources and verification</h2>
+            <ul>
+              {page.source_urls.map((url) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {new URL(url).hostname} <ArrowUpRight size={12} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p>
+              Confirm time-sensitive fees, eligibility, and admission dates
+              directly with the institution.
+            </p>
+          </section>
+        )}
+        <FaqSection faqs={page.faqs} />
+        <LeadForm
+          interest={page.kind === "page" ? "" : page.heading}
+          sourcePage={path}
+        />
+        {!!related.length && !listingKind && (
+          <section className="section related-section">
+            <span className="eyebrow">Continue exploring</span>
+            <h2>You may also find these useful.</h2>
+            <div className="related-links">
+              {related.map((item) => (
+                <Link key={item.path} href={item.path}>
+                  {item.heading}
+                  <ArrowUpRight size={18} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}

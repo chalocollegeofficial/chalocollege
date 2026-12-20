@@ -1,0 +1,77 @@
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aaocollege
+      POSTGRES_USER: aaocollege
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the deployment environment}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aaocollege -d aaocollege"]
+      interval: 5s
+      retries: 12
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://aaocollege:${POSTGRES_PASSWORD}@database:5432/aaocollege
+      DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1,${API_HOST:-api.aaocollege.com}
+      CSRF_TRUSTED_ORIGINS: https://${SITE_HOST:-aaocollege.com},https://${API_HOST:-api.aaocollege.com}
+    volumes:
+      - static_files:/app/backend/staticfiles
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://127.0.0.1:8000/health').raise_for_status()"]
+      interval: 10s
+      retries: 12
+  worker:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://aaocollege:${POSTGRES_PASSWORD}@database:5432/aaocollege
+    depends_on:
+      backend:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://backend:8000
+      SITE_URL: https://${SITE_HOST:-aaocollege.com}
+    depends_on:
+      backend:
+        condition: service_healthy
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_HOST: ${SITE_HOST:-aaocollege.com}
+      API_HOST: ${API_HOST:-api.aaocollege.com}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_files:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, backend]
+volumes:
+  postgres_data:
+  static_files:
+  caddy_data:
+  caddy_config:

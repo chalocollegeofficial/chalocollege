@@ -1,1 +1,0 @@
-import{r as a,j as p,e as s}from"./index-57b6baed.js";const d=a.forwardRef(({className:r,type:e,...t},o)=>p.jsx("input",{type:e,className:s("flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground placeholder:opacity-70",r),ref:o,...t}));d.displayName="Input";export{d as I};

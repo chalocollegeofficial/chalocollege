@@ -1,0 +1,63 @@
+# Free evaluation deployment. No paid worker, disk, or compute plan is created.
+# Render Free Postgres expires after 30 days. Free web services can sleep.
+services:
+  - type: web
+    name: aaocollege-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: render-free
+    dockerfilePath: ./infra/backend.Dockerfile
+    dockerContext: .
+    dockerCommand: uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --workers 1 --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        fromService:
+          type: web
+          name: aaocollege-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://aaocollege.com,https://www.aaocollege.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aaocollege-db
+          property: connectionString
+      - key: RUN_EMBEDDED_WORKER
+        value: "true"
+  - type: web
+    name: aaocollege-web
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: render-free
+    dockerfilePath: ./infra/web.Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: SITE_URL
+        value: https://aaocollege.com
+      - key: API_INTERNAL_URL
+        fromService:
+          type: web
+          name: aaocollege-api
+          envVarKey: RENDER_EXTERNAL_URL
+
+databases:
+  - name: aaocollege-db
+    databaseName: aaocollege
+    user: aaocollege
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []

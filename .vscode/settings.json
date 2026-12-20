@@ -1,0 +1,35 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "dist": true,
+    ".zencoder": true,
+    ".zenflow": true,
+    ".venv": true,
+    ".local": true,
+    "**/.next": true,
+    "**/.next-e2e": true,
+    "**/__pycache__": true,
+    "backend/staticfiles": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "dist": true,
+    ".zencoder": true,
+    ".zenflow": true,
+    "package-lock.json": true,
+    ".venv": true,
+    ".local": true,
+    "**/.next": true,
+    "**/.next-e2e": true,
+    "**/__pycache__": true,
+    "backend/staticfiles": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.next/**": true,
+    "**/.next-e2e/**": true,
+    "**/.venv/**": true,
+    "**/.local/**": true
+  }
+}

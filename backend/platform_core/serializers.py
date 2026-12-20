@@ -1,0 +1,141 @@
+import re
+
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
+
+from .content import clean_html, validate_faqs
+from .models import Activity, ContentPage, FollowUp, Lead, Role, Stage, User
+from .permissions import CAPABILITIES
+
+
+class RoleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Role
+        fields = ["id", "slug", "name", "capabilities"]
+        read_only_fields = ["id", "slug", "name"]
+
+    def validate_capabilities(self, value):
+        if not isinstance(value, list) or any(item not in CAPABILITIES for item in value):
+            raise serializers.ValidationError("Unknown permission.")
+        return sorted(set(value))
+
+
+class UserSerializer(serializers.ModelSerializer):
+    role_name = serializers.CharField(source="role.name", read_only=True, default="Unassigned")
+    password = serializers.CharField(write_only=True, required=False)
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name", "email", "role", "role_name", "is_active", "password"]
+
+    def validate_password(self, value):
+        validate_password(value, self.instance)
+        return value
+
+    def create(self, validated_data):
+        password = validated_data.pop("password", None)
+        if not password:
+            raise serializers.ValidationError({"password": "A password is required."})
+        return User.objects.create_user(password=password, **validated_data)
+
+    def update(self, instance, validated_data):
+        if instance.is_superuser and ("role" in validated_data or validated_data.get("is_active") is False):
+            raise serializers.ValidationError("Owner access must be managed through the server administration command.")
+        password = validated_data.pop("password", None)
+        instance = super().update(instance, validated_data)
+        if password:
+            instance.set_password(password)
+            instance.save(update_fields=["password"])
+        return instance
+
+
+class PageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContentPage
+        fields = "__all__"
+        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data"]
+
+    def validate_path(self, value):
+        if not value.startswith("/") or "//" in value or any(char in value for char in "?#\\"):
+            raise serializers.ValidationError("Provide a local URL path without query parameters.")
+        if value.startswith(("/api", "/dashboard", "/login", "/data-admin", "/_next")):
+            raise serializers.ValidationError("This URL is reserved for the application.")
+        return value.rstrip("/") or "/"
+
+    def validate_body_html(self, value):
+        return clean_html(value)
+
+    def validate_faqs(self, value):
+        return validate_faqs(value)
+
+    def validate_source_urls(self, value):
+        if not isinstance(value, list) or len(value) > 30:
+            raise serializers.ValidationError("Provide a list of source URLs.")
+        for url in value:
+            serializers.URLField().run_validation(url)
+        return value
+
+
+class StageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Stage
+        fields = "__all__"
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    owner_name = serializers.SerializerMethodField()
+    stage_name = serializers.CharField(source="stage.name", read_only=True, default="New enquiry")
+
+    def get_owner_name(self, obj):
+        return (obj.owner.get_full_name() or obj.owner.username) if obj.owner else "Unassigned"
+
+    class Meta:
+        model = Lead
+        fields = "__all__"
+        read_only_fields = ["id", "source", "external_id", "campaign_id", "form_id", "ad_id", "attribution", "created_at", "updated_at", "is_test"]
+
+    def validate_phone(self, value):
+        if value and not 7 <= len(re.sub(r"\D", "", value)) <= 15:
+            raise serializers.ValidationError("Enter a valid phone number.")
+        return value
+
+
+class PublicLeadSerializer(serializers.Serializer):
+    name = serializers.CharField(min_length=2, max_length=160)
+    phone = serializers.CharField(min_length=7, max_length=32)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    city = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    interest = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    message = serializers.CharField(max_length=3000, required=False, allow_blank=True)
+    source_page = serializers.CharField(max_length=600, required=False, allow_blank=True)
+    consent = serializers.BooleanField()
+    submission_id = serializers.UUIDField()
+    website = serializers.CharField(required=False, allow_blank=True, max_length=200)
+
+    def validate_consent(self, value):
+        if not value:
+            raise serializers.ValidationError("Consent is required to request a callback.")
+        return value
+
+    def validate_phone(self, value):
+        if not 7 <= len(re.sub(r"\D", "", value)) <= 15:
+            raise serializers.ValidationError("Enter a valid phone number.")
+        return value
+
+
+class ActivitySerializer(serializers.ModelSerializer):
+    actor_name = serializers.CharField(source="actor.username", read_only=True, default="System")
+
+    class Meta:
+        model = Activity
+        fields = ["id", "actor_name", "kind", "note", "created_at"]
+        read_only_fields = ["id", "actor_name", "kind", "created_at"]
+
+
+class FollowUpSerializer(serializers.ModelSerializer):
+    lead_name = serializers.CharField(source="lead.name", read_only=True)
+
+    class Meta:
+        model = FollowUp
+        fields = ["id", "lead", "lead_name", "owner", "note", "due_at", "completed", "created_at"]
+        read_only_fields = ["id", "owner", "created_at"]

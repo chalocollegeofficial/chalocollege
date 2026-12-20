@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Aao College</string>
+    <string name="title_activity_main">Aao College</string>
+    <string name="package_name">com.aaocollege.platform</string>
+    <string name="custom_url_scheme">com.aaocollege.platform</string>
+</resources>
