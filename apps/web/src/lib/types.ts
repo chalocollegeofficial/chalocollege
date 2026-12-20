@@ -19,10 +19,20 @@ export interface PageSummary {
   updated_at?: string;
   legacy_updated_at?: string | null;
   reviewed_at?: string | null;
+  image_url?: string;
+  image_alt?: string;
+  city?: string;
+  state?: string;
+  college_type?: string;
+  category?: string;
+  author?: string;
+  published_at?: string;
+  reading_minutes?: number;
 }
 export interface ContentPage extends PageSummary {
   id: number;
   college_data?: CollegeData;
+  blog_profile?: BlogProfile;
   body_html: string;
   faqs: Faq[];
   structured_data: Record<string, unknown>[];
@@ -38,6 +48,16 @@ export interface ContentPage extends PageSummary {
     payload: { message: string; rating?: number };
     created_at: string;
   }[];
+}
+export interface BlogProfile {
+  image_url: string;
+  image_alt: string;
+  category: string;
+  author: string;
+  published_at: string;
+  reading_minutes: number;
+  body_html: string;
+  toc: { id: string; title: string }[];
 }
 export interface CollegeCourse {
   name: string;

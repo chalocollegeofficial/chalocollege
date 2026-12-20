@@ -14,7 +14,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "vavkmgwwhhykktqrmwdm.supabase.co", pathname: "/storage/v1/object/public/images/**", search: "" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "vavkmgwwhhykktqrmwdm.supabase.co", pathname: "/storage/v1/object/public/images/**", search: "" },
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },
+    ],
   },
   async headers() {
     return [

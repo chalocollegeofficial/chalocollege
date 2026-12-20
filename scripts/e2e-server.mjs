@@ -32,6 +32,7 @@ for (const args of [
     "backend/fixtures/public-content.json",
   ],
   ["backend/manage.py", "seed_e2e"],
+  ["backend/manage.py", "import_college_profiles", "--fixture", "backend/fixtures/college-profiles.json"],
 ]) {
   const result = spawnSync(python, args, {
     env,

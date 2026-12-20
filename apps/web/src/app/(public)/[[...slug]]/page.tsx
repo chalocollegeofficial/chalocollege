@@ -17,6 +17,8 @@ import { EmiCalculator } from "@/components/public/EmiCalculator";
 import { SubmissionForm } from "@/components/public/SubmissionForm";
 import { CollegePage } from "@/components/public/college/CollegePage";
 import { collegeDescription, collegeSchemas } from "@/lib/college-content";
+import { BlogArticle } from "@/components/public/blog/BlogArticle";
+import { blogSchemas } from "@/lib/blog-content";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -48,7 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         }
       : page.kind === "college" && page.college_data?.images?.[0]
         ? { url: page.college_data.images[0], alt: `${page.heading} campus` }
-        : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
+        : page.kind === "blog" && page.blog_profile?.image_url
+          ? { url: page.blog_profile.image_url, alt: page.blog_profile.image_alt || `Cover image for ${page.heading}` }
+          : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
   return {
     title,
     description,
@@ -94,7 +98,7 @@ export default async function PublicPage({ params }: Props) {
     url: siteUrl,
     logo: `${siteUrl}/nobglogo-128.webp`,
   };
-  const schemas: Record<string, unknown>[] = page.kind === "college" ? collegeSchemas(page, siteUrl) : page.structured_data.filter(
+  const schemas: Record<string, unknown>[] = page.kind === "college" ? collegeSchemas(page, siteUrl) : page.kind === "blog" ? blogSchemas(page, siteUrl) : page.structured_data.filter(
     (item) => item["@type"] !== "FAQPage",
   );
   if (path === "/") {
@@ -133,6 +137,7 @@ export default async function PublicPage({ params }: Props) {
     .filter((item) => item.kind === page.kind && item.path !== path)
     .slice(0, 3);
   if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} /></>;
+  if (page.kind === "blog") return <>{schemaScript}<BlogArticle page={page} related={related} /></>;
   return (
     <>
       {schemaScript}
@@ -144,7 +149,7 @@ export default async function PublicPage({ params }: Props) {
             <span>{pageCategory(path)}</span>
           </nav>
           <span className="eyebrow">{pageCategory(path)}</span>
-          <h1>{page.heading}</h1>
+          <h1>{path === "/blog" ? "Admission guides & stories" : page.heading}</h1>
           {listingKind && <p>{page.description}</p>}
           {page.author && (
             <div className="byline">

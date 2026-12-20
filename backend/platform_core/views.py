@@ -6,7 +6,7 @@ import platform
 import django
 from django.contrib.auth import authenticate, login, logout
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Case, Count, F, Q, TextField, Value, When
 from django.http import HttpResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
@@ -90,7 +90,9 @@ def public_pages(request):
         query = query.filter(kind=request.query_params["kind"])
     if request.query_params.get("q"):
         query = query.filter(Q(heading__icontains=request.query_params["q"][:100]) | Q(description__icontains=request.query_params["q"][:100]))
-    return Response(list(query.values("path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at")[:5000]))
+    from .public_catalog import listing_summary
+    query = query.annotate(_catalog_body=Case(When(kind="blog", then=F("body_html")), default=Value(""), output_field=TextField()))
+    return Response([listing_summary(record) for record in query.values("path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type")[:5000]])
 
 
 @api_view(["GET"])
@@ -107,6 +109,9 @@ def public_page(request):
         page = get_object_or_404(ContentPage, path=path, published=True)
     from .models import Submission
     data = dict(PageSerializer(page).data)
+    if page.kind == "blog":
+        from .public_catalog import article_profile
+        data["blog_profile"] = article_profile(page.heading, page.body_html, page.structured_data, page.author)
     data["feedback"] = list(Submission.objects.filter(source_page=page.path, status="approved", kind__in=["review", "comment"]).values("id", "kind", "author_name", "payload", "created_at")[:100])
     return Response(data)
 

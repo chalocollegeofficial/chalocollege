@@ -5,9 +5,11 @@ import { collegeFaqs, collegeFeeNote, collegeLocation } from "@/lib/college-cont
 import { FaqSection } from "../FaqSection";
 import { LeadForm } from "../LeadForm";
 import { SubmissionForm } from "../SubmissionForm";
+import { CollegeSections } from "./CollegeSections";
 import { CollegeCourses } from "./CollegeCourses";
 import { CollegeGallery } from "./CollegeGallery";
 import { CollegePhoto } from "./CollegePhoto";
+import { ContentImage } from "../ContentImage";
 import styles from "./CollegePage.module.css";
 
 function paragraphs(value: string) {
@@ -28,7 +30,7 @@ export function CollegePage({ page, related }: { page: ContentPage; related: Pag
   const facilities = data?.facilities || [];
   const about = paragraphs(data?.overview || "");
   const location = collegeLocation(page);
-  const navigation = [["college-overview", "Overview"], ["college-courses", "Courses & fees"], ["college-facilities", "Facilities"], ["college-photos", "Photos"], ["college-admission", "Admission checks"], ["college-faqs", "FAQs"]];
+  const aside = (<aside className={styles.aside} aria-labelledby="fee-heading"><span className={styles.eyebrow}>PLAN YOUR QUESTIONS</span><h2 id="fee-heading">Fee snapshot</h2><p className={styles.feeValue}>{data?.fee_range || "Fee not listed"}</p><p className={styles.feeScope}>College-wide range, as listed</p><p className={styles.feeNote}>{collegeFeeNote(data?.fee_range)}</p><a href="#get-guidance" className="button">Ask about this college <ArrowUpRight size={17} aria-hidden="true" /></a>{data?.website_url && <a className={styles.officialLink} href={data.website_url} target="_blank" rel="noopener noreferrer">Visit college website <ArrowUpRight size={15} aria-hidden="true" /></a>}<p className={styles.asideNote}><Info size={16} aria-hidden="true" />An enquiry requests guidance. It does not reserve a seat or guarantee admission.</p>{page.reviewed_at && <p className={styles.reviewDate}>Editorial review: <time dateTime={page.reviewed_at}>{new Date(page.reviewed_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" })}</time></p>}</aside>);
   return <div className={styles.page}>
     <section className={styles.masthead}>
       <div className="container">
@@ -39,7 +41,7 @@ export function CollegePage({ page, related }: { page: ContentPage; related: Pag
             <h1>{page.heading}</h1>
             {location && <p className={styles.location}><MapPin size={18} aria-hidden="true" />{location}</p>}
             <p className={styles.introduction}>{data?.summary || "Get to know the campus, explore listed courses and prepare the questions that matter before you apply."}</p>
-            <div className={styles.heroActions}><a href="#get-guidance" className="button">Get admission guidance <ArrowUpRight size={18} aria-hidden="true" /></a>{!!images.length && <a href="#college-photos" className={styles.photoLink}><Camera size={17} aria-hidden="true" />{images.length} campus photos</a>}</div>
+            <div className={styles.heroActions}><a href="#get-guidance" className="button">Get admission guidance <ArrowUpRight size={18} aria-hidden="true" /></a>{!!images.length && <span className={styles.photoLink}><Camera size={17} aria-hidden="true" />{images.length} campus photos</span>}</div>
             <p className={styles.directoryLabel}>An Aao College directory profile. Admission decisions are made by the institution.</p>
           </div>
           {images.length ? <figure className={styles.heroFigure}><CollegePhoto src={images[0]} alt={`${page.heading} campus`} sizes="(max-width: 899px) 92vw, 48vw" className={styles.heroPhoto} preload /><figcaption>{page.heading} · Campus photo</figcaption></figure> : <div className={styles.heroEmpty}><Building2 size={48} aria-hidden="true" /><span>{page.heading}</span><p>Campus photos are not available in this listing yet.</p></div>}
@@ -52,9 +54,7 @@ export function CollegePage({ page, related }: { page: ContentPage; related: Pag
         </dl>
       </div>
     </section>
-    <nav className={styles.sectionNav} aria-label="On this college page"><div className="container">{navigation.map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}</div></nav>
-    <div className={`container ${styles.layout}`}>
-      <div className={styles.main}>
+    <div className="container"><CollegeSections aside={aside}>
         <section id="college-overview" className={styles.section} aria-labelledby="overview-heading">
           <span className={styles.eyebrow}>GET TO KNOW THE INSTITUTION</span><h2 id="overview-heading">About {page.heading}</h2>
           {about.length ? <><p>{about[0]}</p>{about.length > 1 && <details className={styles.readMore}><summary>Read the full college introduction</summary>{about.slice(1).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</details>}</> : <p>{page.heading}{location ? ` is listed in ${location}` : " is part of the Aao College directory"}. Use the course groups, campus photos and admission checklist below to compare your options.</p>}
@@ -69,14 +69,12 @@ export function CollegePage({ page, related }: { page: ContentPage; related: Pag
           <li><span>04</span><div><h3>Confirm dates &amp; documents</h3><p>Use the institution&apos;s current application notice for deadlines, documents and seat availability.</p></div></li>
         </ol><details className={styles.readMore}><summary>What placement information should I ask for?</summary><p>Ask for a dated placement report, the exact course and graduating batch, the number of eligible and placed students, and how salary figures were calculated. A sourced report and reporting year are not provided in this listing, so unsupported placement figures and ranking badges are not displayed.</p></details></section>
         <div id="college-faqs" className={styles.faqs}><FaqSection faqs={collegeFaqs(page)} /></div>
-        <section className={styles.section} aria-labelledby="experiences-heading"><h2 id="experiences-heading">Student experiences</h2>{page.feedback?.length ? <div className={styles.reviews}>{page.feedback.map(item => <article key={item.id}><strong>{item.author_name}</strong>{item.payload.rating && <span> · {item.payload.rating} / 5</span>}<p>{item.payload.message}</p></article>)}</div> : <p>No published student reviews yet. Campus photos and directory details are separate from student reviews.</p>}<details className={styles.reviewForm}><summary>Share your college experience</summary><SubmissionForm kind="review" path={page.path} /></details></section>
-      </div>
-      <aside className={styles.aside} aria-labelledby="fee-heading"><span className={styles.eyebrow}>PLAN YOUR QUESTIONS</span><h2 id="fee-heading">Fee snapshot</h2><p className={styles.feeValue}>{data?.fee_range || "Fee not listed"}</p><p className={styles.feeScope}>College-wide range, as listed</p><p className={styles.feeNote}>{collegeFeeNote(data?.fee_range)}</p><a href="#get-guidance" className="button">Ask about this college <ArrowUpRight size={17} aria-hidden="true" /></a>{data?.website_url && <a className={styles.officialLink} href={data.website_url} target="_blank" rel="noopener noreferrer">Visit college website <ArrowUpRight size={15} aria-hidden="true" /></a>}<p className={styles.asideNote}><Info size={16} aria-hidden="true" />An enquiry requests guidance. It does not reserve a seat or guarantee admission.</p>{page.reviewed_at && <p className={styles.reviewDate}>Editorial review: <time dateTime={page.reviewed_at}>{new Date(page.reviewed_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" })}</time></p>}</aside>
-    </div>
+    </CollegeSections></div>
     <div className={`container ${styles.lower}`}>
       {!!page.source_urls.length && <section className={styles.sources}><h2>Information sources</h2>{page.source_urls.map(url => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{url}<ArrowUpRight size={15} aria-hidden="true" /></a>)}</section>}
+      <section className={styles.section} aria-labelledby="experiences-heading"><h2 id="experiences-heading">Student experiences</h2>{page.feedback?.length ? <div className={styles.reviews}>{page.feedback.map(item => <article key={item.id}><strong>{item.author_name}</strong>{item.payload.rating && <span> · {item.payload.rating} / 5</span>}<p>{item.payload.message}</p></article>)}</div> : <p>No published student reviews yet. Campus photos and directory details are separate from student reviews.</p>}<details className={styles.reviewForm}><summary>Share your college experience</summary><SubmissionForm kind="review" path={page.path} /></details></section>
       <LeadForm interest={page.heading} sourcePage={page.path} />
-      {!!related.length && <section className={styles.related}><span className={styles.eyebrow}>KEEP EXPLORING</span><h2>Other college profiles</h2><div>{related.map(item => <Link key={item.path} href={item.path}>{item.heading}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div></section>}
+      {!!related.length && <section className={styles.related}><span className={styles.eyebrow}>KEEP EXPLORING</span><h2>Other college profiles</h2><div>{related.map(item => <Link key={item.path} href={item.path}>{item.image_url && <ContentImage src={item.image_url} alt={`${item.heading} campus`} sizes="(max-width: 899px) 92vw, 30vw" />}<span>{item.heading}<ArrowUpRight size={18} aria-hidden="true" /></span></Link>)}</div></section>}
     </div>
   </div>;
 }

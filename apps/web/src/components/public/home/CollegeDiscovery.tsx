@@ -55,7 +55,7 @@ export function CollegeDiscovery({ pages }: { pages: PageSummary[] }) {
         </div>
         <div className={styles.gallery} data-reveal>
           {colleges.map((college, index) => {
-            const photo = campusPhoto(college.path);
+            const photo = college.image_url || campusPhoto(college.path);
             return (
               <Link
                 className={`${styles.college} ${index === 0 ? styles.featured : ""} ${photo ? styles.photographed : styles.solid}`}

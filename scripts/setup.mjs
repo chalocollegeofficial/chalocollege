@@ -45,6 +45,8 @@ if (existsSync("backend/fixtures/public-content.json"))
     "--fixture",
     "backend/fixtures/public-content.json",
   ]);
+if (existsSync("backend/fixtures/college-profiles.json"))
+  runPython(["backend/manage.py", "import_college_profiles", "--fixture", "backend/fixtures/college-profiles.json"]);
 mkdirSync("apps/web/public", { recursive: true });
 if (existsSync("public"))
   for (const file of readdirSync("public"))
