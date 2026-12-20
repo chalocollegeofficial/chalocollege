@@ -6,11 +6,13 @@ import { useState } from "react";
 import { ArrowUpRight, ChevronDown, Menu, Phone } from "lucide-react";
 import { Brand } from "./Brand";
 import { LeadCapture } from "./LeadCapture";
+import { CollegeMegaMenu } from "./directory/CollegeMegaMenu";
+import type { DirectoryResult } from "@/lib/directory-types";
 
 const navigation = [
   ["/colleges", "Colleges"],
   ["/exams", "Exams"],
-  ["/streams", "Courses"],
+  ["/courses", "Courses"],
   ["/blog", "News"],
 ];
 const menus: Record<string, string[][]> = {
@@ -26,17 +28,20 @@ const menus: Record<string, string[][]> = {
     ["/exams/neet-ug", "NEET UG"],
     ["/exams/cuet-ug", "CUET UG"],
   ],
-  "/streams": [
-    ["/streams", "All course streams"],
-    ["/streams/engineering", "Engineering & technology"],
-    ["/streams/management", "Business & management"],
-    ["/streams/computer-applications", "Computer applications"],
+  "/courses": [
+    ["/courses", "All course families"],
+    ["/courses/btech", "B.Tech & engineering"],
+    ["/courses/mba", "MBA & management"],
+    ["/courses/bca", "Computer applications"],
+    ["/streams", "More course guides"],
   ],
   "/blog": [
     ["/blog", "Admission guides & stories"],
     ["/exams/updates", "Official exam updates"],
   ],
   more: [
+    ["/locations", "College locations"],
+    ["/compare", "Compare colleges"],
     ["/scholarships", "Scholarships"],
     ["/services", "How we help"],
     ["/get-pg", "Find a PG"],
@@ -44,7 +49,7 @@ const menus: Record<string, string[][]> = {
   ],
 };
 
-export function SiteHeader() {
+export function SiteHeader({directory}:{directory?:DirectoryResult["facets"]}) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const openGuidance = () => setOpenPath(pathname);
@@ -60,7 +65,8 @@ export function SiteHeader() {
               <details
                 key={href + pathname}
                 name="header-navigation"
-                className="header-dropdown"
+                className={`header-dropdown${href==="/colleges"&&directory?" college-mega":""}`}
+                onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.open=false;event.currentTarget.querySelector("summary")?.focus();}}}
               >
                 <summary
                   aria-current={pathname.startsWith(href) ? "page" : undefined}
@@ -68,14 +74,14 @@ export function SiteHeader() {
                   {title}
                   <ChevronDown size={13} />
                 </summary>
-                <div>
+                {href==="/colleges"&&directory?<CollegeMegaMenu facets={directory}/>:<div>
                   {menus[href].map(([url, label]) => (
                     <Link key={url} href={url}>
                       {label}
                       <ArrowUpRight size={13} />
                     </Link>
                   ))}
-                </div>
+                </div>}
               </details>
             ))}
             <details

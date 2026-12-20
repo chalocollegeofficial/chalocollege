@@ -11,6 +11,7 @@ export function readCollegeProfile(form: FormData, current?: CollegeData) {
     images: String(form.get("college_images") || "").split("\n").map(value => value.trim()).filter(Boolean),
     facilities: String(form.get("college_facilities") || "").split("\n").map(value => value.trim()).filter(Boolean),
     courses: JSON.parse(String(form.get("college_courses") || "[]")),
+    ...(current?.directory ? { directory: { ...current.directory, programmes: JSON.parse(String(form.get("college_programmes") || JSON.stringify(current.directory.programmes))) } } : {}),
   };
 }
 
@@ -32,5 +33,6 @@ export function CollegeProfileFields({ data }: { data?: CollegeData }) {
     <label>College photo URLs — one per line<textarea name="college_images" defaultValue={data?.images?.join("\n")} rows={5} placeholder="Public URLs from the college image storage" /></label>
     <label>Facilities — one per line<textarea name="college_facilities" defaultValue={data?.facilities?.join("\n")} rows={5} /></label>
     <details><summary>Edit course groups and specializations</summary><p className="small-note">Keep this list as valid JSON. Each group contains its name, level, eligibility, admission process and subcategories with name, fee and duration. Empty fee or duration values are shown as &ldquo;Not listed&rdquo;.</p><label>Course data<textarea name="college_courses" defaultValue={JSON.stringify(data?.courses || [], null, 2)} rows={18} spellCheck={false} /></label></details>
+    {data?.directory&&<details><summary>Edit sourced programme and fee entries</summary><p className="small-note">Keep the fee period, source URL and academic year. Mark a fee as officially checked only after reviewing its institution source; source checks do not replace editorial review.</p><label>Sourced programme entries<textarea name="college_programmes" defaultValue={JSON.stringify(data.directory.programmes,null,2)} rows={20} spellCheck={false}/></label></details>}
   </fieldset>;
 }

@@ -17,6 +17,9 @@ const config: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "vavkmgwwhhykktqrmwdm.supabase.co", pathname: "/storage/v1/object/public/images/**", search: "" },
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },
+      { protocol: "https", hostname: "web-collegechalo.s3.ap-south-1.amazonaws.com", pathname: "/admin-panel/images/**", search: "" },
+      { protocol: "https", hostname: "web-collegechalo.s3.ap-south-1.amazonaws.com", pathname: "/admin-panel/colleges/**", search: "" },
+      { protocol: "https", hostname: "web-collegechalo.s3.ap-south-1.amazonaws.com", pathname: "/colleges/*/banner.*", search: "" },
     ],
   },
   async headers() {

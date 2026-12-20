@@ -116,6 +116,9 @@ def listing_summary(record):
         images = []
     for field in ("city", "state", "college_type"):
         record[field] = record.pop(f"college_data__{field}", "") or ""
+    for field in ("degree_slugs", "stream_slugs"):
+        values=record.pop(f"college_data__directory__{field}", None)
+        record[field]=values if isinstance(values,list) else []
     record["image_url"] = next((url for raw in images if (url := public_url(raw, image=True))), "")
     if record["kind"] == "blog":
         record.update(article_profile(record["heading"], body, schema, record.get("author", ""), include_body=False))

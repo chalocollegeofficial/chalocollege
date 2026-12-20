@@ -7,9 +7,10 @@ import catalogStyles from "../catalog/Catalog.module.css";
 import { FaqSection } from "../FaqSection";
 import { LeadForm } from "../LeadForm";
 import { SubmissionForm } from "../SubmissionForm";
+import { ResearchLinks } from "../directory/ResearchLinks";
 import styles from "./BlogArticle.module.css";
 
-export function BlogArticle({ page, related }: { page: ContentPage; related: PageSummary[] }) {
+export function BlogArticle({ page, related, pages = [] }: { page: ContentPage; related: PageSummary[]; pages?: PageSummary[] }) {
   const data = page.blog_profile;
   const date = publicationDate(data?.published_at);
   return <div className={styles.articlePage}>
@@ -36,6 +37,7 @@ export function BlogArticle({ page, related }: { page: ContentPage; related: Pag
       </aside>
     </div>
     <div className={`container ${styles.lower}`}>
+      <ResearchLinks page={page} pages={pages}/>
       {!!related.length && <section className={styles.related}><span className={styles.eyebrow}>THE JOURNAL CONTINUES</span><div className={styles.relatedHeading}><h2>More to explore</h2><Link href="/blog">All stories &amp; guides <ArrowUpRight size={17} aria-hidden="true" /></Link></div><div className={catalogStyles.grid}>{related.map(item => <CatalogCard key={item.path} page={item} kind="blog" />)}</div></section>}
       <LeadForm interest={page.heading} sourcePage={page.path} />
     </div>

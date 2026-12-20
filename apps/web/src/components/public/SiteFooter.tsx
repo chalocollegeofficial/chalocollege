@@ -8,6 +8,9 @@ const linkGroups = [
     title: "Explore",
     links: [
       { href: "/colleges", label: "Colleges" },
+      { href: "/courses", label: "Courses & fees" },
+      { href: "/locations", label: "College locations" },
+      { href: "/compare", label: "Compare colleges" },
       { href: "/blog", label: "Admission resources" },
       { href: "/get-pg", label: "Student accommodation" },
       { href: "/emi-calculator", label: "EMI calculator" },

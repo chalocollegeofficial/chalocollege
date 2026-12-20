@@ -20,14 +20,22 @@ import { collegeDescription, collegeSchemas } from "@/lib/college-content";
 import { BlogArticle } from "@/components/public/blog/BlogArticle";
 import { blogSchemas } from "@/lib/blog-content";
 import { DiscoveryPage } from "@/components/public/discovery/DiscoveryPage";
+import { DirectoryPage } from "@/components/public/directory/DirectoryPage";
+import { directoryQuery } from "@/lib/directory";
+import { recommendations } from "@/lib/recommendations";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ slug?: string[] }> };
+type Props = { params: Promise<{ slug?: string[] }>; searchParams: Promise<Record<string,string|string[]|undefined>> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = "/" + (slug || []).join("/");
   const page = await getPage(path);
+  const search = await searchParams;
+  const directory = path === "/colleges" || page?.discovery_data?.type === "directory";
+  const filtered = directory && ["q","state","city","stream","degree","type","selected"].some(key=>!!search[key]);
+  const number = typeof search.page === "string" ? Number(search.page) : 1;
+  const canonical = path + (directory && Number.isInteger(number) && number>1 ? `?page=${number}` : "");
   if (!page)
     return {
       title: "Page not found | Aao College",
@@ -57,12 +65,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical },
     robots: {
-      index: page.indexable,
+      index: page.indexable && !filtered,
       follow: true,
       googleBot: {
-        index: page.indexable,
+        index: page.indexable && !filtered,
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
@@ -86,7 +94,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicPage({ params }: Props) {
+export default async function PublicPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const path = "/" + (slug || []).join("/");
   const [page, pages] = await Promise.all([getPage(path), getPages()]);
@@ -130,6 +138,7 @@ export default async function PublicPage({ params }: Props) {
         <HomePage page={page} pages={pages} />
       </>
     );
+  if (path === "/colleges" || page.discovery_data?.type === "directory") return <>{schemaScript}<DirectoryPage page={page} query={directoryQuery(await searchParams)} /></>;
   if (path === "/exams" || path === "/exams/updates" || path === "/streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
   const listingKind =
     path === "/colleges"
@@ -139,11 +148,9 @@ export default async function PublicPage({ params }: Props) {
         : path === "/get-pg"
           ? "pg"
           : "";
-  const related = pages
-    .filter((item) => item.kind === page.kind && item.path !== path)
-    .slice(0, 3);
-  if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} /></>;
-  if (page.kind === "blog") return <>{schemaScript}<BlogArticle page={page} related={related} /></>;
+  const related = recommendations(page,pages,[page.kind],3);
+  if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} pages={pages} /></>;
+  if (page.kind === "blog") return <>{schemaScript}<BlogArticle page={page} related={related} pages={pages} /></>;
   return (
     <>
       {schemaScript}

@@ -11,6 +11,8 @@ export interface Faq {
   answer: string;
 }
 export interface PageSummary {
+  degree_slugs?: string[];
+  stream_slugs?: string[];
   path: string;
   kind: string;
   title: string;
@@ -33,7 +35,8 @@ export interface ContentPage extends PageSummary {
   discovery_data?:
     | import("./discovery").ExamProfile
     | import("./discovery").ScholarshipProfile
-    | import("./discovery").StreamProfile;
+    | import("./discovery").StreamProfile
+    | import("./directory-types").DirectoryPageData;
   id: number;
   college_data?: CollegeData;
   blog_profile?: BlogProfile;
@@ -80,6 +83,9 @@ export interface CollegeCourse {
   subcategories: { name: string; fee: string; duration: string }[];
 }
 export interface CollegeData {
+  organization_type?: "CollegeOrUniversity" | "EducationalOrganization";
+  institution_notice?: string;
+  directory?: import("./directory-types").DirectoryReference;
   legacy_id?: string;
   city: string;
   state: string;

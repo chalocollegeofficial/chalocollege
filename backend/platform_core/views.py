@@ -100,7 +100,15 @@ def public_pages(request):
         query = query.filter(Q(heading__icontains=request.query_params["q"][:100]) | Q(description__icontains=request.query_params["q"][:100]))
     from .public_catalog import listing_summary
     query = query.annotate(_catalog_body=Case(When(kind="blog", then=F("body_html")), default=Value(""), output_field=TextField()))
-    return Response([listing_summary(record) for record in query.values("path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type")[:5000]])
+    return Response([listing_summary(record) for record in query.values("path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type", "college_data__directory__degree_slugs", "college_data__directory__stream_slugs")[:5000]])
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@throttle_classes([])
+def public_directory(request):
+    from .national_directory import directory_response
+    return Response(directory_response(request.query_params))
 
 
 @api_view(["GET"])
@@ -119,7 +127,10 @@ def public_page(request):
     data = dict(PageSerializer(page).data)
     if page.kind == "blog":
         from .public_catalog import article_profile
-        data["blog_profile"] = article_profile(page.heading, page.body_html, page.structured_data, page.author)
+        from .internal_links import link_institution_mentions
+        profile = dict(article_profile(page.heading, page.body_html, page.structured_data, page.author))
+        profile["body_html"] = link_institution_mentions(profile["body_html"])
+        data["blog_profile"] = profile
     data["feedback"] = list(Submission.objects.filter(source_page=page.path, status="approved", kind__in=["review", "comment"]).values("id", "kind", "author_name", "payload", "created_at")[:100])
     return Response(data)
 
@@ -251,11 +262,15 @@ class ContentViewSet(viewsets.ModelViewSet):
         if serializer.validated_data.get("published"):
             require_capability(self.request.user, "content.publish")
         page = serializer.save()
+        if page.kind == "college":
+            from .national_directory import refresh_directory
+            refresh_directory()
         audit(self.request.user, "content.created", page.pk)
 
     def perform_update(self, serializer):
         require_capability(self.request.user, "content.edit")
         previous_path = serializer.instance.path
+        previous_kind = serializer.instance.kind
         if "published" in serializer.validated_data and serializer.validated_data["published"] != serializer.instance.published:
             require_capability(self.request.user, "content.publish")
         if serializer.instance.published and not self.request.user.can("content.publish"):
@@ -265,6 +280,9 @@ class ContentViewSet(viewsets.ModelViewSet):
             from .models import PageRedirect
             PageRedirect.objects.filter(source=page.path).delete()
             PageRedirect.objects.update_or_create(source=previous_path, defaults={"page": page})
+        if "college" in (previous_kind, page.kind):
+            from .national_directory import refresh_directory
+            refresh_directory()
         audit(self.request.user, "content.updated", page.pk)
 
 

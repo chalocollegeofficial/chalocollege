@@ -26,14 +26,16 @@ test("college directory cards show each institution's image and handle missing i
   await page.goto("/colleges");
   const search = page.getByRole("searchbox", { name: "Search colleges" });
   await search.fill("Bennett");
-  await expect(page.locator("[data-catalog-card]:visible")).toHaveCount(1);
-  const photo = page.locator("[data-catalog-card]:visible img");
-  await expect(photo).toHaveAttribute("alt", "Bennett University campus");
+  await page.getByRole("button", { name: "Find colleges", exact: true }).click();
+  await expect(page.locator("[data-directory-card]:visible")).toHaveCount(1);
+  const photo = page.locator("[data-directory-card]:visible img");
+  await expect(photo).toHaveAttribute("alt", "Photo listed for Bennett University");
   await photo.scrollIntoViewIfNeeded();
   await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0), { timeout: 90000 }).toBe(true);
   await search.fill("Capital College");
-  await expect(page.locator("[data-catalog-card]:visible img")).toHaveCount(0);
-  await expect(page.getByText("Campus photo not yet added", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Find colleges", exact: true }).click();
+  await expect(page.locator("[data-directory-card]:visible img")).toHaveCount(0);
+  await expect(page.locator("[data-directory-card]").getByText("Institution profile", { exact: true })).toBeVisible();
 });
 
 test("journal filters, pagination and article covers work", async ({ page }) => {

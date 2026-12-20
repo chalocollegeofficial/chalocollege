@@ -30,8 +30,12 @@ def public_url(value, image=False):
         parsed = urlsplit(value)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             return ""
-        if image and (parsed.hostname != MEDIA_HOST or not parsed.path.startswith("/storage/v1/object/public/images/") or parsed.query):
-            return ""
+        if image:
+            stored = parsed.hostname == MEDIA_HOST and parsed.path.startswith("/storage/v1/object/public/images/")
+            reference_path = parsed.path.startswith(("/admin-panel/images/", "/admin-panel/colleges/")) or re.fullmatch(r"/colleges/[a-z0-9-]+/banner\.(?:jpg|jpeg|png|webp|avif)", parsed.path, re.I)
+            reference = parsed.hostname == "web-collegechalo.s3.ap-south-1.amazonaws.com" and reference_path and re.search(r"\.(?:jpg|jpeg|png|webp|avif)$", parsed.path, re.I)
+            if not (stored or reference) or parsed.query:
+                return ""
         return value[:2000]
     except ValueError:
         return ""
@@ -108,5 +112,12 @@ def normalize_college_data(data):
     result = {key: text(data.get(key), 18000 if key == "overview" else 1000) for key in ("legacy_id", "city", "state", "college_type", "affiliation", "fee_range", "overview", "summary")}
     result.update({"images": images, "facilities": facilities, "courses": normalized_courses,
                    "website_url": public_url(data.get("website_url")), "brochure_url": public_url(data.get("brochure_url"))})
+    if data.get("directory"):
+        from .national_directory import normalize_reference
+        result["directory"] = normalize_reference(data["directory"])
+    if data.get("organization_type") in ("CollegeOrUniversity", "EducationalOrganization"):
+        result["organization_type"] = data["organization_type"]
+    if data.get("institution_notice"):
+        result["institution_notice"] = text(data["institution_notice"], 2000)
     # Unsourced rankings and placement salary figures are deliberately not published.
     return result
