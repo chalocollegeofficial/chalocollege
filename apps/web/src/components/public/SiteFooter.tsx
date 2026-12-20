@@ -1,55 +1,112 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Info, Mail } from "lucide-react";
 import { Brand } from "./Brand";
+import styles from "./SiteFooter.module.css";
+
+const linkGroups = [
+  {
+    title: "Explore",
+    links: [
+      { href: "/colleges", label: "Colleges" },
+      { href: "/blog", label: "Admission resources" },
+      { href: "/get-pg", label: "Student accommodation" },
+      { href: "/emi-calculator", label: "EMI calculator" },
+    ],
+  },
+  {
+    title: "How we help",
+    links: [
+      { href: "/services", label: "Admission services" },
+      { href: "/mentorship", label: "Mentorship" },
+      { href: "/register-pg", label: "List your PG" },
+      { href: "/contact", label: "Contact the team" },
+    ],
+  },
+  {
+    title: "About Aao College",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/editorial-policy", label: "Editorial policy" },
+      { href: "/college-data-methodology", label: "Data methodology" },
+      { href: "/authors/aao-college-team", label: "Editorial team" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-        <div>
-          <Link
-            href="/"
-            className="brand footer-brand"
-            aria-label="Aao College home"
-          >
-            <Brand />
-          </Link>
-          <p>
-            Your ambitions. Your decisions.
-            <br />A little guidance along the way.
-          </p>
-          <a href="mailto:info@aaocollege.com">info@aaocollege.com</a>
+    <footer className={styles.footer}>
+      <div className="container">
+        <div className={styles.invitation}>
+          <div>
+            <span className={styles.eyebrow}>YOUR NEXT CHAPTER</span>
+            <h2>
+              A little guidance.
+              <br />
+              <span>A clearer next step.</span>
+            </h2>
+          </div>
+          <div className={styles.invitationAction}>
+            <p>
+              Explore your options with someone who can help you make sense of
+              them.
+            </p>
+            <Link href="/contact" className={styles.primaryLink}>
+              Talk to a counselor <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-        <div>
-          <h2>Explore</h2>
-          <Link href="/colleges">Colleges</Link>
-          <Link href="/blog">Admission resources</Link>
-          <Link href="/get-pg">Student accommodation</Link>
-          <Link href="/emi-calculator">EMI calculator</Link>
+
+        <div className={styles.directory}>
+          <div className={styles.identity}>
+            <Link href="/" className={styles.brand} aria-label="Aao College home">
+              <Brand />
+            </Link>
+            <p>
+              Your ambitions. Your decisions.
+              <br />A little guidance along the way.
+            </p>
+            <a href="mailto:info@aaocollege.com" className={styles.email}>
+              <Mail size={17} aria-hidden="true" /> info@aaocollege.com
+            </a>
+          </div>
+          {linkGroups.map(({ title, links }) => (
+            <nav
+              key={title}
+              aria-label={`Footer: ${title}`}
+              className={styles.linkGroup}
+            >
+              <h3>{title}</h3>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-        <div>
-          <h2>How we help</h2>
-          <Link href="/services">Admission services</Link>
-          <Link href="/mentorship">Mentorship</Link>
-          <Link href="/register-pg">List your PG</Link>
-          <Link href="/contact">
-            Talk to a counselor <ArrowUpRight size={13} />
-          </Link>
-        </div>
-        <div>
-          <h2>About our information</h2>
-          <Link href="/about">About us</Link>
-          <Link href="/editorial-policy">Editorial policy</Link>
-          <Link href="/college-data-methodology">Data methodology</Link>
-          <Link href="/authors/aao-college-team">Editorial team</Link>
-        </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Aao College.</span>
-        <span>
+
+        <p className={styles.informationNote}>
+          <Info size={15} aria-hidden="true" />
           Confirm current eligibility, fees, and dates with the official
           institution.
-        </span>
+        </p>
+        <div className={styles.bottom}>
+          <span>&copy; {new Date().getFullYear()} Aao College.</span>
+          <span className={styles.credit}>
+            Designed &amp; Developed by{" "}
+            <a
+              href="https://dipanshudev.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="dipanshudev.com (opens in a new tab)"
+            >
+              dipanshudev.com <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </span>
+        </div>
       </div>
     </footer>
   );
