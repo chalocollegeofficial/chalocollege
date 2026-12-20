@@ -1,6 +1,8 @@
 """Small public listing records and readable article presentation."""
 import math
 import re
+import json
+from functools import lru_cache
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
@@ -32,12 +34,23 @@ def cover_url(value):
 
 
 def article_profile(heading, body_html, schemas, author="", include_body=True):
+    return _cached_article_profile(heading, body_html, json.dumps(schemas or [], sort_keys=True), author, include_body)
+
+
+@lru_cache(maxsize=256)
+def _cached_article_profile(heading, body_html, schemas_json, author, include_body):
+    return _build_article_profile(heading, body_html, json.loads(schemas_json), author, include_body)
+
+
+def _build_article_profile(heading, body_html, schemas, author, include_body):
     schema = next((s for s in schemas if isinstance(s, dict) and s.get("@type") in ("Article", "BlogPosting")), {})
     images = schema.get("image") or []
     if not isinstance(images, list):
         images = [images]
     image = next((safe for raw in images if (safe := cover_url(raw.get("url") if isinstance(raw, dict) else raw))), "")
-    soup = BeautifulSoup(body_html, "html.parser")
+    # Listing cards need only the byline, not an article DOM or its related guides.
+    first_paragraph = re.search(r"<p(?:\s[^>]*)?>.*?</p>", body_html, re.S | re.I)
+    soup = BeautifulSoup(body_html if include_body else first_paragraph.group(0) if first_paragraph else "", "html.parser")
     first_p = soup.find("p")
     byline = first_p.get_text(" ", strip=True) if first_p else ""
     parts = [part.strip() for part in byline.split("·")]
@@ -60,7 +73,9 @@ def article_profile(heading, body_html, schemas, author="", include_body=True):
         content = soup
         for node in content.select("nav,script,style"):
             node.decompose()
-    word_count = len(content.get_text(" ", strip=True).split())
+    article_match = re.search(r"<section>\s*<h2>Article</h2>(.*?)</section>", body_html, re.S)
+    reading_html = article_match.group(1) if article_match else body_html
+    word_count = len(re.sub(r"<[^>]+>", " ", reading_html).split())
     schema_author = schema.get("author") or {}
     schema_author = schema_author.get("name", "") if isinstance(schema_author, dict) else ""
     result = {"image_url": image, "image_alt": image_alt, "category": text(category, 100), "author": text(author or schema_author, 150) or "Aao College editorial team", "published_at": str(schema.get("datePublished") or "")[:40], "reading_minutes": max(1, math.ceil(word_count / 200))}
