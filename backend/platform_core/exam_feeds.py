@@ -20,7 +20,7 @@ from .models import ExamFeedState
 logger = logging.getLogger(__name__)
 INDIA = ZoneInfo("Asia/Kolkata")
 REFRESH_SECONDS = 15 * 60
-MAX_BYTES = 2 * 1024 * 1024
+MAX_BYTES = 4 * 1024 * 1024
 SOURCES = {
     "nta-board": ("https://nta.ac.in/NoticeBoardArchive", "National Testing Agency"),
     "nta-notices": ("https://www.nta.gov.in/notices/", "National Testing Agency"),
@@ -177,7 +177,7 @@ def fetch_source(key):
     raise ValueError("too_many_redirects")
 
 
-def refresh_due_exam_feeds(*, force=False):
+def refresh_due_exam_feeds(*, force=False, retry_errors=False):
     close_old_connections()
     try:
         for key in SOURCES:
@@ -185,9 +185,12 @@ def refresh_due_exam_feeds(*, force=False):
             state, _ = ExamFeedState.objects.get_or_create(key=key)
             due = ExamFeedState.objects.filter(pk=state.pk)
             if not force:
-                due = due.filter(Q(next_check_at__lte=now) | Q(next_check_at=None))
+                condition = Q(next_check_at__lte=now) | Q(next_check_at=None)
+                if retry_errors:
+                    condition |= ~Q(error_code="")
+                due = due.filter(condition)
             # Claim before network I/O; concurrent worker instances skip this feed.
-            if not due.update(attempted_at=now, next_check_at=now + timedelta(seconds=REFRESH_SECONDS)):
+            if not due.update(attempted_at=now, next_check_at=now + timedelta(seconds=REFRESH_SECONDS), error_code=""):
                 continue
             try:
                 notices = parse_source(key, fetch_source(key), now)
@@ -222,11 +225,13 @@ def cached_exam_updates():
 
 
 async def run_exam_feed_worker():
+    first = True
     while True:
         try:
-            await sync_to_async(refresh_due_exam_feeds, thread_sensitive=False)()
+            await sync_to_async(refresh_due_exam_feeds, thread_sensitive=False)(retry_errors=first)
         except asyncio.CancelledError:
             raise
         except Exception:
             logger.warning("Exam notice synchronization will retry after a cache failure.")
+        first = False
         await asyncio.sleep(60)

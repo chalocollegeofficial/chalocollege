@@ -42,6 +42,14 @@ class ExamSourceParsingTests(SimpleTestCase):
 
 
 class ExamFeedCacheTests(TestCase):
+    def test_startup_retries_failed_sources_without_waiting_for_old_schedule(self):
+        ExamFeedState.objects.create(key="nta-board", error_code="source_unavailable", next_check_at=NOW+timedelta(minutes=15))
+        with patch("platform_core.exam_feeds.SOURCES", {"nta-board": SOURCES["nta-board"]}), patch("platform_core.exam_feeds.timezone.now", return_value=NOW), patch("platform_core.exam_feeds.close_old_connections"), patch("platform_core.exam_feeds.fetch_source", return_value=BOARD) as fetch:
+            refresh_due_exam_feeds(retry_errors=True)
+            refresh_due_exam_feeds(retry_errors=True)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(ExamFeedState.objects.get().error_code, "")
+
     def test_refresh_is_automatic_and_does_not_refetch_before_due(self):
         with patch("platform_core.exam_feeds.SOURCES", {"nta-board": SOURCES["nta-board"]}), patch("platform_core.exam_feeds.timezone.now", return_value=NOW), patch("platform_core.exam_feeds.close_old_connections"), patch("platform_core.exam_feeds.fetch_source", return_value=BOARD) as fetch:
             refresh_due_exam_feeds()
