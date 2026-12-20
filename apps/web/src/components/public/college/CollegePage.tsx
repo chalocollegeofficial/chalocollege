@@ -27,7 +27,7 @@ export function CollegePage({ page, related }: { page: ContentPage; related: Pag
   const data = page.college_data;
   const images = data?.images || [];
   const courses = data?.courses || [];
-  const facilities = data?.facilities || [];
+  const facilities = (data?.facilities || []).filter(item => !["", "[]", "{}", "n/a", "na"].includes(item.trim().toLowerCase()));
   const about = paragraphs(data?.overview || "");
   const location = collegeLocation(page);
   const aside = (<aside className={styles.aside} aria-labelledby="fee-heading"><span className={styles.eyebrow}>PLAN YOUR QUESTIONS</span><h2 id="fee-heading">Fee snapshot</h2><p className={styles.feeValue}>{data?.fee_range || "Fee not listed"}</p><p className={styles.feeScope}>College-wide range, as listed</p><p className={styles.feeNote}>{collegeFeeNote(data?.fee_range)}</p><a href="#get-guidance" className="button">Ask about this college <ArrowUpRight size={17} aria-hidden="true" /></a>{data?.website_url && <a className={styles.officialLink} href={data.website_url} target="_blank" rel="noopener noreferrer">Visit college website <ArrowUpRight size={15} aria-hidden="true" /></a>}<p className={styles.asideNote}><Info size={16} aria-hidden="true" />An enquiry requests guidance. It does not reserve a seat or guarantee admission.</p>{page.reviewed_at && <p className={styles.reviewDate}>Editorial review: <time dateTime={page.reviewed_at}>{new Date(page.reviewed_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" })}</time></p>}</aside>);
