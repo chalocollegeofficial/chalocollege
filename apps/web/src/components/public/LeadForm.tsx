@@ -1,26 +1,29 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 
 export function LeadForm({
   interest = "",
   sourcePage = "/",
+  compact = false,
 }: {
   interest?: string;
   sourcePage?: string;
+  compact?: boolean;
 }) {
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
-  const [submissionId] = useState(() => globalThis.crypto.randomUUID());
+  const submissionId = useRef<string | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError("");
     try {
+      submissionId.current ??= globalThis.crypto.randomUUID();
       await api("public/leads/", {
         method: "POST",
         body: JSON.stringify({
@@ -31,11 +34,12 @@ export function LeadForm({
           message: form.get("message") || "",
           consent: form.get("consent") === "on",
           source_page: sourcePage,
-          submission_id: submissionId,
+          submission_id: submissionId.current,
           website: form.get("website") || "",
         }),
       });
       setSubmitted(true);
+      window.dispatchEvent(new Event("aaocollege:enquiry-submitted"));
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -44,7 +48,12 @@ export function LeadForm({
   }
   if (submitted)
     return (
-      <section className="enquiry-success" role="status">
+      <section
+        className={`enquiry-success${compact ? " enquiry-success-compact" : ""}`}
+        role="status"
+        tabIndex={-1}
+        ref={(element) => element?.focus()}
+      >
         <CheckCircle2 size={36} />
         <h2>Your next step is in motion.</h2>
         <p>
@@ -54,22 +63,27 @@ export function LeadForm({
       </section>
     );
   return (
-    <section className="enquiry-section" id="get-guidance">
-      <div className="enquiry-intro">
-        <span className="eyebrow">Let’s figure it out, together</span>
-        <h2>
-          A clearer plan for
-          <br />
-          your next chapter.
-        </h2>
-        <p>
-          Tell us what you are looking for. Our team can help you compare your
-          options and plan your application.
-        </p>
-        <span className="small-note">
-          Your enquiry goes directly to our admissions team.
-        </span>
-      </div>
+    <section
+      className={compact ? "enquiry-compact" : "enquiry-section"}
+      id={compact ? undefined : "get-guidance"}
+    >
+      {!compact && (
+        <div className="enquiry-intro">
+          <span className="eyebrow">Let’s figure it out, together</span>
+          <h2>
+            A clearer plan for
+            <br />
+            your next chapter.
+          </h2>
+          <p>
+            Tell us what you are looking for. Our team can help you compare your
+            options and plan your application.
+          </p>
+          <span className="small-note">
+            Your enquiry goes directly to our admissions team.
+          </span>
+        </div>
+      )}
       <form onSubmit={submit} className="enquiry-form">
         <div className="form-grid">
           <label>
@@ -114,15 +128,17 @@ export function LeadForm({
             />
           </label>
         </div>
-        <label>
-          Your question <span className="muted">(optional)</span>
-          <textarea
-            name="message"
-            rows={3}
-            maxLength={3000}
-            placeholder="Tell us where you need a little guidance."
-          />
-        </label>
+        {!compact && (
+          <label>
+            Your question <span className="muted">(optional)</span>
+            <textarea
+              name="message"
+              rows={3}
+              maxLength={3000}
+              placeholder="Tell us where you need a little guidance."
+            />
+          </label>
+        )}
         <div className="honeypot" aria-hidden="true">
           <label>
             Website

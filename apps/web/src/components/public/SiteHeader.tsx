@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { ArrowUpRight, Menu } from "lucide-react";
 import { Brand } from "./Brand";
+import { LeadCapture } from "./LeadCapture";
 
 const navigation = [
   ["/colleges", "Colleges"],
@@ -14,6 +16,8 @@ const navigation = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const openGuidance = () => setOpenPath(pathname);
   return (
     <>
       <header className="site-header">
@@ -33,9 +37,17 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="header-actions">
-            <Link href="/contact" className="button button-small">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={openGuidance}
+              aria-haspopup="dialog"
+            >
               Get guidance <ArrowUpRight size={16} />
-            </Link>
+            </button>
+            <noscript>
+              <Link href="/contact">Contact our team</Link>
+            </noscript>
           </div>
           <details key={pathname} className="mobile-navigation">
             <summary aria-label="Open navigation">
@@ -48,11 +60,32 @@ export function SiteHeader() {
                   {title}
                 </Link>
               ))}
-              <Link href="/contact">Talk to a counselor</Link>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                  openGuidance();
+                }}
+                aria-haspopup="dialog"
+              >
+                Talk to a counselor <ArrowUpRight size={16} />
+              </button>
+              <noscript>
+                <Link href="/contact">Contact our team</Link>
+              </noscript>
             </nav>
           </details>
         </div>
       </header>
+      <LeadCapture
+        key={pathname}
+        sourcePage={pathname}
+        open={openPath === pathname}
+        onOpen={openGuidance}
+        onClose={() => setOpenPath(null)}
+      />
     </>
   );
 }
