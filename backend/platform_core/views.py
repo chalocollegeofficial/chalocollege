@@ -22,6 +22,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .content import seo_issues
+from .exam_feeds import cached_exam_updates
 from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, Role, Stage, User, WebhookEvent
 from .permissions import CAPABILITIES, require_capability, visible_leads
 from .serializers import ActivitySerializer, FollowUpSerializer, LeadSerializer, PageSerializer, PublicLeadSerializer, RoleSerializer, StageSerializer, UserSerializer
@@ -36,6 +37,15 @@ def audit(user, action_name, object_id=""):
 def csrf_token(request):
     response = Response({"csrfToken": get_token(request)})
     response["Cache-Control"] = "no-store"
+    return response
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@throttle_classes([])
+def public_exam_updates(request):
+    response = Response(cached_exam_updates())
+    response["Cache-Control"] = "public, max-age=60"
     return response
 
 

@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/v1/auth/me/", views.me),
     path("api/v1/public/pages/", views.public_pages),
     path("api/v1/public/page/", views.public_page),
+    path("api/v1/public/exam-updates/", views.public_exam_updates),
     path("api/v1/public/leads/", views.PublicLeadView.as_view()),
     path("api/v1/public/submissions/", PublicSubmissionView.as_view()),
     path("api/v1/crm/options/", views.crm_options),

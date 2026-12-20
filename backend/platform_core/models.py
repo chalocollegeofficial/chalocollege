@@ -57,6 +57,15 @@ class ContentPage(models.Model):
         ordering = ["path"]
 
 
+class ExamFeedState(models.Model):
+    key = models.CharField(max_length=40, unique=True)
+    notices = models.JSONField(default=list)
+    attempted_at = models.DateTimeField(null=True, blank=True)
+    synced_at = models.DateTimeField(null=True, blank=True)
+    next_check_at = models.DateTimeField(null=True, blank=True)
+    error_code = models.CharField(max_length=40, blank=True)
+
+
 class Stage(models.Model):
     name = models.CharField(max_length=60, unique=True)
     position = models.PositiveIntegerField(default=0)

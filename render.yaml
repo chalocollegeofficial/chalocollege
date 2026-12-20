@@ -32,6 +32,8 @@ services:
           property: connectionString
       - key: RUN_EMBEDDED_WORKER
         value: "true"
+      - key: EXAM_FEED_SYNC_ENABLED
+        value: "true"
       - key: BOOTSTRAP_ADMIN_USERNAME
         value: admin
       - key: BOOTSTRAP_ADMIN_PASSWORD

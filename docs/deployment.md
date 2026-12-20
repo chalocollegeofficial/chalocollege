@@ -6,6 +6,8 @@ The root `render.yaml` defines only three **free** resources in Singapore: the N
 
 The free API runs one Uvicorn process with `RUN_EMBEDDED_WORKER=true`. Its FastAPI lifespan starts a queue consumer and cancels it on shutdown. Queue processing uses separate database connections, retains persisted deduplication/retries, and leaves provider payloads out of logs. Normal Docker deployments still use the standalone worker unless this flag is explicitly enabled.
 
+`EXAM_FEED_SYNC_ENABLED=true` starts a separate task that automatically synchronizes official exam notices every 15 minutes into PostgreSQL. The public strip uses this cache and visible tabs refresh every five minutes. Sync resumes automatically when a sleeping free API wakes. See [exam updates](exam-updates.md) for sources, expiry and failure handling.
+
 Free instances can sleep. Queued work and retries resume when the API wakes, including when an ad webhook reaches it; this is best-effort processing rather than an always-on worker. The provider must retry cold-start timeouts. Render Free Postgres expires after **30 days** and has no managed backups. Export/migrate important data before expiration. Do not treat this free evaluation setup as permanent production hosting.
 
 1. Connect GitHub in Render and grant access to the private deployment repository. Create a Blueprint from its `render-free` branch and check that all three resources show the Free plan before applying it.

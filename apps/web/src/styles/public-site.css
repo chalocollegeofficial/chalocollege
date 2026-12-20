@@ -156,7 +156,7 @@
   position: relative;
   isolation: isolate;
   min-height: 680px;
-  height: calc(100svh - 112px);
+  height: calc(100svh - 80px - var(--notice-strip-height, 44px));
   max-height: 960px;
   overflow: clip;
   background: #233b53;
@@ -1001,7 +1001,7 @@
   }
   .cinema-hero {
     min-height: 640px;
-    height: calc(100svh - 112px);
+    height: calc(100svh - 80px - var(--notice-strip-height, 44px));
     max-height: 900px;
   }
   .cinema-content {
@@ -1173,7 +1173,7 @@
   }
   .cinema-hero {
     min-height: 650px;
-    height: calc(100svh - 102px);
+    height: calc(100svh - 72px - var(--notice-strip-height, 80px));
     max-height: 820px;
   }
   .cinema-content {

@@ -10,6 +10,23 @@ from platform_core.embedded_worker import (
 
 
 class EmbeddedWorkerTests(SimpleTestCase):
+    async def test_exam_feed_task_starts_and_stops_independently(self):
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+
+        async def feed_worker():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        with patch.dict(os.environ, {"RUN_EMBEDDED_WORKER": "false", "EXAM_FEED_SYNC_ENABLED": "true"}):
+            with patch("platform_core.embedded_worker.run_exam_feed_worker", feed_worker):
+                async with integration_lifespan(None):
+                    await asyncio.wait_for(started.wait(), timeout=2)
+                self.assertTrue(stopped.is_set())
+
     def test_database_connections_are_released_on_provider_errors(self):
         with patch("platform_core.embedded_worker.close_old_connections") as close:
             with patch("platform_core.embedded_worker.process_next_event", side_effect=RuntimeError):

@@ -9,6 +9,7 @@ from asgiref.sync import sync_to_async
 from django.db import close_old_connections
 
 from .integrations import process_next_event
+from .exam_feeds import run_exam_feed_worker
 
 logger = logging.getLogger(__name__)
 
@@ -40,12 +41,17 @@ async def run_embedded_worker():
 @asynccontextmanager
 async def integration_lifespan(app):
     worker = None
+    exam_worker = None
     if os.getenv("RUN_EMBEDDED_WORKER", "false").lower() == "true":
         worker = asyncio.create_task(run_embedded_worker(), name="lead-queue-worker")
+    if os.getenv("EXAM_FEED_SYNC_ENABLED", "false").lower() == "true":
+        exam_worker = asyncio.create_task(run_exam_feed_worker(), name="exam-notice-worker")
     try:
         yield
     finally:
-        if worker is not None:
-            worker.cancel()
+        for task in (worker, exam_worker):
+            if task is None:
+                continue
+            task.cancel()
             with suppress(asyncio.CancelledError):
-                await worker
+                await task

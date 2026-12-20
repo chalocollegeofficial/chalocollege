@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Phone } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { Brand } from "./Brand";
 
 const navigation = [
@@ -16,14 +16,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   return (
     <>
-      <div className="utility-bar">
-        <div className="container utility-inner">
-          <span>College discovery & admission guidance across India.</span>
-          <a href="tel:+917065657041">
-            <Phone size={12} aria-hidden="true" /> +91 70656 57041
-          </a>
-        </div>
-      </div>
       <header className="site-header">
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label="Aao College home">
