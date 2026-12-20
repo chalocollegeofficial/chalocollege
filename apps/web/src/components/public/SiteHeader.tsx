@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronDown, Menu, Phone } from "lucide-react";
 import { Brand } from "./Brand";
 import { LeadCapture } from "./LeadCapture";
 import { CollegeMegaMenu } from "./directory/CollegeMegaMenu";
+import megaStyles from "./directory/CollegeMegaMenu.module.css";
 import type { DirectoryResult } from "@/lib/directory-types";
 
 const navigation = [
@@ -65,7 +66,7 @@ export function SiteHeader({directory}:{directory?:DirectoryResult["facets"]}) {
               <details
                 key={href + pathname}
                 name="header-navigation"
-                className={`header-dropdown${href==="/colleges"&&directory?" college-mega":""}`}
+                className={`header-dropdown${href==="/colleges"&&directory?` college-mega ${megaStyles.menu}`:""}`}
                 onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.open=false;event.currentTarget.querySelector("summary")?.focus();}}}
               >
                 <summary
