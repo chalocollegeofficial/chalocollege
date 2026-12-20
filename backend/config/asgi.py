@@ -17,6 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from platform_core.integrations import enqueue
 from platform_core.embedded_worker import integration_lifespan
+from platform_core.models import ContentPage, WebhookEvent
 
 application = FastAPI(title="Aao College integration gateway", lifespan=integration_lifespan, docs_url="/hooks/docs" if settings.DEBUG else None, redoc_url=None, openapi_url="/hooks/openapi.json" if settings.DEBUG else None)
 
@@ -46,6 +47,9 @@ async def health():
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
             cursor.fetchone()
+        # A reachable but unmigrated PostgreSQL instance cannot serve this app.
+        ContentPage.objects.exists()
+        WebhookEvent.objects.exists()
     try:
         await sync_to_async(check_database, thread_sensitive=True)()
     except Exception:

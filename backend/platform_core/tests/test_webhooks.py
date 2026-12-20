@@ -4,6 +4,7 @@ import json
 from unittest.mock import patch
 
 from django.test import TransactionTestCase
+from django.db import ProgrammingError
 from fastapi.testclient import TestClient
 
 from config.asgi import application
@@ -22,6 +23,15 @@ class WebhookTests(TransactionTestCase):
     def google_payload(self, **updates):
         return {"lead_id": "google-unique-123", "google_key": "test-google-webhook-key", "campaign_id": 12345, "form_id": 10001,
                 "user_column_data": [{"column_id": "FULL_NAME", "string_value": "Webhook test student"}, {"column_id": "PHONE_NUMBER", "string_value": "+919000000003"}], **updates}
+
+    def test_health_accepts_a_migrated_database(self):
+        self.assertEqual(self.client.get("/health").status_code, 200)
+
+    def test_health_rejects_a_database_without_application_tables(self):
+        with patch("config.asgi.ContentPage.objects.exists", side_effect=ProgrammingError("missing application table")):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"detail": "Service unavailable"})
 
     def test_google_invalid_key_does_not_queue(self):
         self.assertEqual(self.client.post("/hooks/google", json=self.google_payload(google_key="invalid")).status_code, 403)

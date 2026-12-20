@@ -11,13 +11,15 @@ Free instances can sleep. Queued work and retries resume when the API wakes, inc
 1. Connect GitHub in Render and grant access to the private deployment repository. Create a Blueprint from its `render-free` branch and check that all three resources show the Free plan before applying it.
 2. The API gets its generated Django secret and PostgreSQL connection from Render. The website references the API's public HTTPS origin through `RENDER_EXTERNAL_URL`, so a laptop's localhost URL is never used in deployment.
 3. Wait for the API's `/health` and the website's `/` readiness checks to pass. Then add the exact generated website origin to the API's `CSRF_TRUSTED_ORIGINS`, alongside the intended custom domain, and redeploy the API before testing sign-in or submissions.
-4. Create the first owner by entering `BOOTSTRAP_ADMIN_USERNAME` and a strong `BOOTSTRAP_ADMIN_PASSWORD` in the API service's protected environment settings, then redeploy. Existing passwords are preserved. Remove those bootstrap values after the owner is created. There is no default login.
+4. The free Blueprint provisions the first owner as `admin` with a strong password generated in Render's protected `BOOTSTRAP_ADMIN_PASSWORD` variable. The account owner retrieves it directly in Render and can then change it through the team dashboard. No password is stored in source or printed to logs. Existing passwords are preserved on later deployments.
 5. Verify the homepage, college profiles, metadata, redirects, image loading, enquiry-to-CRM flow, assigned-lead permissions and publishing on the live Render URLs.
 6. Add `aaocollege.com` to the Render web service only after verification, update its existing DNS records using Render's displayed targets, and verify HTTPS and redirects. The previous Netlify deployment stays available until cutover succeeds.
 
 The fixture contains public content only. Old private Supabase users, enquiries and files still require an authorized export and reconciliation. Meta/Google business accounts and credentials must be connected separately before live ad leads can sync.
 
 Blueprint reference: [Render](https://render.com/docs/blueprint-spec). Free hosting constraints: [Render Free](https://render.com/docs/free).
+
+The custom Docker start command explicitly invokes `/app/backend-entrypoint.sh` before Uvicorn, ensuring migrations, roles, owner provisioning and content import run even when the host overrides the image entrypoint. The `/health` readiness probe checks application tables as well as the PostgreSQL connection.
 
 ## Alternative: Netlify with a managed Python backend
 
