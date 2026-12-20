@@ -10,6 +10,8 @@ export interface ExamUpdate {
   checkedAt: string;
   expiresAt: string;
   status: "Notice" | "Upcoming";
+  pagePath?: string | null;
+  events?: { label: string; date: string; source_url: string }[];
 }
 
 // Reviewed against the linked official sources. Replace or retire notices

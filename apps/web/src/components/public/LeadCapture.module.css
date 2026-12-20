@@ -160,7 +160,7 @@
 }
 .prompt {
   position: fixed;
-  bottom: 24px;
+  bottom: 100px;
   right: 24px;
   z-index: 45;
   width: min(352px, calc(100vw - 48px));

@@ -4,18 +4,18 @@ import { siteUrl } from "@/lib/catalog";
 import "@/styles/globals.css";
 import "@/styles/content-additions.css";
 import "@/styles/public-site.css";
+import "@/styles/discovery-navigation.css";
+import "@/styles/responsive-layout.css";
 
-const sourceSans = localFont({
-  src: "./fonts/source-sans-3.woff2",
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-public",
   display: "swap",
-  weight: "200 900",
-});
-const libreCaslon = localFont({
-  src: "./fonts/libre-caslon-display.woff2",
-  variable: "--font-editorial",
-  display: "swap",
-  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -51,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${sourceSans.variable} ${libreCaslon.variable}`}
+      className={poppins.variable}
       data-scroll-behavior="smooth"
     >
       <body>

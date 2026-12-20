@@ -49,6 +49,14 @@ def public_exam_updates(request):
     return response
 
 
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@throttle_classes([])
+def public_discovery(request):
+    from .discovery import discovery_summary
+    return Response(discovery_summary())
+
+
 @method_decorator(csrf_protect, name="dispatch")
 class LoginView(APIView):
     authentication_classes = []

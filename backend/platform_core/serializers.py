@@ -53,7 +53,7 @@ class PageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentPage
         fields = "__all__"
-        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data"]
+        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data", "discovery_data"]
 
     def validate_path(self, value):
         if not value.startswith("/") or "//" in value or any(char in value for char in "?#\\"):

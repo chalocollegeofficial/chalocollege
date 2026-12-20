@@ -30,6 +30,10 @@ export interface PageSummary {
   reading_minutes?: number;
 }
 export interface ContentPage extends PageSummary {
+  discovery_data?:
+    | import("./discovery").ExamProfile
+    | import("./discovery").ScholarshipProfile
+    | import("./discovery").StreamProfile;
   id: number;
   college_data?: CollegeData;
   blog_profile?: BlogProfile;

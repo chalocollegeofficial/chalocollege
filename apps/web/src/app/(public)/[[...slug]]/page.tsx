@@ -19,6 +19,7 @@ import { CollegePage } from "@/components/public/college/CollegePage";
 import { collegeDescription, collegeSchemas } from "@/lib/college-content";
 import { BlogArticle } from "@/components/public/blog/BlogArticle";
 import { blogSchemas } from "@/lib/blog-content";
+import { DiscoveryPage } from "@/components/public/discovery/DiscoveryPage";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -112,6 +113,10 @@ export default async function PublicPage({ params }: Props) {
       publisher: { "@id": `${siteUrl}/#organization` },
     });
   }
+  if (["exam", "scholarship", "stream"].includes(page.kind)) {
+    schemas.push({"@context":"https://schema.org","@type":"WebPage","@id":`${siteUrl}${path}#page`,url:`${siteUrl}${path}`,name:page.heading,description:page.description,inLanguage:"en-IN",isBasedOn:page.source_urls,publisher:{"@id":`${siteUrl}/#organization`}});
+    schemas.push({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl},{"@type":"ListItem",position:2,name:page.kind==="exam"?"Exams":page.kind==="scholarship"?"Scholarships":"Streams",item:siteUrl+(page.kind==="exam"?"/exams":page.kind==="scholarship"?"/scholarships":"/streams")},{"@type":"ListItem",position:3,name:page.heading,item:`${siteUrl}${path}`}]});
+  }
   const schemaScript = (
     <script
       type="application/ld+json"
@@ -125,6 +130,7 @@ export default async function PublicPage({ params }: Props) {
         <HomePage page={page} pages={pages} />
       </>
     );
+  if (path === "/exams" || path === "/exams/updates" || path === "/streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
   const listingKind =
     path === "/colleges"
       ? "college"

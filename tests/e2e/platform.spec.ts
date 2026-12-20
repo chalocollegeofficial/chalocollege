@@ -30,7 +30,9 @@ test("public site works without JavaScript and preserves SEO metadata", async ({
   ).toBeGreaterThanOrEqual(2);
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect((await sitemap.text()).match(/<loc>/g)?.length).toBe(647);
+  const sitemapText = await sitemap.text();
+  expect(sitemapText.match(/<loc>/g)?.length).toBeGreaterThanOrEqual(647);
+  expect(sitemapText).toContain("https://aaocollege.com/exams");
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
   await context.close();
 });

@@ -8,8 +8,15 @@ import { JourneySection } from "./home/JourneySection";
 import { CollegeDiscovery } from "./home/CollegeDiscovery";
 import { CampusPerspective } from "./home/CampusPerspective";
 import { ApplicationChecklist } from "./home/ApplicationChecklist";
+import { getDiscoveryCatalog } from "@/lib/discovery";
+import {
+  ExamCards,
+  InstitutionStrip,
+  ScholarshipCards,
+  StreamCards,
+} from "./discovery/DiscoveryCards";
 
-export function HomePage({
+export async function HomePage({
   page,
   pages,
 }: {
@@ -17,9 +24,14 @@ export function HomePage({
   pages: PageSummary[];
 }) {
   const blogs = pages.filter((item) => item.kind === "blog").slice(0, 3);
+  const discovery = await getDiscoveryCatalog();
   return (
     <div className="editorial-home">
       <HomeHero />
+      <InstitutionStrip pages={pages} />
+      <StreamCards streams={discovery.streams} compact />
+      <ExamCards exams={discovery.exams} compact />
+      <ScholarshipCards scholarships={discovery.scholarships} compact />
       <CollegeDiscovery pages={pages} />
       <CampusPerspective />
       <JourneySection />

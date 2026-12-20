@@ -25,6 +25,7 @@ SOURCES = {
     "nta-board": ("https://nta.ac.in/NoticeBoardArchive", "National Testing Agency"),
     "nta-notices": ("https://www.nta.gov.in/notices/", "National Testing Agency"),
     "gate-2027": ("https://gate2027.iitm.ac.in/notifications", "IIT Madras — GATE 2027"),
+    "jee-advanced": ("https://jeeadv.ac.in/", "JEE (Advanced) - official examination portal"),
 }
 
 
@@ -37,7 +38,7 @@ def official_url(url, base):
         return None
     host = (parsed.hostname or "").lower()
     allowed = any(host == root or host.endswith("." + root) for root in (
-        "nta.ac.in", "nta.gov.in", "nta.nic.in", "iitm.ac.in",
+        "nta.ac.in", "nta.gov.in", "nta.nic.in", "iitm.ac.in", "jeeadv.ac.in",
     )) or host == "cdnbbsr.s3waas.gov.in"
     if parsed.scheme != "https" or not allowed or parsed.username or parsed.password or port not in (None, 443):
         return None
@@ -57,6 +58,7 @@ def parse_date(text):
 
 def exam_name(title):
     for pattern, label in (
+        (r"JEE.{0,5}Advanced", "JEE (Advanced)"),
         (r"CUET\s*\(?\s*PG", "CUET PG"), (r"CUET", "CUET UG"),
         (r"CMAT", "CMAT"), (r"JEE", "JEE Main"), (r"NEET", "NEET UG"),
         (r"NIFT", "NIFT"), (r"CSIR", "CSIR NET"), (r"UGC.{0,4}NET", "UGC NET"),
@@ -135,6 +137,27 @@ def parse_source(key, html, now):
                 exam=tag.get_text(" ", strip=True) if tag else None,
                 published=parse_date(stamp["datetime"]), valid_until=valid_until,
                 detail=summary.get_text(" ", strip=True) if summary else ""))
+    elif key == "jee-advanced":
+        rows = soup.select(".ann-card")
+        if not rows:
+            raise ValueError("source_markup_changed")
+        for row in rows[:40]:
+            text = row.select_one(".announcement__text")
+            stamp = row.select_one(".ann-date")
+            if not text or not stamp:
+                continue
+            published_match = re.search(r"Posted on ([A-Za-z]+ \d{1,2}, \d{4})", stamp.get_text(" ", strip=True))
+            published = parse_date(published_match.group(1)) if published_match else None
+            headline = text.get_text(" ", strip=True)
+            link = text.find("a", href=True)
+            notice = make_notice(key, headline, link["href"] if link else SOURCES[key][0], now, published=published)
+            event_match = re.search(r"will be held on ([A-Za-z]+ \d{1,2}, \d{4})", headline)
+            exam_date = parse_date(event_match.group(1)) if event_match else None
+            if notice and exam_date:
+                notice["events"] = [{"label": "Examination date", "date": exam_date.isoformat(), "source_url": notice["href"]}]
+                notice["expiresAt"] = datetime.combine(exam_date + timedelta(days=1), datetime.min.time(), tzinfo=INDIA).isoformat()
+                notice["status"] = "Upcoming"
+            notices.append(notice)
     else:
         rows = soup.select("main table tbody tr")
         if not rows:
@@ -200,6 +223,8 @@ def refresh_due_exam_feeds(*, force=False, retry_errors=False):
                 logger.warning("Official exam source refresh will be retried: %s", key)
             else:
                 ExamFeedState.objects.filter(pk=state.pk).update(notices=notices, synced_at=now, error_code="")
+        from .discovery import sync_discovery_pages
+        sync_discovery_pages()
     finally:
         close_old_connections()
 
@@ -219,6 +244,10 @@ def cached_exam_updates():
             if identity not in seen:
                 seen.add(identity)
                 notices.append(notice)
+    from .discovery import notice_path, exam_family
+    from .models import ContentPage
+    available = set(ContentPage.objects.filter(kind="exam", published=True).values_list("path", flat=True))
+    notices = [{**item, "pagePath": path if (path := notice_path(item)) in available else None} for item in notices if exam_family(item)]
     notices.sort(key=lambda item: item.get("publishedAt") or item.get("documentDate") or "", reverse=True)
     return {"items": notices[:12], "lastSyncedAt": max(synced).isoformat() if synced else None,
             "refreshIntervalSeconds": REFRESH_SECONDS}
@@ -229,6 +258,8 @@ async def run_exam_feed_worker():
     while True:
         try:
             await sync_to_async(refresh_due_exam_feeds, thread_sensitive=False)(retry_errors=first)
+            from .scholarship_feed import refresh_scholarships
+            await sync_to_async(refresh_scholarships, thread_sensitive=False)()
         except asyncio.CancelledError:
             raise
         except Exception:

@@ -1,9 +1,5 @@
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Newspaper,
-  Phone,
-} from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronDown, Newspaper } from "lucide-react";
 import { examDateLabel, examUpdateLabel } from "@/lib/exam-updates";
 import { getLiveExamUpdates } from "@/lib/exam-feed";
 import { ExamFeedRefresh } from "./ExamFeedRefresh";
@@ -19,19 +15,19 @@ export async function ExamUpdatesStrip() {
         (total, notice) =>
           total +
           notice.exam.length +
-          Math.min(notice.headline.length, 110) +
+          Math.min(notice.headline.length, 80) +
           20,
         0,
       ) / 7,
     ),
   );
-
   return (
     <aside className="exam-strip" aria-label="Entrance exam updates">
       <ExamFeedRefresh />
       <div className="container exam-strip-inner">
         <span className="exam-strip-label">
-          <Newspaper size={14} aria-hidden="true" /> Exam updates
+          <Newspaper size={16} aria-hidden="true" />
+          Latest news
         </span>
         <div
           className="exam-ticker-viewport"
@@ -55,22 +51,37 @@ export async function ExamUpdatesStrip() {
                   notices.map((notice) => (
                     <li key={notice.id}>
                       <a
-                        href={notice.href}
-                        target="_blank"
+                        href={notice.pagePath || notice.href}
+                        target={notice.pagePath ? undefined : "_blank"}
                         rel="noopener noreferrer"
                         tabIndex={duplicate ? -1 : undefined}
                         aria-label={`${notice.exam}: ${notice.headline}`}
                       >
-                        <span className="exam-status">
-                          {examUpdateLabel(notice, now)}
+                        <span className="exam-mini-mark">
+                          {notice.exam.startsWith("NTA")
+                            ? "NTA"
+                            : notice.exam
+                                .replace(/20\d{2}/g, "")
+                                .replace(/\(Advanced\)/g, "Adv")
+                                .trim()}
                         </span>
-                        <strong>{notice.exam}</strong>
-                        <span>
-                          {notice.headline.length > 110
-                            ? `${notice.headline.slice(0, 107)}…`
-                            : notice.headline}
+                        <span className="exam-news-copy">
+                          <strong>
+                            {notice.headline.length > 72
+                              ? `${notice.headline.slice(0, 69)}…`
+                              : notice.headline}
+                          </strong>
+                          <small>
+                            <span className="exam-status">
+                              {examUpdateLabel(notice, now)}
+                            </span>
+                            {examDateLabel(
+                              notice.publishedAt ||
+                                notice.documentDate ||
+                                notice.checkedAt,
+                            )}
+                          </small>
                         </span>
-                        <ArrowUpRight size={13} aria-hidden="true" />
                       </a>
                     </li>
                   ))
@@ -82,8 +93,8 @@ export async function ExamUpdatesStrip() {
                       rel="noopener noreferrer"
                       tabIndex={duplicate ? -1 : undefined}
                     >
-                      Read the latest official NTA exam notices{" "}
-                      <ArrowUpRight size={13} aria-hidden="true" />
+                      Read the latest official NTA exam notices
+                      <ArrowUpRight size={13} />
                     </a>
                   </li>
                 )}
@@ -93,7 +104,8 @@ export async function ExamUpdatesStrip() {
         </div>
         <details className="exam-updates-details">
           <summary>
-            All updates <ChevronDown size={13} aria-hidden="true" />
+            Quick view
+            <ChevronDown size={13} />
           </summary>
           <div className="exam-updates-panel">
             <div className="exam-panel-heading">
@@ -101,11 +113,11 @@ export async function ExamUpdatesStrip() {
               <span>
                 {syncedAt
                   ? "Automatically synced from official exam sources"
-                  : "Official notices, important dates & next steps"}
+                  : "Reviewed notices and official examination links"}
               </span>
               {syncedAt && (
                 <small>
-                  Last sync:{" "}
+                  Last successful sync:{" "}
                   <time dateTime={syncedAt}>
                     {new Intl.DateTimeFormat("en-IN", {
                       day: "numeric",
@@ -131,8 +143,8 @@ export async function ExamUpdatesStrip() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {notice.headline}{" "}
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                    {notice.headline}
+                    <ArrowUpRight size={15} />
                   </a>
                   <p>{notice.detail}</p>
                   <small>
@@ -140,42 +152,55 @@ export async function ExamUpdatesStrip() {
                     <time dateTime={notice.checkedAt}>
                       {examDateLabel(notice.checkedAt)}
                     </time>
-                    {notice.publishedAt && (
+                    {(notice.publishedAt || notice.documentDate) && (
                       <>
                         {" "}
-                        · Notice{" "}
-                        <time dateTime={notice.publishedAt}>
-                          {examDateLabel(notice.publishedAt)}
-                        </time>
-                      </>
-                    )}
-                    {notice.documentDate && !notice.publishedAt && (
-                      <>
-                        {" "}
-                        · Document date{" "}
-                        <time dateTime={notice.documentDate}>
-                          {examDateLabel(notice.documentDate)}
+                        · {notice.publishedAt
+                          ? "Published"
+                          : "Document date"}{" "}
+                        <time
+                          dateTime={
+                            notice.publishedAt || notice.documentDate || ""
+                          }
+                        >
+                          {examDateLabel(
+                            notice.publishedAt || notice.documentDate || "",
+                          )}
                         </time>
                       </>
                     )}
                   </small>
+                  {notice.pagePath && (
+                    <Link
+                      href={notice.pagePath}
+                      className="exam-official-notices"
+                    >
+                      Read exam guide
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
+            <Link href="/exams/updates" className="exam-official-notices">
+              View all exam updates
+              <ArrowUpRight size={14} />
+            </Link>
             <a
-              className="exam-official-notices"
               href="https://nta.gov.in/notices/"
               target="_blank"
               rel="noopener noreferrer"
+              className="exam-official-notices"
             >
-              Latest notices from NTA{" "}
-              <ArrowUpRight size={14} aria-hidden="true" />
+              Latest notices from NTA
+              <ArrowUpRight size={14} />
             </a>
           </div>
         </details>
-        <a className="exam-strip-phone" href="tel:+917065657041">
-          <Phone size={12} aria-hidden="true" /> +91 70656 57041
-        </a>
+        <Link href="/exams/updates" className="exam-strip-viewall">
+          View all
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
     </aside>
   );

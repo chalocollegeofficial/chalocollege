@@ -14,6 +14,7 @@ if (url.protocol !== "https:" && !(development && url.protocol === "http:"))
 if (url.username || url.password)
   throw new Error("Credentials must not be included in the app URL.");
 const origin = url.origin;
+const launchUrl = `${origin}/login`;
 writeFileSync(
   "capacitor.config.json",
   JSON.stringify(
@@ -22,12 +23,16 @@ writeFileSync(
       appName: "Aao College",
       webDir: "www",
       server: {
-        url: origin,
+        url: launchUrl,
         cleartext: development && url.protocol === "http:",
         errorPath: "index.html",
         allowNavigation: [url.hostname],
       },
-      android: { allowMixedContent: false, captureInput: true },
+      android: {
+        allowMixedContent: false,
+        captureInput: true,
+        webContentsDebuggingEnabled: development,
+      },
       backgroundColor: "#f7f9f6",
     },
     null,
@@ -36,6 +41,6 @@ writeFileSync(
 );
 writeFileSync(
   "www/connect.js",
-  `document.getElementById('retry').addEventListener('click',()=>{window.location.href=${JSON.stringify(origin)}});`,
+  `document.getElementById('retry').addEventListener('click',()=>{window.location.href=${JSON.stringify(launchUrl)}});`,
 );
 console.log(`Android website and CRM host: ${origin}`);

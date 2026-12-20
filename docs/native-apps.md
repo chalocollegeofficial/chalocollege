@@ -8,9 +8,9 @@ Both applications open the deployed Aao College website and CRM using the same r
 npm run build:windows
 ```
 
-The NSIS installer and portable executable are written to `artifacts/windows/`. On first launch, enter the HTTPS address of the deployed platform. The desktop app uses a sandboxed renderer with context isolation, Node integration disabled, and restricted native IPC. It has an offline/retry page.
+The NSIS installer and portable executable are written to `artifacts/windows/`. The application connects to `https://aaocollege.com/login` by default and starts maximized to the available screen. Its Website and Team workspace menus switch between public pages and the role-aware dashboard. Admin, developer, staff and SEO accounts use the same server-side permissions as the website. Previously saved Render/preview origins migrate to the canonical domain. The desktop app uses a sandboxed renderer with context isolation, Node integration disabled, and restricted native IPC. It has an offline/retry page.
 
-These local builds are **unsigned**. Configure the organization's Windows code-signing certificate in the release environment before public distribution. Keep certificates and signing passwords out of the repository. Installer generation does not publish the application.
+Windows builds are **unsigned** unless the owner supplies a code-signing certificate. Keep certificates and signing passwords out of the repository. Installer generation does not publish the application.
 
 ## Android
 
@@ -27,6 +27,10 @@ npm run build:android
 ```
 
 The installable debug package is written to `artifacts/android/aao-college-debug.apk`. It is a debug build, not a Play Store release. A release needs the organization's signing key, production URL, versioning, privacy disclosures, and provider/store review where applicable. The app's minimum Android API is defined in `apps/mobile/android/variables.gradle`.
+
+For a signed release build, set `NATIVE_BUILD_TYPE=release` and provide `AAO_ANDROID_KEYSTORE`, `AAO_ANDROID_STORE_PASSWORD`, `AAO_ANDROID_KEY_ALIAS` and `AAO_ANDROID_KEY_PASSWORD` privately in the build environment. Use the owner's PKCS12 keystore. The release output is `artifacts/android/AaoCollege-1.1.0.apk`; version code 2, minimum Android 8.0 (API 26). Preserve the signing key for future updates. Neither keys nor passwords belong in Git, APK assets, public downloads or chat. Earlier debug builds use a different signing identity.
+
+The Android client opens the production sign-in screen. Users can reach the website through its home link and return to their workspace through native back navigation. All four roles use one application; accounts and permissions remain on the server. Release WebView debugging, cleartext traffic, mixed content and application backup are disabled. Both platforms need an internet connection; no student database or embedded dashboard password is included in the binaries.
 
 If Java cannot download the Gradle distribution on your network, use the helper's verified official download:
 

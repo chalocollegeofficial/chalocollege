@@ -7,6 +7,7 @@ if [ "${1:-}" != "worker" ]; then
   python manage.py import_legacy_content --fixture fixtures/public-content.json
   python manage.py import_college_profiles --fixture fixtures/college-profiles.json
   python manage.py restore_migrated_media
+  python manage.py sync_discovery_content
   exec "$@"
 fi
 exec python manage.py process_webhooks

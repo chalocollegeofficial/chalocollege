@@ -104,6 +104,9 @@ export function PageEditor({
                 "blog",
                 "pg",
                 "guide",
+                "exam",
+                "scholarship",
+                "stream",
               ].map((kind) => (
                 <option key={kind}>{kind}</option>
               ))}

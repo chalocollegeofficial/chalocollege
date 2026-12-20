@@ -1,4 +1,5 @@
 :root {
+  --font-editorial: var(--font-public);
   --brand-blue: #2863ed;
   --brand-blue-strong: #2457d6;
   --brand-blue-deep: #123b80;

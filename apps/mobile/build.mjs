@@ -20,6 +20,19 @@ function run(command, args, cwd = process.cwd()) {
     throw new Error(`Build step failed (${result.status})`);
 }
 run(process.execPath, ["configure.mjs"]);
+const release = process.env.NATIVE_BUILD_TYPE === "release";
+if (
+  release &&
+  [
+    "AAO_ANDROID_KEYSTORE",
+    "AAO_ANDROID_STORE_PASSWORD",
+    "AAO_ANDROID_KEY_ALIAS",
+    "AAO_ANDROID_KEY_PASSWORD",
+  ].some((name) => !process.env[name])
+)
+  throw new Error(
+    "Release signing requires the owner's private keystore configuration.",
+  );
 const cli = path.resolve("../../node_modules/@capacitor/cli/bin/capacitor");
 if (!existsSync("android")) run(process.execPath, [cli, "add", "android"]);
 run(process.execPath, [cli, "sync", "android"]);
@@ -51,7 +64,7 @@ try {
       "-classpath",
       path.resolve("android/gradle/wrapper/gradle-wrapper.jar"),
       "org.gradle.wrapper.GradleWrapperMain",
-      "assembleDebug",
+      release ? "assembleRelease" : "assembleDebug",
       "--no-daemon",
     ],
     path.resolve("android"),
@@ -61,9 +74,15 @@ try {
 }
 mkdirSync("../../artifacts/android", { recursive: true });
 copyFileSync(
-  "android/app/build/outputs/apk/debug/app-debug.apk",
-  "../../artifacts/android/aao-college-debug.apk",
+  release
+    ? "android/app/build/outputs/apk/release/app-release.apk"
+    : "android/app/build/outputs/apk/debug/app-debug.apk",
+  release
+    ? "../../artifacts/android/AaoCollege-1.1.0.apk"
+    : "../../artifacts/android/aao-college-debug.apk",
 );
 console.log(
-  "Created artifacts/android/aao-college-debug.apk. Release signing is a separate owner-controlled step.",
+  release
+    ? "Created signed release APK: artifacts/android/AaoCollege-1.1.0.apk"
+    : "Created artifacts/android/aao-college-debug.apk (development build).",
 );

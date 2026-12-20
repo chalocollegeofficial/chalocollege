@@ -1,0 +1,29 @@
+/* Use the available device width with explicit pixel gutters. */
+.public-site .container {
+  width: calc(100% - 64px);
+  max-width: none;
+}
+.workspace-content {
+  max-width: none;
+  margin-inline: 0;
+}
+@media (max-width: 1199px) {
+  .public-site .container {
+    width: calc(100% - 48px);
+  }
+}
+@media (max-width: 899px) {
+  .public-site .container {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 599px) {
+  .public-site .container {
+    width: calc(100% - 32px);
+  }
+}
+@media (max-width: 359px) {
+  .public-site .container {
+    width: calc(100% - 24px);
+  }
+}
