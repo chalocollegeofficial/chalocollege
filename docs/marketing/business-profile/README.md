@@ -21,6 +21,8 @@ User supplied office: OC-1132, Gaur City 1 Centre, Sector 4, Greater Noida West 
 
 **Scheduled posts: 0.** On 21 December, Posts → Add post opened a **Verification processing** screen instead of the composer: “Edits will be visible to customers after you're verified.” There were no text, schedule or submit controls. The manager reported no posts. Native scheduling cannot be completed in this state. Each draft records `blocked_verification`, no Google post ID, and a *planned* date rather than a claimed saved schedule. After verification, review the dates (shift any past dates), submit each individual schedule and record Google's actual confirmation/ID. Do not treat this local calendar as an active scheduler.
 
+A subsequent retry after the user explicitly requested scheduling again showed the same restriction, both in the embedded manager and at the observed standalone Add post URL. Google again said verification normally takes up to five days. No post text, Schedule this post or submit controls were available, and no posts were scheduled. Separately, the user's llms.txt URL Inspection request was accepted in Search Console; this does not change the Business Profile verification state.
+
 ## Assets
 
 - `logo.png`: original supplied AC graduation-cap logo, unchanged.
