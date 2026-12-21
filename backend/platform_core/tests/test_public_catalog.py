@@ -46,3 +46,12 @@ class PublicCatalogTests(TestCase):
         retired = article_profile("Admissions", '<p>A guide.</p>', [{"@type": "Article", "image": ["https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1000"]}])
         self.assertEqual(retired["image_url"], "/images/students.jpg")
         self.assertIn("illustrative", retired["image_alt"])
+
+    def test_imported_markdown_is_presented_as_headings_lists_and_safe_emphasis(self):
+        html = '<section><h2>Article</h2><p># Compare your choices</p><p>Read **the fee period** first.</p><p>* Check the campus</p><p>* Read <a href="https://example.edu/fees">the source</a></p><p>1. Keep your documents</p><p>2. Check dates</p></section>'
+        result = article_profile("A guide", html, [{"@type":"Article","datePublished":"2025-01-01"}])
+        self.assertIn('Compare your choices</h2>', result['body_html'])
+        self.assertIn('<strong>the fee period</strong>', result['body_html'])
+        self.assertIn('<ul><li>Check the campus</li><li>Read <a', result['body_html'])
+        self.assertIn('<ol><li>Keep your documents</li><li>Check dates</li></ol>', result['body_html'])
+        self.assertEqual(result['published_at'], '2025-01-01')

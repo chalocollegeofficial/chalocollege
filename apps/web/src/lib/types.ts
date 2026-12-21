@@ -83,6 +83,7 @@ export interface CollegeCourse {
   subcategories: { name: string; fee: string; duration: string }[];
 }
 export interface CollegeData {
+    photo_sources?: {image_url:string;source_url:string;source_page:string;label:string;checked_at:string}[];
   organization_type?: "CollegeOrUniversity" | "EducationalOrganization";
   institution_notice?: string;
   directory?: import("./directory-types").DirectoryReference;

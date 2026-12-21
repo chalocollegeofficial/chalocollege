@@ -16,11 +16,12 @@ export function BlogArticle({ page, related, pages = [] }: { page: ContentPage; 
   return <div className={styles.articlePage}>
     <header className={`container ${styles.masthead}`}>
       <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/">Home</Link><ChevronRight size={13} aria-hidden="true" /><Link href="/blog">Journal</Link><ChevronRight size={13} aria-hidden="true" /><span>Story</span></nav>
-      <span className={styles.category}>{data?.category || "Student guides"}</span>
+      <div className={styles.storyHeading}><div className={styles.storyIntro}><span className={styles.category}>{data?.category || "Student guides"}</span>
       <h1>{page.heading}</h1>
       <p className={styles.dek}>{page.description}</p>
       <div className={styles.byline}><Link href="/authors/aao-college-team">By {data?.author || page.author || "Aao College editorial team"}</Link>{date && <span>Published <time dateTime={data?.published_at}>{date}</time></span>}<span><Clock3 size={15} aria-hidden="true" />{data?.reading_minutes || 1} min read</span></div>
-      {data?.image_url && <ContentImage src={data.image_url} alt={data.image_alt || `Cover image for ${page.heading}`} sizes="(min-width: 1300px) 1280px, 94vw" preload className={styles.heroImage} contain={data.image_url.includes("/blog-images/")} />}
+      </div>{data?.image_url && <ContentImage src={data.image_url} alt={data.image_alt || `Cover image for ${page.heading}`} sizes="(min-width: 700px) 44vw, 92vw" preload className={styles.heroImage} contain={data.image_url.includes("/blog-images/")} />}
+      </div>
     </header>
     <div className={`container ${styles.layout}`}>
       <div className={styles.main}>

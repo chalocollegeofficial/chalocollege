@@ -18,6 +18,7 @@ import { SubmissionForm } from "@/components/public/SubmissionForm";
 import { CollegePage } from "@/components/public/college/CollegePage";
 import { collegeDescription, collegeSchemas } from "@/lib/college-content";
 import { BlogArticle } from "@/components/public/blog/BlogArticle";
+import { JournalLanding } from "@/components/public/blog/JournalLanding";
 import { blogSchemas } from "@/lib/blog-content";
 import { DiscoveryPage } from "@/components/public/discovery/DiscoveryPage";
 import { DirectoryPage } from "@/components/public/directory/DirectoryPage";
@@ -140,6 +141,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
     );
   if (path === "/colleges" || page.discovery_data?.type === "directory") return <>{schemaScript}<DirectoryPage page={page} query={directoryQuery(await searchParams)} /></>;
   if (path === "/exams" || path === "/exams/updates" || path === "/streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
+  if (path === "/blog") return <>{schemaScript}<JournalLanding page={page} pages={pages}/></>;
   const listingKind =
     path === "/colleges"
       ? "college"

@@ -119,5 +119,8 @@ def normalize_college_data(data):
         result["organization_type"] = data["organization_type"]
     if data.get("institution_notice"):
         result["institution_notice"] = text(data["institution_notice"], 2000)
+    if isinstance(data.get("photo_sources"), list):
+        from .college_photos import source_url
+        result["photo_sources"] = [{"image_url": public_url(row.get("image_url"), image=True), "source_url": source_url(row.get("source_url")), "source_page": source_url(row.get("source_page")), "label": text(row.get("label"), 150), "checked_at": text(row.get("checked_at"), 60)} for row in data["photo_sources"][:30] if isinstance(row, dict) and public_url(row.get("image_url"), image=True)]
     # Unsourced rankings and placement salary figures are deliberately not published.
     return result

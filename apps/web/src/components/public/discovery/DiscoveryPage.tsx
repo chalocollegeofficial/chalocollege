@@ -19,6 +19,7 @@ import type { ContentPage, PageSummary } from "@/lib/types";
 import { FaqSection } from "../FaqSection";
 import { LeadForm } from "../LeadForm";
 import { ExamCards, ScholarshipCards, StreamCards } from "./DiscoveryCards";
+import { ExamNewsroom } from "./ExamNewsroom";
 import { whatsappUrl } from "../WhatsAppCta";
 import styles from "./Discovery.module.css";
 
@@ -57,7 +58,7 @@ function NoticeList({ notices }: { notices: readonly ExamUpdate[] }) {
           </h3>
           <p>{notice.detail.slice(0, 260)}</p>
           <small>
-            {notice.source} ·{" "}
+            {notice.source} Ã‚·{" "}
             {notice.publishedAt
               ? "Publication date"
               : notice.documentDate
@@ -193,8 +194,8 @@ export async function DiscoveryPage({
     return (
       <>
         <section className={styles.examHero}>
-          <div className="container">
-            <nav className={styles.breadcrumb}>
+          <div className={`container ${styles.examHeroInner}`}>
+            <div><nav className={styles.breadcrumb}>
               <Link href="/">Home</Link>
               <span>/</span>
               <Link href="/exams">Exams</Link>
@@ -205,7 +206,7 @@ export async function DiscoveryPage({
               <div className={styles.heroBadge}>{data.code}</div>
               <div>
                 <span className={styles.heroCategory}>
-                  {data.category} · Examination guide
+                  {data.category} Ã‚· Examination guide
                 </span>
                 <h1>{page.heading}</h1>
                 <p>
@@ -231,7 +232,7 @@ export async function DiscoveryPage({
                   Source checked {examDateLabel(checked)}
                 </span>
               )}
-            </div>
+            </div></div><aside className={styles.heroBrief}><span className={styles.eyebrow}>YOUR EXAM AT A GLANCE</span><div><strong>{data.code}</strong><span>{data.category}</span></div><dl><div><dt>Notices in this guide</dt><dd>{data.notices.length}</dd></div><div><dt>Information source</dt><dd>Examination authority</dd></div></dl><a href={data.official_url} target="_blank" rel="noopener noreferrer">Visit the official portal<ArrowUpRight size={16}/></a></aside>
           </div>
         </section>
         <div className={`container ${styles.examContent}`}>
@@ -265,7 +266,7 @@ export async function DiscoveryPage({
                   payment.
                 </li>
                 <li>
-                  Track examination notices and the institution’s separate
+                  Track examination notices and the institutionÃ¢â‚¬â„¢s separate
                   admission process.
                 </li>
               </ol>
@@ -317,7 +318,7 @@ export async function DiscoveryPage({
                 <li>Your qualifying examination, year and required subjects</li>
                 <li>Applicable age, attempt, marks and category rules</li>
                 <li>
-                  The programme and institution’s separate admission
+                  The programme and institutionÃ¢â‚¬â„¢s separate admission
                   requirements
                 </li>
                 <li>
@@ -368,7 +369,7 @@ export async function DiscoveryPage({
           <article className={styles.article}>
             <h2>Who this opportunity is for</h2>
             <p>
-              {data.audience}. The issuing department’s current eligibility
+              {data.audience}. The issuing departmentÃ¢â‚¬â„¢s current eligibility
               conditions apply.
             </p>
             <h2>Provider & support</h2>
@@ -466,6 +467,7 @@ export async function DiscoveryPage({
   }
   const feed =
     page.path === "/exams/updates" ? await getLiveExamUpdates() : null;
+  if (page.path === "/exams/updates") return <><ExamNewsroom notices={feed?.notices || []} syncedAt={feed?.syncedAt}/><div className={`container ${styles.guideFaq}`}><FaqSection faqs={page.faqs}/></div></>;
   return (
     <>
       <div className={styles.indexHero}>

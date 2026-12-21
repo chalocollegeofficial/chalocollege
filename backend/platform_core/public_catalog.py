@@ -5,7 +5,7 @@ import json
 from functools import lru_cache
 from urllib.parse import urlsplit
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 
 from .college_profiles import public_url, text
 from .content import clean_html
@@ -81,6 +81,43 @@ def _build_article_profile(heading, body_html, schemas, author, include_body):
     result = {"image_url": image, "image_alt": image_alt, "category": text(category, 100), "author": text(author or schema_author, 150) or "Aao College editorial team", "published_at": str(schema.get("datePublished") or "")[:40], "reading_minutes": max(1, math.ceil(word_count / 200))}
     if not include_body:
         return result
+    # Old imported articles contain Markdown markers inside HTML paragraphs.
+    # Format their existing text without changing the saved article or its dates.
+    for paragraph in list(content.find_all("p")):
+        value = paragraph.get_text(" ", strip=True)
+        heading_match = re.match(r"^(#{1,6})\s+(.+)$", value)
+        bullet = re.match(r"^(?:[-*]|\u2022)\s+", value)
+        number = re.match(r"^(\d+)\.\s+", value)
+        if heading_match and not paragraph.find("a"):
+            paragraph.name = "h2" if len(heading_match[1]) <= 2 else "h3"
+            paragraph.string = heading_match[2]
+        elif bullet or number:
+            # Keep the existing anchor/inline nodes while removing the list marker.
+            prefix = (bullet or number).group(0)
+            first = next((node for node in paragraph.descendants if isinstance(node, NavigableString)), None)
+            if first is None or not str(first).lstrip().startswith(prefix):
+                continue
+            first.replace_with(str(first).lstrip()[len(prefix):])
+            previous = paragraph.find_previous_sibling()
+            tag = "ol" if number else "ul"
+            if previous is None or previous.name != tag:
+                previous = content.new_tag(tag)
+                if number and int(number[1]) != 1:
+                    previous["start"] = number[1]
+                paragraph.insert_before(previous)
+            paragraph.name = "li"
+            previous.append(paragraph.extract())
+    for node in list(content.find_all(string=re.compile(r"\*\*[^*]+\*\*"))):
+        if any(parent.name in ("script", "style", "code", "pre") for parent in node.parents):
+            continue
+        parts = re.split(r"(\*\*[^*]+\*\*)", str(node))
+        fragments = []
+        for part in parts:
+            if part.startswith("**") and part.endswith("**"):
+                bold = content.new_tag("strong"); bold.string = part[2:-2]; fragments.append(bold)
+            elif part:
+                fragments.append(NavigableString(part))
+        node.replace_with(*fragments)
     for paragraph in list(content.find_all("p")):
         value = paragraph.get_text(" ", strip=True)
         if paragraph.find("a"):
