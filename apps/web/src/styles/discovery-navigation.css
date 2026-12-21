@@ -56,7 +56,8 @@
   gap: 8px;
   white-space: nowrap;
   font-size: 10px;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--ink);
 }
 @media (max-width: 1199px) {
   .header-phone {
