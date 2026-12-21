@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 from platform_core import views
 from platform_core.migration_api import MediaView, MigrationAssetView, MigrationView
 from platform_core.submissions import ModerationViewSet, PublicSubmissionView
+from platform_core.search_index import public_search_index
 
 router = DefaultRouter()
 router.register("crm/leads", views.LeadViewSet, basename="leads")
@@ -23,6 +24,7 @@ urlpatterns = [
     path("api/v1/auth/logout/", views.logout_view),
     path("api/v1/auth/me/", views.me),
     path("api/v1/public/pages/", views.public_pages),
+    path("api/v1/public/search-index/", public_search_index),
     path("api/v1/public/page/", views.public_page),
     path("api/v1/public/exam-updates/", views.public_exam_updates),
     path("api/v1/public/discovery/", views.public_discovery),

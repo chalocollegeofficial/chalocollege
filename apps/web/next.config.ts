@@ -22,6 +22,13 @@ const config: NextConfig = {
       { protocol: "https", hostname: "web-collegechalo.s3.ap-south-1.amazonaws.com", pathname: "/colleges/*/banner.*", search: "" },
     ],
   },
+  async rewrites() {
+    // Public sitemap files live at the root so their URL scope covers the whole site.
+    return { beforeFiles: [{
+      source: "/sitemap-:file([a-z]+-[1-9][0-9]*).xml",
+      destination: "/sitemaps/:file.xml",
+    }] };
+  },
   async headers() {
     return [
       {
