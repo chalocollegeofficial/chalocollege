@@ -55,3 +55,5 @@ class PublicCatalogTests(TestCase):
         self.assertIn('<ul><li>Check the campus</li><li>Read <a', result['body_html'])
         self.assertIn('<ol><li>Keep your documents</li><li>Check dates</li></ol>', result['body_html'])
         self.assertEqual(result['published_at'], '2025-01-01')
+        continued = article_profile('Steps', '<p>3. Confirm the source</p><p>4. Keep the receipt</p>', [])
+        self.assertIn('<ol start="3"><li>Confirm the source</li><li>Keep the receipt</li></ol>', continued['body_html'])

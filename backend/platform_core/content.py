@@ -13,7 +13,7 @@ ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS) | {
 def clean_html(value):
     return bleach.clean(value, tags=ALLOWED_TAGS, attributes={
         "a": ["href", "title", "rel"], "img": ["src", "alt", "width", "height", "loading", "decoding"],
-        "th": ["scope", "colspan"], "td": ["colspan"], "time": ["datetime"],
+        "ol": ["start"], "th": ["scope", "colspan"], "td": ["colspan"], "time": ["datetime"],
     }, protocols=["http", "https", "mailto", "tel"], strip=True)
 
 
