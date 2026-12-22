@@ -42,7 +42,7 @@ class SearchLandingTests(TestCase):
 
     def test_search_guides_are_idempotent_and_drafts_stay_private(self):
         result = sync_search_landings()
-        self.assertEqual(result['created'], ['/best-colleges'])
+        self.assertEqual(result['created'], ['/best-colleges', '/student-tools', '/results', '/application-forms'])
         self.assertTrue(ContentPage.objects.get(path='/compare').indexable)
         page = ContentPage.objects.get(path='/best-colleges')
         modified = page.updated_at

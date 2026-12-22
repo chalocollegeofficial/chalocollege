@@ -146,6 +146,7 @@ def _build_article_profile(heading, body_html, schemas, author, include_body):
 
 
 def listing_summary(record):
+    record['path'] = record.pop('canonical_path', None) or record['path']
     schema = record.pop("structured_data", [])
     body = record.pop("_catalog_body", "")
     images = record.pop("college_data__images", None) or []

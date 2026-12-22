@@ -24,15 +24,21 @@ import { DiscoveryPage } from "@/components/public/discovery/DiscoveryPage";
 import { DirectoryPage } from "@/components/public/directory/DirectoryPage";
 import { directoryQuery } from "@/lib/directory";
 import { recommendations } from "@/lib/recommendations";
+import { CampusPreview, StudentUtilities } from "@/components/public/student/StudentUtilities";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug?: string[] }>; searchParams: Promise<Record<string,string|string[]|undefined>> };
+function queryString(values: Record<string,string|string[]|undefined>) {
+  const query = new URLSearchParams();
+  for (const [key,value] of Object.entries(values)) for (const item of Array.isArray(value) ? value : typeof value === "string" ? [value] : []) query.append(key,item);
+  return query.toString();
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = "/" + (slug || []).join("/");
-  const page = await getPage(path);
   const search = await searchParams;
+  const page = await getPage(path, queryString(search));
   const directory = path === "/colleges" || page?.discovery_data?.type === "directory";
   const filtered = directory && ["q","state","city","stream","degree","type","selected"].some(key=>!!search[key]);
   const number = typeof search.page === "string" ? Number(search.page) : 1;
@@ -100,7 +106,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function PublicPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const path = "/" + (slug || []).join("/");
-  const [page, pages] = await Promise.all([getPage(path), getPages()]);
+  const search = await searchParams;
+  const [page, pages] = await Promise.all([getPage(path, queryString(search)), getPages()]);
   if (!page) notFound();
   const organization = {
     "@context": "https://schema.org",
@@ -143,6 +150,10 @@ export default async function PublicPage({ params, searchParams }: Props) {
     schemas.push({"@context":"https://schema.org","@type":"WebPage","@id":`${siteUrl}${path}#page`,url:`${siteUrl}${path}`,name:page.heading,description:page.description,inLanguage:"en-IN",isBasedOn:page.source_urls,publisher:{"@id":`${siteUrl}/#organization`}});
     schemas.push({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl},{"@type":"ListItem",position:2,name:page.kind==="exam"?"Exams":page.kind==="scholarship"?"Scholarships":"Streams",item:siteUrl+(page.kind==="exam"?"/exams":page.kind==="scholarship"?"/scholarships":"/streams")},{"@type":"ListItem",position:3,name:page.heading,item:`${siteUrl}${path}`}]});
   }
+  if (path !== "/" && !["college", "blog", "exam", "scholarship", "stream", "directory"].includes(page.kind)) {
+    schemas.push({"@context":"https://schema.org","@type":"WebPage","@id":`${siteUrl}${path}#page`,url:`${siteUrl}${path}`,name:page.heading,description:page.description,inLanguage:"en-IN",isBasedOn:page.source_urls,publisher:{"@id":`${siteUrl}/#organization`}});
+    schemas.push({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl},{"@type":"ListItem",position:2,name:page.heading,item:`${siteUrl}${path}`}]});
+  }
   const schemaScript = (
     <script
       type="application/ld+json"
@@ -182,7 +193,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
           </nav>
           <span className="eyebrow">{pageCategory(path)}</span>
           <h1>{path === "/blog" ? "Admission guides & stories" : page.heading}</h1>
-          {listingKind && <p>{page.description}</p>}
+          {page.description && <p>{page.description}</p>}
           {page.author && (
             <div className="byline">
               By {page.author}
@@ -203,6 +214,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
         </div>
       </div>
       <div className="container page-content">
+        {page.kind === "college-location" && <CampusPreview college={pages.find(item => item.kind === "college" && item.path === path.replace(/\/location$/, ""))}/>}
         {listingKind ? (
           <CatalogBrowser
             pages={pages.filter((item) => item.kind === listingKind)}
@@ -230,6 +242,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
             </aside>
           </div>
         )}
+        {["/student-tools", "/results", "/application-forms"].includes(path) && <StudentUtilities mode={path}/>}
         {path === "/emi-calculator" && <EmiCalculator />}
         {path === "/register-pg" && <SubmissionForm kind="pg" path={path} />}
         {(page.kind === "college" || page.kind === "blog") && (

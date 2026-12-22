@@ -36,6 +36,7 @@ for (const args of [
   ["backend/manage.py", "import_national_directory", "--fixture", "backend/fixtures/national-directory.json", "--aliases", "backend/fixtures/directory-aliases.json", "--official-updates", "backend/fixtures/directory-official-fees.json", "--corrections", "backend/fixtures/directory-location-corrections.json"],
   ["backend/manage.py", "sync_discovery_content"],
   ["backend/manage.py", "sync_search_landings"],
+  ["backend/manage.py", "sync_public_routes"],
 ]) {
   const result = spawnSync(python, args, {
     env,

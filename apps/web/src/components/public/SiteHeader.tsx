@@ -25,6 +25,8 @@ const menus: Record<string, string[][]> = {
   "/exams": [
     ["/exams", "All entrance exams"],
     ["/exams/updates", "Latest exam updates"],
+    ["/results", "Results & scorecards"],
+    ["/application-forms", "Application forms & guidance"],
     ["/exams/jee-main", "JEE Main"],
     ["/exams/neet-ug", "NEET UG"],
     ["/exams/cuet-ug", "CUET UG"],
@@ -41,6 +43,8 @@ const menus: Record<string, string[][]> = {
     ["/exams/updates", "Official exam updates"],
   ],
   more: [
+    ["/student-tools", "Student tools"],
+    ["/emi-calculator", "Education-loan EMI"],
     ["/locations", "College locations"],
     ["/compare", "Compare colleges"],
     ["/scholarships", "Scholarships"],

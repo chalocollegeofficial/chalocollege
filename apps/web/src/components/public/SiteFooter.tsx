@@ -21,6 +21,9 @@ const linkGroups = [
     title: "How we help",
     links: [
       { href: "/services", label: "Admission services" },
+      { href: "/student-tools", label: "Student tools" },
+      { href: "/results", label: "Result notices" },
+      { href: "/application-forms", label: "Application checklist" },
       { href: "/mentorship", label: "Mentorship" },
       { href: "/register-pg", label: "List your PG" },
       { href: "/contact", label: "Contact the team" },

@@ -11,7 +11,7 @@ export function DirectoryCard({college,eager=false}:{college:DirectoryCollege;ea
    {(college.city||college.state)&&<p className={styles.location}><MapPin size={15}/>{[college.city,college.state].filter(Boolean).join(", ")}</p>}
    <div className={styles.cardFacts}><span><strong>{college.programme_count}</strong>Programme entries</span><span><strong>{college.fee_example?"Sourced":"Not listed"}</strong>Fee information</span></div>
    {college.fee_example&&<div className={styles.feeExample}><span>{college.fee_example.course}</span><strong>{college.fee_example.amount}</strong><small>{college.fee_example.period} · {college.fee_example.verified?"Official fee source":"Reference fee"}</small></div>}
-   <div className={styles.cardLinks}><Link href={college.path}>Explore college<ArrowUpRight size={17}/></Link><Link href={`/compare?selected=${encodeURIComponent(college.path.slice('/colleges/'.length))}`}>Compare</Link></div>
+   <div className={styles.cardLinks}><Link href={college.path}>Explore college<ArrowUpRight size={17}/></Link><Link href={`/compare?selected=${encodeURIComponent(college.path.replace(/^\/(?:colleges\/)?/, ""))}`}>Compare</Link></div>
   </div>
  </article>;
 }
