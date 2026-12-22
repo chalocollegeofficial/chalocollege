@@ -23,7 +23,7 @@ test("public site works without JavaScript and preserves SEO metadata", async ({
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://aaocollege.com/about",
+    "https://aaocollege.com/about-us",
   );
   expect(
     await page.locator(".faq-list details").count(),
