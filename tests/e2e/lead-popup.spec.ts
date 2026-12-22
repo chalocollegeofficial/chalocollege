@@ -118,24 +118,34 @@ for (const width of [320, 1440]) {
     const dialog = page.getByRole("dialog");
     await page.clock.runFor(19_999);
     await expect(dialog).toHaveCount(0);
-    await page.clock.runFor(1);
+    // Timer ticks can be fractional while Date.now() deadlines are whole milliseconds.
+    // Verify the first millisecond after the deadline, still checking no early popup.
+    await page.clock.runFor(2);
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Close guidance form" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() =>
+      Number(sessionStorage.getItem("aaocollege:lead-next-prompt-at")) - Date.now(),
+    )).toBe(300_000);
     await page.clock.runFor(120_000);
     await page.goto("/colleges");
     await page.waitForLoadState("networkidle");
     await page.clock.runFor(179_999);
     await expect(dialog).toHaveCount(0);
-    await page.clock.runFor(1);
+    await page.clock.runFor(2);
     await expect(dialog).toBeVisible();
     await dialog.getByLabel("Full name").fill("Unfinished enquiry");
     await page.clock.fastForward(5 * 60_000);
     await expect(dialog).toHaveCount(1);
     await expect(dialog.getByLabel("Full name")).toHaveValue("Unfinished enquiry");
     await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() =>
+      Number(sessionStorage.getItem("aaocollege:lead-next-prompt-at")) - Date.now(),
+    )).toBe(300_000);
     await page.clock.runFor(299_999);
     await expect(dialog).toHaveCount(0);
-    await page.clock.runFor(1);
+    await page.clock.runFor(2);
     await expect(dialog).toBeVisible();
   });
 }

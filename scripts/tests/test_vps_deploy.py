@@ -15,6 +15,19 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentBoundaryTests(unittest.TestCase):
+    def test_runtime_must_match_before_and_after_without_pinning_last_weeks_pid(self):
+        before = {'postgresql@16-main.service': {'MainPID': '42'}}
+        with patch.object(deploy, 'existing_site_runtime', return_value=before):
+            deploy.verify_existing_runtime(before)
+        with patch.object(deploy, 'existing_site_runtime', return_value={'postgresql@16-main.service': {'MainPID': '43'}}):
+            with self.assertRaisesRegex(RuntimeError, 'changed during'):
+                deploy.verify_existing_runtime(before)
+
+    def test_unhealthy_existing_service_blocks_runtime_capture(self):
+        with patch.object(deploy, 'output', return_value='ActiveState=inactive\nMainPID=0'):
+            with self.assertRaisesRegex(RuntimeError, 'not healthy'):
+                deploy.existing_site_runtime()
+
     def test_only_full_commit_and_checksum_headers_are_accepted(self):
         header = {'revision': 'a' * 40, 'sha256': 'b' * 64}
         self.assertEqual(deploy.read_header(io.BytesIO((json.dumps(header) + '\n').encode())), header)
@@ -105,7 +118,7 @@ class DeploymentBoundaryTests(unittest.TestCase):
                     return json.dumps({'User': {'1': 'existing-account-fingerprint'}})
                 raise AssertionError('Unexpected command during rollback test: ' + repr(args))
 
-            with patch.object(deploy, 'ROOT', root), patch.object(deploy, 'run', side_effect=run), patch.object(deploy, 'output', side_effect=output), patch.object(deploy, 'wait_url', side_effect=RuntimeError('backend unavailable')), patch.object(deploy.shutil, 'disk_usage') as usage, patch.object(deploy.subprocess, 'run'):
+            with patch.object(deploy, 'ROOT', root), patch.object(deploy, 'existing_site_runtime', return_value={'original': 'runtime'}), patch.object(deploy, 'run', side_effect=run), patch.object(deploy, 'output', side_effect=output), patch.object(deploy, 'wait_url', side_effect=RuntimeError('backend unavailable')), patch.object(deploy.shutil, 'disk_usage') as usage, patch.object(deploy.subprocess, 'run'):
                 usage.return_value.free = 20 * 1024**3
                 with self.assertRaisesRegex(RuntimeError, 'backend unavailable'):
                     deploy.deploy(archive_path, 'd' * 40, 'e' * 64)

@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import tempfile
 
+from deploy_vps import existing_site_runtime, verify_existing_runtime
+
 ROOT = Path('/srv/aaocollege')
 USER = 'aaocollege-ci'
 HOME = Path('/home/aaocollege-ci')
@@ -35,6 +37,7 @@ def main():
         raise ValueError('Provide exactly one Ed25519 public key, not a private key.')
     subprocess.run(['ssh-keygen', '-l', '-f', str(args.public_key)], check=True, stdout=subprocess.DEVNULL)
     subprocess.run(['python3', str(args.guard.resolve(strict=True))], check=True)
+    existing_runtime = existing_site_runtime()
     try:
         user = pwd.getpwnam(USER)
     except KeyError:
@@ -83,6 +86,7 @@ def main():
         os.chown(path, user.pw_uid, user.pw_gid)
     HOME.chmod(0o700)
     subprocess.run(['python3', str(guard)], check=True)
+    verify_existing_runtime(existing_runtime)
     print(json.dumps({'ci_user': USER, 'receiver': str(RECEIVER), 'ssh_key_restricted_to_receiver': True, 'zennext_guard_verified': True, 'ssh_or_nginx_restart_required': False}))
 
 

@@ -12,6 +12,7 @@ export default defineConfig({
   ],
   outputDir: ".local/playwright-results",
   use: {
+    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || undefined,
     baseURL: "http://127.0.0.1:3011",
     headless: true,
     screenshot: "only-on-failure",
