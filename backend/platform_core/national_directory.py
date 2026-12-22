@@ -178,6 +178,17 @@ def refresh_directory():
     sync_directory_pages()
 
 
+def directory_description(heading, count, view):
+    if view == 'compare':
+        return 'Compare up to four colleges in India by course, location, fee period and source evidence. Build and share your college shortlist.'
+    if view == 'locations':
+        return 'Find colleges across Indian states and cities. Browse location guides, compare courses and fees, and build a shortlist near your preferred campus.'
+    if view == 'courses':
+        return 'Explore courses and colleges in India by qualification and subject. Compare listed programmes, tuition periods and admission requirements.'
+    label = 'profile' if count == 1 else 'profiles'
+    return f'{heading}. Explore {count} college {label}; compare courses, fee periods and admission requirements with links to the underlying sources.'
+
+
 def sync_directory_pages():
     rows=directory_rows();choices=facets(rows)
     hubs=[('/locations','Find colleges by location',{},'locations'),('/courses','Find your course',{},'courses'),('/compare','Compare colleges',{},'compare')]
@@ -196,14 +207,21 @@ def sync_directory_pages():
               {'question':'How should I compare fees?','answer':'Compare the exact programme, campus, academic year and fee period. A first-year tuition fee differs from a semester charge or a full-course total. Source links and official-check badges identify the evidence available for individual programme entries.'},
               {'question':'What should I check before applying?','answer':'Verify current programme recognition, subjects and marks required, entrance examinations, total charges, refund rules, documents and deadlines on the institution or counselling authority website. A guidance enquiry does not guarantee admission.'}]
         data={'type':'directory','managed_by':MANAGER,'view':view,'filters':filters,'college_count':count}
-        description=f"Explore {count} college profiles. Compare course options, fee periods, location and admission checks, with links to the underlying sources."
+        description=directory_description(heading,count,view)
         existing=ContentPage.objects.filter(path=path).first()
         if existing:
-            if existing.discovery_data.get('managed_by')==MANAGER and existing.discovery_data!=data:
-                existing.discovery_data=data
-                fields=['discovery_data','updated_at']
+            if existing.discovery_data.get('managed_by')==MANAGER:
+                fields=[]
+                previous_count=existing.discovery_data.get('college_count',count)
+                previous_description=f"Explore {previous_count} college profiles. Compare course options, fee periods, location and admission checks, with links to the underlying sources."
+                # Replace the known generated copy, preserving individual CMS edits.
+                if existing.description in (previous_description,directory_description(existing.heading,previous_count,view)) and existing.description!=description:
+                    existing.description=description;fields.append('description')
+                if existing.body_html==f'<p>{escape(previous_description)}</p>':
+                    existing.body_html=f'<p>{escape(description)}</p>';fields.append('body_html')
+                if existing.discovery_data!=data:existing.discovery_data=data;fields.append('discovery_data')
                 if count==0 and existing.indexable:existing.indexable=False;fields.append('indexable')
-                existing.save(update_fields=fields)
+                if fields:existing.save(update_fields=[*fields,'updated_at'])
             continue
         ContentPage.objects.create(path=path,kind='directory',heading=heading,title=(heading[:145]+' | Aao College')[:200],description=description,body_html=f'<p>{escape(description)}</p>',faqs=faqs,discovery_data=data,published=True,indexable=view!='compare' and count>0,source_urls=['https://dashboard.aishe.gov.in/hedirectory/','https://www.ugc.gov.in/'])
     cache.delete(CACHE_KEY)

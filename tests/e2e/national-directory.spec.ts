@@ -77,6 +77,7 @@ test("directory pages and college cards remain readable without JavaScript",asyn
  const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();
  await page.goto("/colleges");await expect(page.locator("[data-directory-card]")).toHaveCount(24);
  await page.getByRole("navigation",{name:"College pages"}).getByRole("link",{name:"Next",exact:true}).click();await expect(page).toHaveURL(/page=2/);
- const sitemap=await(await request.get("/sitemap.xml")).text();expect(sitemap).toContain("/colleges/city/tamil-nadu/chennai");expect(sitemap).not.toContain("/compare");
+ const sitemap=await(await request.get("/sitemap-locations-1.xml")).text();expect(sitemap).toContain("/colleges/city/tamil-nadu/chennai");
+ const pagesSitemap=await(await request.get("/sitemap-pages-1.xml")).text();expect(pagesSitemap).toContain("https://aaocollege.com/compare</loc>");expect(pagesSitemap).not.toContain("/compare?");
  await context.close();
 });

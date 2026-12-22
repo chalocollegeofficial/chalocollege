@@ -11,6 +11,7 @@ const linkGroups = [
       { href: "/courses", label: "Courses & fees" },
       { href: "/locations", label: "College locations" },
       { href: "/compare", label: "Compare colleges" },
+      { href: "/best-colleges", label: "Find your best college" },
       { href: "/blog", label: "Admission resources" },
       { href: "/get-pg", label: "Student accommodation" },
       { href: "/emi-calculator", label: "EMI calculator" },
