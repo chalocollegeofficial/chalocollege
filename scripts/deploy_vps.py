@@ -70,6 +70,29 @@ def output(args, **kwargs):
     return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
+def existing_site_runtime():
+    """Capture the unrelated site's actual state before each operation."""
+    result = {}
+    for unit in ('nginx.service', 'postgresql@16-main.service'):
+        state = dict(line.split('=', 1) for line in output([
+            'systemctl', 'show', unit,
+            '--property=Id,ActiveState,MainPID,ActiveEnterTimestamp',
+        ]).splitlines() if '=' in line)
+        if state.get('ActiveState') != 'active' or not state.get('MainPID', '0').isdigit() or int(state.get('MainPID', '0')) <= 0:
+            raise RuntimeError('An existing-site service is not healthy: ' + unit)
+        result[unit] = state
+    result['postgres_config_sha256'] = {
+        str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (Path('/etc/postgresql/16/main/postgresql.conf'), Path('/etc/postgresql/16/main/pg_hba.conf'))
+    }
+    return result
+
+
+def verify_existing_runtime(before):
+    if existing_site_runtime() != before:
+        raise RuntimeError('An existing-site process or PostgreSQL configuration changed during this operation.')
+
+
 def environment_for_release(text, revision):
     if len(re.findall(r'^AAOCOLLEGE_RELEASE=', text, flags=re.M)) != 1:
         raise ValueError('Expected one existing release setting.')
@@ -128,6 +151,7 @@ def deploy(archive_path, revision, checksum):
     if not re.search(r'^SITE_HOST=aaocollege\.com$', before_env, re.M):
         raise ValueError('The deployment is not configured for aaocollege.com.')
     run(['python3', str(guard)])
+    existing_runtime = existing_site_runtime()
     if previous.name == revision:
         wait_url('https://aaocollege.com/sitemap.xml', '<sitemapindex ')
         return {'revision': revision, 'status': 'already deployed'}
@@ -184,6 +208,7 @@ def deploy(archive_path, revision, checksum):
             if link.is_symlink():
                 link.unlink()
 
+    verify_existing_runtime(existing_runtime)
     try:
         run(compose('stop', 'worker', project=previous))
         switch(release, environment_for_release(before_env, revision))
@@ -203,13 +228,15 @@ def deploy(archive_path, revision, checksum):
         for path, marker in [('/', '<html'), ('/colleges', '<html'), ('/emi-calculator', '<html'), ('/exams/updates', '<html'), ('/sitemap.xml', '<sitemapindex '), ('/robots.txt', 'Sitemap: https://aaocollege.com/sitemap.xml')]:
             wait_url('https://aaocollege.com' + path, marker)
         run(['python3', str(guard)])
+        verify_existing_runtime(existing_runtime)
     except Exception:
         switch(previous, before_env)
         run(compose('up', '-d', '--no-deps', '--no-build', 'backend', 'worker', 'web', project=previous))
         run(['python3', str(guard)])
+        verify_existing_runtime(existing_runtime)
         raise
     notification = subprocess.run(['systemctl', 'start', 'aaocollege-indexnow.service'], check=False)
-    receipt = {'revision': revision, 'previous_release': previous.name, 'status': 'deployed', 'backup': str(backup), 'database_container_preserved': True, 'existing_site_guard_passed': True, 'indexnow_job_started': notification.returncode == 0}
+    receipt = {'revision': revision, 'previous_release': previous.name, 'status': 'deployed', 'backup': str(backup), 'database_container_preserved': True, 'existing_site_guard_passed': True, 'existing_site_runtime_preserved': True, 'indexnow_job_started': notification.returncode == 0}
     write_private(ROOT / 'ops' / f'deploy-{revision}.json', json.dumps(receipt, indent=2))
     return receipt
 

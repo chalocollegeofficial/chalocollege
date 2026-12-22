@@ -12,10 +12,10 @@ This pipeline is implemented in source. It is not active until its VPS receiver 
    ```sh
    sudo python3 scripts/install_vps_autodeploy.py \
      --public-key /private/staging/aaocollege-ci.pub \
-     --guard /home/aao-deploy-261220/verify-existing.py
+     --guard scripts/verify_existing_site.py
    ```
 
-   Use the actual private staging path. The existing guard is copied read-only into Aao College's own operations directory; its original file and Zennext configuration are not edited. Installation checks the existing Aao College paths/domain and runs the preservation guard before and after setup.
+   Stage `verify_existing_site.py` too and use its actual staging path. The read-only guard is copied into Aao College's own operations directory. It preserves the original Nginx checksum baseline, verifies the native PostgreSQL 16 cluster and existing website, and never edits Zennext configuration. The historical guard remains untouched. The installer and receiver additionally capture service process/start state and PostgreSQL configuration hashes before each operation and require the same state afterwards. A legitimate service restart between deployments does not require pinning an obsolete process ID forever; a change during deployment blocks success.
 
 3. Add these secrets to `chalocollegeofficial/chalocollege` (or its `aaocollege-production` environment):
 
@@ -45,3 +45,5 @@ The CI SSH key has a forced command with forwarding and PTY disabled. Its dedica
 Receipts, configuration backups, database dumps and integrity snapshots remain private under `/srv/aaocollege`. The receiver runs no uploaded host shell script and performs no global Docker cleanup, volume deletion, database recreation or proxy reconfiguration.
 
 Local boundary tests: `python -m unittest discover -s scripts/tests -v`. These tests validate source boundaries and integrity handling; the actual Docker/SSH rollout still needs to be verified on the target VPS.
+
+The CI runner is pinned to Ubuntu 24.04 and uses its preinstalled Google Chrome through Playwright's `chrome` channel. Tests still launch an isolated browser profile. This avoids waiting on a second operating-system/browser installation for every commit; a missing browser fails explicitly. The verification job has a 25-minute limit.
