@@ -69,7 +69,6 @@ class DeploymentBoundaryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 deploy.environment_for_release(value, 'c' * 40)
 
-    @unittest.skipUnless(os.name == 'posix', 'Release-link rollback is exercised on the Linux CI runner')
     def test_failed_backend_health_restores_release_and_keeps_database_backup(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -77,7 +76,12 @@ class DeploymentBoundaryTests(unittest.TestCase):
             previous.mkdir(parents=True)
             for directory in ('shared', 'ops', 'backups'):
                 (root / directory).mkdir()
-            (root / 'current').symlink_to(previous)
+            try:
+                (root / 'current').symlink_to(previous, target_is_directory=True)
+            except OSError as error:
+                if os.name == 'nt' and getattr(error, 'winerror', None) == 1314:
+                    self.skipTest('Windows symlink permission is unavailable; the Linux CI runner exercises rollback.')
+                raise
             environment = 'SITE_HOST=aaocollege.com\nAAOCOLLEGE_RELEASE=previous\n'
             (root / 'shared/.env.production').write_text(environment)
             compose = b'name: aaocollege\nservices: {}\n'
@@ -103,7 +107,7 @@ class DeploymentBoundaryTests(unittest.TestCase):
 
             with patch.object(deploy, 'ROOT', root), patch.object(deploy, 'run', side_effect=run), patch.object(deploy, 'output', side_effect=output), patch.object(deploy, 'wait_url', side_effect=RuntimeError('backend unavailable')), patch.object(deploy.shutil, 'disk_usage') as usage, patch.object(deploy.subprocess, 'run'):
                 usage.return_value.free = 20 * 1024**3
-                with self.assertRaisesMessage(RuntimeError, 'backend unavailable'):
+                with self.assertRaisesRegex(RuntimeError, 'backend unavailable'):
                     deploy.deploy(archive_path, 'd' * 40, 'e' * 64)
             self.assertEqual((root / 'current').resolve(), previous)
             self.assertEqual((root / 'shared/.env.production').read_text(), environment)

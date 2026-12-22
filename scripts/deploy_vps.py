@@ -176,7 +176,7 @@ def deploy(archive_path, revision, checksum):
         link = ROOT / ('current-next-' + revision)
         if link.exists() or link.is_symlink():
             raise ValueError('An unexpected release switch is already staged.')
-        link.symlink_to(target)
+        link.symlink_to(target, target_is_directory=True)
         try:
             write_private(env, environment)
             link.replace(ROOT / 'current')
