@@ -100,9 +100,9 @@ def public_pages(request):
         query = query.filter(kind=request.query_params["kind"])
     if request.query_params.get("q"):
         query = query.filter(Q(heading__icontains=request.query_params["q"][:100]) | Q(description__icontains=request.query_params["q"][:100]))
-    from .public_catalog import listing_summary
+    from .public_catalog import listing_records
     query = query.annotate(_catalog_body=Case(When(kind="blog", then=F("body_html")), default=Value(""), output_field=TextField()))
-    return Response([listing_summary(record) for record in query.values("path", "canonical_path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type", "college_data__directory__degree_slugs", "college_data__directory__stream_slugs")[:5000]])
+    return Response(listing_records(query.values("path", "canonical_path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type", "college_data__directory__degree_slugs", "college_data__directory__stream_slugs")[:5000]))
 
 
 @api_view(["GET"])

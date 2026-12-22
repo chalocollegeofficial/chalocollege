@@ -44,6 +44,8 @@ Header/footer and contextual links on college/blog research sections connect the
 
 ## Operation and checks
 
+Concurrent requests share one directory-cache rebuild per Python worker. Large public listing queries are also generated one at a time per worker, without caching publication decisions. This limits simultaneous JSON allocations during crawler bursts. A local four-request cold-cache benchmark fell from 131.6 MiB to 39.5 MiB peak traced Python allocations; this is not a measurement of total production RSS. VPS memory limits remain unchanged.
+
 `python manage.py sync_public_routes --dry-run --output /private/path/routes.json` previews assignments inside a rolled-back transaction. The normal command runs after source imports during setup/startup and after college, article and accommodation CMS changes. It is idempotent and preserves existing editorial fields and publication choices.
 
 Before production: test source/UUID redirects, clean canonicals, geographic filters, old/new comparison selections, review submission/visibility, preserved campaign/pagination parameters, responsive resources and complete publication reachability. After production: verify the real sitemap, key redirects and own health receipts; resubmit the updated sitemap and selected live URLs in Search Console; let the existing IndexNow service notify additions/changes/removals. Submission acknowledgement is not completed indexing or a ranking guarantee.

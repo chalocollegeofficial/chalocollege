@@ -3,6 +3,7 @@ import math
 import re
 import json
 from functools import lru_cache
+from threading import Lock
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, NavigableString
@@ -10,6 +11,15 @@ from bs4 import BeautifulSoup, NavigableString
 from .college_profiles import public_url, text
 from .content import clean_html
 from .public_url_rules import canonical_path_for
+
+_CATALOG_BUILD_LOCK = Lock()
+
+
+def listing_records(records):
+    # Keep large, simultaneous public catalogue queries from multiplying peak
+    # memory in a small VPS worker. This does not cache publication decisions.
+    with _CATALOG_BUILD_LOCK:
+        return [listing_summary(record) for record in records]
 
 # These former article-cover URLs return 404. Keep the original source records,
 # and use existing licensed editorial photography for their presentation.

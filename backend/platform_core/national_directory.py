@@ -4,6 +4,7 @@ from datetime import datetime
 from html import escape
 import json
 from pathlib import Path
+from threading import Lock
 import re
 from urllib.parse import urlsplit
 
@@ -18,6 +19,7 @@ from .models import ContentPage,PageRedirect
 
 MANAGER='national-directory-v1'
 CACHE_KEY='aaocollege:directory:v1'
+_DIRECTORY_BUILD_LOCK = Lock()
 
 def fee_example(programmes):
     available=[row for row in programmes if row.get('fee')]
@@ -75,11 +77,20 @@ def _summary(page,routes=None):
 def directory_rows():
     rows=cache.get(CACHE_KEY)
     if rows is None:
-        from .public_routes import route_map
-        routes=route_map()
-        rows=[_summary(row,routes) for row in ContentPage.objects.filter(kind='college',published=True).values('path','canonical_path','heading','description','college_data').iterator(chunk_size=100)]
-        cache.set(CACHE_KEY,rows,60)
+        # A cache expiry can coincide with several crawler/page requests. Allow one
+        # catalogue rebuild per process instead of loading all programme JSON repeatedly.
+        with _DIRECTORY_BUILD_LOCK:
+            rows=cache.get(CACHE_KEY)
+            if rows is None:
+                rows=_load_directory_rows()
+                cache.set(CACHE_KEY,rows,60)
     return rows
+
+
+def _load_directory_rows():
+    from .public_routes import route_map
+    routes=route_map()
+    return [_summary(row,routes) for row in ContentPage.objects.filter(kind='college',published=True).values('path','canonical_path','heading','description','college_data').iterator(chunk_size=100)]
 
 def matching(rows,filters):
     query=str(filters.get('q','')).strip().casefold()[:100]
