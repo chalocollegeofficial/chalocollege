@@ -34,7 +34,7 @@ export async function StudentUtilities({ mode }: { mode: string }) {
     {feed && <section className={styles.noticeSection} aria-labelledby="student-notices-heading">
       <div className={styles.sectionHeading}><div><span className="eyebrow">FROM THE ISSUING AUTHORITIES</span><h2 id="student-notices-heading">{isResults ? "Latest result-related notices" : "Latest application-related notices"}</h2></div><Link href="/exams/updates">All exam notices <ArrowUpRight size={16}/></Link></div>
       <p>Read the official notice for the examination cycle, candidate group and current status. A mention here does not confirm that a result is released or registration is open.</p>
-      {feed.syncedAt && <p className={styles.sourceCheck}>Last successful feed check: <time dateTime={feed.syncedAt}>{examDateLabel(feed.syncedAt)}</time>. This is not an examination or result-release date.</p>}
+      {feed.syncedAt && <p className={styles.sourceCheck}>Last successful feed check: <time dateTime={feed.syncedAt}>{new Date(feed.syncedAt).toLocaleString("en-IN", {dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</time>. This is not an examination or result-release date.</p>}
       {notices.length ? <div className={styles.notices}>{notices.slice(0, 12).map(notice => <article key={notice.id}>
         <span className="eyebrow">{notice.exam}</span><h3><a href={notice.href} target="_blank" rel="noopener noreferrer">{notice.headline}<ArrowUpRight size={17}/></a></h3>
         <p>{notice.detail.slice(0, 260)}</p><small>{notice.source} · {notice.publishedAt ? "Publication" : notice.documentDate ? "Document" : "Source check"}: {examDateLabel(notice.publishedAt || notice.documentDate || notice.checkedAt)}</small>
