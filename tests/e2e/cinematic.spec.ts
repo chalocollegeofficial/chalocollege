@@ -16,7 +16,7 @@ test("the scroll story changes photographs and reverses without trapping navigat
     secondChapter.getByRole("heading", { name: "Make a plan." }),
   ).toBeVisible();
   await page
-    .getByRole("heading", { name: "Big decision. Let’s make it clearer." })
+    .getByRole("heading", { name: /Big decision\.\s*Let's make it clearer\./ })
     .scrollIntoViewIfNeeded();
   await expect(secondPhoto).toHaveCSS("opacity", "0");
   await page

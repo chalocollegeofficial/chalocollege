@@ -29,6 +29,10 @@ test("the exam strip pauses and opens official notices without JavaScript", asyn
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
+  const feed = await (
+    await page.request.get(new URL("/api/public/exam-updates/", page.url()).href)
+  ).json();
+  expect(feed.items.length).toBeGreaterThan(0);
   const strip = page.getByRole("complementary", {
     name: "Entrance exam updates",
   });
@@ -45,11 +49,21 @@ test("the exam strip pauses and opens official notices without JavaScript", asyn
     page.getByText("Exams on your radar", { exact: true }),
   ).toBeVisible();
   await expect(page.locator(".exam-updates-panel li")).toHaveCount(
-    getActiveExamUpdates().length,
+    feed.items.length,
   );
+  for (const notice of feed.items) {
+    const officialLink = page.locator(".exam-updates-panel a").filter({ hasText: notice.headline });
+    await expect(officialLink).toHaveAttribute("href", notice.href);
+    await expect(officialLink).toHaveAttribute("target", "_blank");
+  }
   for (const link of await page.locator(".exam-updates-panel a").all()) {
-    expect(await link.getAttribute("href")).toMatch(/^https:\/\//);
-    await expect(link).toHaveAttribute("target", "_blank");
+    const href = await link.getAttribute("href");
+    if (href?.startsWith("/")) {
+      expect(href).toMatch(/^\/exams\//);
+    } else {
+      expect(href).toMatch(/^https:\/\//);
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
   }
   await expect(
     page.locator('.exam-ticker-items[aria-hidden="true"] a').first(),

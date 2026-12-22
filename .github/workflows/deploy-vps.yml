@@ -19,8 +19,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/render-free
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/render-free" --jq .object.sha)
+          test "$GITHUB_REF" = refs/heads/main
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [ "$latest" = "$GITHUB_SHA" ]; then
             echo 'current=true' >> "$GITHUB_OUTPUT"
           else
