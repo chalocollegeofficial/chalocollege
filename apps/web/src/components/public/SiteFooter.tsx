@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Info, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { Brand } from "./Brand";
 import styles from "./SiteFooter.module.css";
 
@@ -91,11 +91,6 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <p className={styles.informationNote}>
-          <Info size={15} aria-hidden="true" />
-          Confirm current eligibility, fees, and dates with the official
-          institution.
-        </p>
         <div className={styles.bottom}>
           <span>&copy; {new Date().getFullYear()} Aao College.</span>
           <span className={styles.credit}>
