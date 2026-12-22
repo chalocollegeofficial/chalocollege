@@ -9,6 +9,7 @@
 - Location utilities show the available city/state, campus photo, a labelled map search, official/source links and visit-planning questions. They do not invent a street address, distance, coordinate or verified map pin. Where a full street address is unavailable, the utility is intentionally noindex; the college profile and substantive geographic collection remain the main indexed destinations.
 - Public catalog/directory records, rendered body links, JSON-LD, canonical metadata, comparison links, sitemaps and llms discovery files all use public paths. Old private attribution is not rewritten.
 - CMS views show the public canonical URL. Imported source record paths are read-only once a canonical URL has been assigned, preventing a later fixture import from creating a duplicate college.
+- The comparison tool uses `/compare-colleges`. Its retained `/compare` source record permanently redirects to that URL; saved college selections, qualification filters and campaign parameters survive the redirect. Internal links and publication indexes use the new canonical.
 
 ## Student resources
 

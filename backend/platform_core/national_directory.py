@@ -101,7 +101,7 @@ def directory_response(params):
     base=(page.discovery_data.get('filters') or {}) if page and page.discovery_data.get('type')=='directory' else {}
     filters={**{key:str(params[key])[:100] for key in ('q','state','city','stream','degree','type') if params.get(key)},**base}
     selected=matching(rows,filters)
-    if path=='/compare' and params.get('selected'):
+    if (path=='/compare' or (page and page.discovery_data.get('view')=='compare')) and params.get('selected'):
         identifiers=str(params['selected'])[:1000].split(',')[:4]
         from .public_routes import public_url as route_url
         paths={route_url('/colleges/'+identifier.lstrip('/')) for identifier in identifiers}

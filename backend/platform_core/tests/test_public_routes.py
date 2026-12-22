@@ -99,6 +99,24 @@ class PublicRouteTests(TestCase):
         self.assertIsNone(self.college.canonical_path)
         self.assertEqual(ContentPage.objects.count(), count)
 
+    def test_comparison_canonical_keeps_shared_selections_and_rewrites_public_links(self):
+        compare = ContentPage.objects.create(path='/compare', kind='directory', heading='Compare colleges', published=True,
+                    discovery_data={'type': 'directory', 'view': 'compare', 'filters': {}})
+        ContentPage.objects.create(path='/colleges/other', kind='college', heading='Other College', published=True)
+        sync_public_routes(); compare.refresh_from_db()
+        self.assertEqual(compare.path, '/compare')
+        self.assertEqual(compare.canonical_path, '/compare-colleges')
+        self.assertEqual(self.page('/compare').data, {'redirect_to': '/compare-colleges'})
+        self.assertEqual(self.page('/compare-colleges').data['path'], '/compare-colleges')
+        for path in ('/compare', '/compare-colleges'):
+            result = directory_response({'path': path, 'selected': 'example-university'})
+            self.assertEqual([row['path'] for row in result['results']], ['/example-university'])
+        self.assertEqual(public_value('/compare?selected=example-university&degree=btech'),
+                         '/compare-colleges?selected=example-university&degree=btech')
+        pages = APIClient().get('/api/v1/public/search-index/').data['pages']
+        paths = [row['path'] for row in pages]
+        self.assertIn('/compare-colleges', paths); self.assertNotIn('/compare', paths)
+
     def test_location_refreshes_generated_facts_but_preserves_editorial_copy_and_drafts(self):
         sync_public_routes()
         location = ContentPage.objects.get(path='/example-university/location')

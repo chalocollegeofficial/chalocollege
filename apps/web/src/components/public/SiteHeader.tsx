@@ -46,7 +46,7 @@ const menus: Record<string, string[][]> = {
     ["/student-tools", "Student tools"],
     ["/emi-calculator", "Education-loan EMI"],
     ["/locations", "College locations"],
-    ["/compare", "Compare colleges"],
+    ["/compare-colleges", "Compare colleges"],
     ["/scholarships", "Scholarships"],
     ["/services", "How we help"],
     ["/get-pg", "Find a PG"],

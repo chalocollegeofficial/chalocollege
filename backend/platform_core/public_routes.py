@@ -17,7 +17,7 @@ from .models import ContentPage, PageRedirect
 CACHE_KEY = 'aaocollege:public-routes:v1'
 RESERVED = {'api', 'admin', 'data-admin', 'dashboard', 'login', '_next', 'media', 'fonts', 'images', 'sitemaps',
             'colleges', 'courses', 'locations', 'exams', 'blog', 'results', 'application-forms', 'student-tools',
-            'about', 'contact', 'services', 'compare', 'best-colleges', 'emi-calculator', 'mentorship',
+            'about', 'contact', 'services', 'compare', 'compare-colleges', 'best-colleges', 'emi-calculator', 'mentorship',
             'get-pg', 'register-pg', 'scholarships', 'streams', 'authors', 'editorial-policy', 'college-data-methodology'}
 LOCATION_MANAGER = 'campus-location-v1'
 
@@ -171,6 +171,13 @@ def sync_public_routes():
     occupied.update({page.canonical_path: page.pk for page in pages if page.canonical_path})
     occupied.update({row.source: row.page_id for row in PageRedirect.objects.all()})
     changed = []
+    for page in pages:
+        if page.path == '/compare' and not page.canonical_path:
+            if occupied.get('/compare-colleges', page.pk) != page.pk:
+                raise ValueError('The comparison URL already belongs to another page.')
+            page.canonical_path = '/compare-colleges'
+            occupied[page.canonical_path] = page.pk
+            changed.append(page)
     colleges = [page for page in pages if page.kind == 'college']
     prefix = {}
     for page in colleges:

@@ -5,16 +5,23 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("comparison landing is indexable, while shareable filtered comparisons stay noindex", async ({ page, request }) => {
+  const redirect = await request.get('/compare?selected=vit-vellore&degree=btech', {maxRedirects:0});
+  expect(redirect.status()).toBe(308);
+  expect(redirect.headers().location).toBe('/compare-colleges?selected=vit-vellore&degree=btech');
   await page.goto("/compare");
+  await expect(page).toHaveURL(/\/compare-colleges$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
   await expect(page.getByRole("heading", { name: "How to compare colleges before admission" })).toBeVisible();
   await page.goto("/compare?selected=vit-vellore&degree=btech");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://aaocollege.com/compare");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://aaocollege.com/compare-colleges");
   await expect(page.getByRole("table")).toContainText("Vellore");
-  const body = await (await request.get("/compare")).text();
+  const body = await (await request.get("/compare-colleges")).text();
   expect(body).toContain("How to compare colleges before admission");
   expect(body).not.toContain('"@type":"FAQPage"');
+  const sitemap = await (await request.get('/sitemap-pages-1.xml')).text();
+  expect(sitemap).toContain('https://aaocollege.com/compare-colleges</loc>');
+  expect(sitemap).not.toContain('https://aaocollege.com/compare</loc>');
 });
 
 test("location metadata and paginated canonicals distinguish the collection", async ({ page }) => {

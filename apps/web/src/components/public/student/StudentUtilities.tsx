@@ -8,7 +8,7 @@ import type { PageSummary } from "@/lib/types";
 import styles from "./StudentUtilities.module.css";
 
 const tools = [
-  { path: "/compare", title: "Compare colleges", description: "Up to four colleges, with programme and fee-period context.", Icon: GitCompareArrows },
+  { path: "/compare-colleges", title: "Compare colleges", description: "Up to four colleges, with programme and fee-period context.", Icon: GitCompareArrows },
   { path: "/results", title: "Result notices", description: "Official result, scorecard and merit-list notices from supported feeds.", Icon: GraduationCap },
   { path: "/application-forms", title: "Application guidance", description: "A practical form-review and document-readiness checklist.", Icon: ClipboardCheck },
   { path: "/emi-calculator", title: "Education-loan EMI", description: "Estimate repayments from your amount, rate and term.", Icon: Calculator },
