@@ -62,20 +62,22 @@ def programmes_for(data):
     if reference.get('programmes'):return reference['programmes']
     return [{'name':course.get('name','')+' '+row.get('name',''),'fee':row.get('fee',''),'duration':row.get('duration',''),'period':period(row.get('fee',''))} for course in data.get('courses',[]) for row in course.get('subcategories',[])]
 
-def _summary(page):
+def _summary(page,routes=None):
     data=page['college_data'];reference=data.get('directory') or {};programmes=programmes_for(data)
     degrees,streams=(reference['degree_slugs'],reference['stream_slugs']) if reference.get('programmes') and 'degree_slugs' in reference else classifications(programmes)
     state=state_name(data.get('state'));city=city_name(data.get('city'))
     example=fee_example(programmes)
     from .public_routes import public_url as route_url
-    return {'path':page.get('canonical_path') or page['path'],'heading':page['heading'],'description':page['description'],'city':city,'state':state,'state_slug':slugify(state),'city_slug':slugify(city),'city_path':route_url(city_path(state,city)) if state and city else '',
+    return {'path':page.get('canonical_path') or page['path'],'heading':page['heading'],'description':page['description'],'city':city,'state':state,'state_slug':slugify(state),'city_slug':slugify(city),'city_path':route_url(city_path(state,city),routes) if state and city else '',
             'college_type':data.get('college_type') or reference.get('institution_type',''),'image_url':next((safe for raw in data.get('images',[]) if (safe:=public_url(raw,image=True))),''),'degree_slugs':degrees,'stream_slugs':streams,'programme_count':len(programmes),'source_url':reference.get('source_url',''),'checked_at':reference.get('checked_at',''),
             'fee_example':example,'fee_examples':reference.get('fee_examples') or degree_fee_examples(programmes)}
 
 def directory_rows():
     rows=cache.get(CACHE_KEY)
     if rows is None:
-        rows=[_summary(row) for row in ContentPage.objects.filter(kind='college',published=True).values('path','canonical_path','heading','description','college_data').iterator(chunk_size=100)]
+        from .public_routes import route_map
+        routes=route_map()
+        rows=[_summary(row,routes) for row in ContentPage.objects.filter(kind='college',published=True).values('path','canonical_path','heading','description','college_data').iterator(chunk_size=100)]
         cache.set(CACHE_KEY,rows,60)
     return rows
 

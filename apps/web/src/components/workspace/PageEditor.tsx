@@ -101,6 +101,8 @@ export function PageEditor({
               {[
                 "page",
                 "college",
+                "college-location",
+                "directory",
                 "course",
                 "course-list",
                 "blog",

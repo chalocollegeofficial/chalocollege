@@ -1,5 +1,6 @@
 """Stable public URLs, retaining imported source paths and all private references."""
 from html import escape
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, urlencode
@@ -134,10 +135,28 @@ def _location_page(parent):
                     source_urls=list(dict.fromkeys([url for url in [official, *parent.source_urls] if url]))[:30],
                     faqs=[{'question': f'Where is {parent.heading}?', 'answer': locality or 'The exact campus address is not available in this directory.'},
                           {'question': 'Does the map link confirm the exact campus entrance?', 'answer': 'No. It opens a map search for the listed institution and location. Confirm the campus, entrance and pin with the institution before travelling.'}])
+    def fingerprint(value):
+        return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    generated_fields = ('title', 'heading', 'description', 'body_html', 'source_urls', 'faqs', 'indexable')
+    defaults['discovery_data']['generated_fields'] = {field: fingerprint(defaults[field]) for field in generated_fields}
+    defaults['discovery_data']['suppressed_by_parent'] = not parent.published
     location, created = ContentPage.objects.get_or_create(path=path, defaults=defaults)
     if not created and location.discovery_data.get('managed_by') == LOCATION_MANAGER:
+        fields = []
+        previous = location.discovery_data
+        for field in generated_fields:
+            if previous.get('generated_fields', {}).get(field) == fingerprint(getattr(location, field)) and getattr(location, field) != defaults[field]:
+                setattr(location, field, defaults[field]); fields.append(field)
+        suppressed = previous.get('suppressed_by_parent', False)
         if not parent.published and location.published:
-            location.published = False; location.save(update_fields=['published'])
+            location.published = False; suppressed = True; fields.append('published')
+        elif parent.published and suppressed:
+            location.published = True; suppressed = False; fields.append('published')
+        discovery = {**defaults['discovery_data'], 'suppressed_by_parent': suppressed}
+        if discovery != previous:
+            location.discovery_data = discovery; fields.append('discovery_data')
+        if fields:
+            location.save(update_fields=[*fields, 'updated_at'])
     if location.discovery_data.get('parent_id') == parent.pk:
         for source in [page_path(parent) + '/' + slugify(city), parent.path + '/location']:
             if city and source != path and not ContentPage.objects.filter(path=source).exists():

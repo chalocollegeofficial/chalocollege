@@ -98,3 +98,26 @@ class PublicRouteTests(TestCase):
         self.college.refresh_from_db()
         self.assertIsNone(self.college.canonical_path)
         self.assertEqual(ContentPage.objects.count(), count)
+
+    def test_location_refreshes_generated_facts_but_preserves_editorial_copy_and_drafts(self):
+        sync_public_routes()
+        location = ContentPage.objects.get(path='/example-university/location')
+        location.body_html = '<p>An editor checked this campus entrance.</p>'
+        location.save()
+        self.college.refresh_from_db()
+        self.college.heading = 'Example University Main Campus'
+        self.college.college_data['city'] = 'Delhi'
+        self.college.save()
+        sync_public_routes(); location.refresh_from_db()
+        self.assertIn('Main Campus', location.heading)
+        self.assertIn('Delhi', location.description)
+        self.assertEqual(location.body_html, '<p>An editor checked this campus entrance.</p>')
+        stamp = location.updated_at
+        sync_public_routes(); location.refresh_from_db()
+        self.assertEqual(location.updated_at, stamp)
+        self.college.published = False; self.college.save()
+        sync_public_routes(); location.refresh_from_db(); self.assertFalse(location.published)
+        self.college.published = True; self.college.save()
+        sync_public_routes(); location.refresh_from_db(); self.assertTrue(location.published)
+        location.published = False; location.save()
+        sync_public_routes(); location.refresh_from_db(); self.assertFalse(location.published)
