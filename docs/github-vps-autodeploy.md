@@ -1,6 +1,6 @@
 # Automatic GitHub deployment to the existing VPS
 
-The **Platform checks** workflow runs on pull requests and pushes to `render-free` and `main`. Only a successful production-branch (`render-free`) run can call **Deploy Aao College VPS**. The deployment job checks that its commit is still the newest production commit, serializes deployments, and never cancels an active deployment halfway through a release.
+The **Platform checks** workflow runs on pull requests and pushes to `render-free` and `main`. Only a successful default production-branch (`main`) run can call **Deploy Aao College VPS**. Development branch pushes are checked; merging into `main` publishes the verified production revision. The deployment job checks that its commit is still the newest production commit, serializes deployments, and never cancels an active deployment halfway through a release.
 
 ## One-time activation
 
@@ -28,7 +28,7 @@ This pipeline is implemented in source. It is not active until its VPS receiver 
 
    Set variable `AAOCOLLEGE_VPS_PORT` only if SSH uses a port other than 22. The workflow uses strict host-key checking and passes secrets through environment variables into private runner-temporary files.
 
-4. Merge the reviewed PR into `render-free`, or manually run **Platform checks** on that branch. Verify the workflow result, the immutable release under `/srv/aaocollege/releases/<full-commit>`, the deployment receipt, live pages and the existing-site guard. A GitHub commit alone is not evidence of deployment.
+4. Merge the reviewed PR into `main`, or manually run **Platform checks** on that branch. Verify the workflow result, the immutable release under `/srv/aaocollege/releases/<full-commit>`, the deployment receipt, live pages and the existing-site guard. A GitHub commit alone is not evidence of deployment.
 
 The CI SSH key has a forced command with forwarding and PTY disabled. Its dedicated account can run only the root-owned receiver with no arguments through sudo. No SSH daemon, Nginx or unrelated-site service restart is required. Routine deployment never modifies the installed receiver, approved Compose file or preservation guard; those infrastructure changes require explicit installation/review.
 

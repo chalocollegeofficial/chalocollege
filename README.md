@@ -92,4 +92,4 @@ Browser tests run against their own SQLite database and test accounts, not your 
 
 See [architecture](docs/architecture.md), [deployment and cutover](docs/deployment.md), and [ads onboarding](docs/ads-integrations.md). Docker deployment and real provider connections must be verified on the target infrastructure before replacing the current live website.
 
-Automatic deployment from the production `render-free` branch is defined in GitHub Actions. Complete and verify the one-time [restricted VPS deployment setup](docs/github-vps-autodeploy.md) before treating the pipeline as active. The deployment preserves the separate Zennext site and its verification configuration.
+Automatic deployment from the default production `main` branch is defined in GitHub Actions. Complete and verify the one-time [restricted VPS deployment setup](docs/github-vps-autodeploy.md) before treating the pipeline as active. The deployment preserves the separate Zennext site and its verification configuration.

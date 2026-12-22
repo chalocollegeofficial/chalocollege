@@ -226,9 +226,12 @@ test("representative college, course, blog, and PG pages render detailed HTML an
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       item.heading,
     );
-    expect(
-      (await page.locator(".article-body").first().innerText()).length,
-    ).toBeGreaterThan(100);
+    const content = kind === "college"
+      ? page.locator("#college-overview")
+      : kind === "blog"
+        ? page.locator("main article").first()
+        : page.locator(".article-body").first();
+    expect((await content.innerText()).length).toBeGreaterThan(100);
     expect(
       await page.locator(".faq-list details").count(),
     ).toBeGreaterThanOrEqual(2);
