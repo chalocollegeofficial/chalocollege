@@ -79,7 +79,7 @@ export function SeoWorkspace() {
             <div className="metric-card">
               <span>Public content pages</span>
               <strong>{report.total}</strong>
-              <span className="metric-caption">Existing URLs retained</span>
+              <span className="metric-caption">Canonical URLs with legacy redirects</span>
             </div>
             <div className="metric-card">
               <span>Needs editorial attention</span>
@@ -152,7 +152,7 @@ export function SeoWorkspace() {
                         <strong className="cell-ellipsis">
                           {item.heading}
                         </strong>
-                        <small>{item.path}</small>
+                        <small>{item.canonical_path || item.path}</small>
                       </td>
                       <td>{item.kind}</td>
                       <td>
@@ -191,7 +191,7 @@ export function SeoWorkspace() {
                           )}
                           <a
                             className="text-link"
-                            href={item.path}
+                            href={item.canonical_path || item.path}
                             target="_blank"
                             rel="noreferrer"
                             aria-label={`View ${item.heading}`}

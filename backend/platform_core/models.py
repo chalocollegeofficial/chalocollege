@@ -36,6 +36,7 @@ class User(AbstractUser):
 
 class ContentPage(models.Model):
     path = models.CharField(max_length=600, unique=True)
+    canonical_path = models.CharField(max_length=600, unique=True, null=True, blank=True)
     kind = models.CharField(max_length=24, default="page", db_index=True)
     title = models.CharField(max_length=200)
     description = models.CharField(max_length=400, blank=True)

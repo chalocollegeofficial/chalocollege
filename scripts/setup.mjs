@@ -57,6 +57,7 @@ if (existsSync("backend/fixtures/national-directory.json"))
   ]);
 runPython(["backend/manage.py", "sync_discovery_content"]);
 runPython(["backend/manage.py", "sync_search_landings"]);
+runPython(["backend/manage.py", "sync_public_routes"]);
 mkdirSync("apps/web/public", { recursive: true });
 if (existsSync("public"))
   for (const file of readdirSync("public"))

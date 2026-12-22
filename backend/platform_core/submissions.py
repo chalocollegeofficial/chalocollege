@@ -43,7 +43,8 @@ class SubmissionSerializer(serializers.ModelSerializer):
             except (TypeError, ValueError):
                 raise ValidationError({"rent": "Enter a valid monthly rent."})
         else:
-            get_object_or_404(ContentPage, path=data["source_page"], published=True)
+            from django.db.models import Q
+            get_object_or_404(ContentPage, Q(path=data["source_page"]) | Q(canonical_path=data["source_page"]), published=True)
             if len(str(payload.get("message", "")).strip()) < 10:
                 raise ValidationError("Please share at least 10 characters.")
             if data["kind"] == "review" and str(payload.get("rating")) not in ("1", "2", "3", "4", "5"):

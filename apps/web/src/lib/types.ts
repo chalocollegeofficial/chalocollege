@@ -11,6 +11,7 @@ export interface Faq {
   answer: string;
 }
 export interface PageSummary {
+  canonical_path?: string | null;
   degree_slugs?: string[];
   stream_slugs?: string[];
   path: string;
@@ -83,6 +84,9 @@ export interface CollegeCourse {
   subcategories: { name: string; fee: string; duration: string }[];
 }
 export interface CollegeData {
+  location_path?: string;
+  city_path?: string;
+  state_path?: string;
     photo_sources?: {image_url:string;source_url:string;source_page:string;label:string;checked_at:string}[];
   organization_type?: "CollegeOrUniversity" | "EducationalOrganization";
   institution_notice?: string;

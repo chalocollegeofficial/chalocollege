@@ -74,6 +74,7 @@ export function PageEditor({
       wide
     >
       <form onSubmit={save}>
+        {page?.canonical_path && <p className="notice">Public URL: <a href={page.canonical_path} target="_blank" rel="noreferrer">{page.canonical_path}</a>. The source record path keeps earlier imports and references connected.</p>}
         <div className="form-grid">
           <label>
             Page heading
@@ -85,10 +86,11 @@ export function PageEditor({
             />
           </label>
           <label>
-            URL path
+            {page?.canonical_path ? "Source record path" : "URL path"}
             <input
               name="path"
               defaultValue={page?.path || "/"}
+              readOnly={!!page?.canonical_path}
               required
               maxLength={600}
             />

@@ -66,7 +66,7 @@ const config: NextConfig = {
         destination: "/dashboard/seo",
         permanent: true,
       })),
-      ...legacyRedirects,
+      ...legacyRedirects.filter(rule => !rule.destination.startsWith("/colleges/")),
       {
         source: "/admin/:path*",
         destination: "/dashboard/admin",

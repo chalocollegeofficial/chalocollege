@@ -12,6 +12,7 @@ from .national_directory import MANAGER
 def sync_search_landings():
     fixtures = Path(__file__).resolve().parent.parent / 'fixtures'
     guides = json.loads((fixtures / 'search-guides.json').read_text(encoding='utf-8'))
+    guides += json.loads((fixtures / 'student-resources.json').read_text(encoding='utf-8'))
     originals = {row['path']: row for row in json.loads((fixtures / 'public-content.json').read_text(encoding='utf-8'))}
     result = {'created': [], 'updated': [], 'preserved': []}
     for guide in guides:
@@ -19,7 +20,7 @@ def sync_search_landings():
         page = ContentPage.objects.filter(path=path).first()
         if page is None:
             # Existing calculator and comparison routes must not be resurrected after removal.
-            if path != '/best-colleges':
+            if path not in ('/best-colleges', '/student-tools', '/results', '/application-forms'):
                 result['preserved'].append(path)
                 continue
             ContentPage.objects.create(**guide)

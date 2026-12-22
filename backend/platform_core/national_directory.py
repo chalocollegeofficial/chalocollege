@@ -67,14 +67,15 @@ def _summary(page):
     degrees,streams=(reference['degree_slugs'],reference['stream_slugs']) if reference.get('programmes') and 'degree_slugs' in reference else classifications(programmes)
     state=state_name(data.get('state'));city=city_name(data.get('city'))
     example=fee_example(programmes)
-    return {'path':page['path'],'heading':page['heading'],'description':page['description'],'city':city,'state':state,'state_slug':slugify(state),'city_slug':slugify(city),'city_path':city_path(state,city) if state and city else '',
+    from .public_routes import public_url as route_url
+    return {'path':page.get('canonical_path') or page['path'],'heading':page['heading'],'description':page['description'],'city':city,'state':state,'state_slug':slugify(state),'city_slug':slugify(city),'city_path':route_url(city_path(state,city)) if state and city else '',
             'college_type':data.get('college_type') or reference.get('institution_type',''),'image_url':next((safe for raw in data.get('images',[]) if (safe:=public_url(raw,image=True))),''),'degree_slugs':degrees,'stream_slugs':streams,'programme_count':len(programmes),'source_url':reference.get('source_url',''),'checked_at':reference.get('checked_at',''),
             'fee_example':example,'fee_examples':reference.get('fee_examples') or degree_fee_examples(programmes)}
 
 def directory_rows():
     rows=cache.get(CACHE_KEY)
     if rows is None:
-        rows=[_summary(row) for row in ContentPage.objects.filter(kind='college',published=True).values('path','heading','description','college_data').iterator(chunk_size=100)]
+        rows=[_summary(row) for row in ContentPage.objects.filter(kind='college',published=True).values('path','canonical_path','heading','description','college_data').iterator(chunk_size=100)]
         cache.set(CACHE_KEY,rows,60)
     return rows
 
@@ -93,13 +94,17 @@ def facets(rows):
 
 def directory_response(params):
     rows=directory_rows();path=str(params.get('path','/colleges'))[:600]
-    page=ContentPage.objects.filter(path=path,published=True).only('heading','discovery_data').first()
+    from .public_routes import find_page
+    page=find_page(path,published=True)
     base=(page.discovery_data.get('filters') or {}) if page and page.discovery_data.get('type')=='directory' else {}
     filters={**{key:str(params[key])[:100] for key in ('q','state','city','stream','degree','type') if params.get(key)},**base}
     selected=matching(rows,filters)
     if path=='/compare' and params.get('selected'):
         identifiers=str(params['selected'])[:1000].split(',')[:4]
-        selected=[row for row in rows if row['path'].removeprefix('/colleges/') in identifiers]
+        from .public_routes import public_url as route_url
+        paths={route_url('/colleges/'+identifier.lstrip('/')) for identifier in identifiers}
+        paths.update('/'+identifier.lstrip('/') for identifier in identifiers)
+        selected=[row for row in rows if row['path'] in paths]
     selected.sort(key=lambda row:row['heading'].casefold())
     try:number=max(1,int(params.get('page',1)))
     except (TypeError,ValueError):number=1

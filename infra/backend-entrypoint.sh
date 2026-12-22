@@ -10,6 +10,7 @@ if [ "${1:-}" != "worker" ]; then
   python manage.py import_national_directory --fixture fixtures/national-directory.json --aliases fixtures/directory-aliases.json --official-updates fixtures/directory-official-fees.json --corrections fixtures/directory-location-corrections.json
   python manage.py sync_discovery_content
   python manage.py sync_search_landings
+  python manage.py sync_public_routes
   exec "$@"
 fi
 exec python manage.py process_webhooks

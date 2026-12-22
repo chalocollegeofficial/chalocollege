@@ -100,7 +100,7 @@ def public_pages(request):
         query = query.filter(Q(heading__icontains=request.query_params["q"][:100]) | Q(description__icontains=request.query_params["q"][:100]))
     from .public_catalog import listing_summary
     query = query.annotate(_catalog_body=Case(When(kind="blog", then=F("body_html")), default=Value(""), output_field=TextField()))
-    return Response([listing_summary(record) for record in query.values("path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type", "college_data__directory__degree_slugs", "college_data__directory__stream_slugs")[:5000]])
+    return Response([listing_summary(record) for record in query.values("path", "canonical_path", "kind", "title", "description", "heading", "updated_at", "legacy_updated_at", "reviewed_at", "author", "structured_data", "_catalog_body", "college_data__images", "college_data__city", "college_data__state", "college_data__college_type", "college_data__directory__degree_slugs", "college_data__directory__stream_slugs")[:5000]])
 
 
 @api_view(["GET"])
@@ -108,7 +108,8 @@ def public_pages(request):
 @throttle_classes([])
 def public_directory(request):
     from .national_directory import directory_response
-    return Response(directory_response(request.query_params))
+    from .public_routes import public_value
+    return Response(public_value(directory_response(request.query_params)))
 
 
 @api_view(["GET"])
@@ -116,23 +117,38 @@ def public_directory(request):
 @throttle_classes([])
 def public_page(request):
     from .models import PageRedirect
+    from .public_routes import find_page, page_path, public_value
     path = request.query_params.get("path", "/")
-    page = ContentPage.objects.filter(path=path, published=True).first()
+    page = find_page(path, published=True)
     if page is None:
         redirect = PageRedirect.objects.select_related("page").filter(source=path, page__published=True).first()
         if redirect:
-            return Response({"redirect_to": redirect.page.path})
+            return Response({"redirect_to": page_path(redirect.page)})
         page = get_object_or_404(ContentPage, path=path, published=True)
+    if path != page_path(page):
+        return Response({"redirect_to": page_path(page)})
+    if page.kind == 'college-location' and not ContentPage.objects.filter(pk=page.discovery_data.get('parent_id'), published=True).exists():
+        from django.http import Http404
+        raise Http404
     from .models import Submission
     data = dict(PageSerializer(page).data)
+    if page.kind == 'college':
+        from .directory_taxonomy import city_path
+        from django.utils.text import slugify
+        details = dict(data.get('college_data') or {})
+        details.update(location_path=page_path(page)+'/location',
+                       city_path=city_path(details.get('state', ''), details.get('city', '')),
+                       state_path='/colleges/state/'+slugify(details.get('state', '')))
+        data['college_data'] = details
     if page.kind == "blog":
         from .public_catalog import article_profile
         from .internal_links import link_institution_mentions
         profile = dict(article_profile(page.heading, page.body_html, page.structured_data, page.author))
         profile["body_html"] = link_institution_mentions(profile["body_html"])
         data["blog_profile"] = profile
-    data["feedback"] = list(Submission.objects.filter(source_page=page.path, status="approved", kind__in=["review", "comment"]).values("id", "kind", "author_name", "payload", "created_at")[:100])
-    return Response(data)
+    feedback_paths = [page.path, page_path(page), *PageRedirect.objects.filter(page=page).values_list('source', flat=True)]
+    data["feedback"] = list(Submission.objects.filter(source_page__in=feedback_paths, status="approved", kind__in=["review", "comment"]).values("id", "kind", "author_name", "payload", "created_at")[:100])
+    return Response(public_value(data))
 
 
 class PublicLeadView(APIView):
@@ -252,7 +268,7 @@ class ContentViewSet(viewsets.ModelViewSet):
         require_capability(self.request.user, "content.view")
         query = super().get_queryset()
         if self.request.query_params.get("q"):
-            query = query.filter(Q(heading__icontains=self.request.query_params["q"][:150]) | Q(path__icontains=self.request.query_params["q"][:150]))
+            query = query.filter(Q(heading__icontains=self.request.query_params["q"][:150]) | Q(path__icontains=self.request.query_params["q"][:150]) | Q(canonical_path__icontains=self.request.query_params["q"][:150]))
         if self.request.query_params.get("kind"):
             query = query.filter(kind=self.request.query_params["kind"])
         return query
@@ -265,6 +281,8 @@ class ContentViewSet(viewsets.ModelViewSet):
         if page.kind == "college":
             from .national_directory import refresh_directory
             refresh_directory()
+            from .public_routes import sync_public_routes
+            sync_public_routes()
         audit(self.request.user, "content.created", page.pk)
 
     def perform_update(self, serializer):
@@ -283,6 +301,8 @@ class ContentViewSet(viewsets.ModelViewSet):
         if "college" in (previous_kind, page.kind):
             from .national_directory import refresh_directory
             refresh_directory()
+            from .public_routes import sync_public_routes
+            sync_public_routes()
         audit(self.request.user, "content.updated", page.pk)
 
 
@@ -354,8 +374,9 @@ def overview(request):
 @api_view(["GET"])
 def seo_report(request):
     require_capability(request.user, "seo.view")
-    pages = [{"id": page.id, "path": page.path, "title": page.title, "kind": page.kind, "published": page.published, "issues": seo_issues(page)} for page in ContentPage.objects.all()]
-    return Response({"pages": pages, "total": len(pages), "needs_review": sum(bool(page["issues"]) for page in pages), "guidance_checked": "2026-12-20",
+    from .public_routes import page_path
+    pages = [{"id": page.id, "path": page_path(page), "title": page.title, "kind": page.kind, "published": page.published, "issues": seo_issues(page)} for page in ContentPage.objects.all()]
+    return Response({"pages": pages, "total": len(pages), "needs_review": sum(bool(page["issues"]) for page in pages), "guidance_checked": "2026-12-22",
                      "faq_note": "Visible FAQs help readers. Google retired FAQ rich results on May 7, 2026; FAQPage markup is not emitted."})
 
 

@@ -1,0 +1,91 @@
+[
+  {
+    "kind": "guide",
+    "published": true,
+    "indexable": true,
+    "structured_data": [],
+    "author": "",
+    "reviewed_by": "",
+    "path": "/student-tools",
+    "heading": "Student tools for your next admission step",
+    "title": "Student Tools: Compare Colleges, Results & Application Help | Aao College",
+    "description": "Compare colleges, check official exam result notices, prepare applications and estimate education-loan EMI. Choose a practical next step for college admission.",
+    "body_html": "<h2>Start with the decision you need to make</h2><p>A useful shortlist connects your course, eligibility, total budget and preferred location. Use the tools below in that order, then check the relevant institution or examination authority before applying.</p><h2>Build and compare a college shortlist</h2><p>Open the <a href=\"/colleges\">college directory</a>, choose your course and location, and add up to four institutions to the <a href=\"/compare\">comparison tool</a>. Compare the same qualification, campus, study mode and fee period. A first-year fee and a total-course price are different amounts; do not choose an institution from the lowest number alone.</p><h2>Track examination and application steps</h2><p>Use <a href=\"/results\">result notices</a> for links to issuing authorities, and <a href=\"/application-forms\">application guidance</a> to prepare your documents and review the form. A notice mentioning results is not proof that your individual result has been released. Qualifying an entrance examination also does not automatically allocate an admission seat.</p><h2>Plan what your course will cost</h2><p>The <a href=\"/emi-calculator\">education-loan EMI calculator</a> estimates monthly payments from the principal, interest rate and repayment term. Add living expenses, hostel, deposits, travel and books to your budget separately. Check a lender's sanction terms, moratorium interest and actual repayment schedule before borrowing.</p><h2>Keep the evidence with your shortlist</h2><ul><li>Save the exact programme and campus name.</li><li>Keep the official fee schedule and its academic year.</li><li>Note the admission route, required subjects and current deadline.</li><li>Check refund rules before making a payment.</li></ul><p>Explore <a href=\"/locations\">state and city college guides</a>, <a href=\"/scholarships\">scholarship resources</a> and the <a href=\"/blog\">admission journal</a> when you need more context.</p>",
+    "faqs": [
+      {
+        "question": "Which student tools can I use without logging in?",
+        "answer": "The college directory, comparison tool, result-notice desk, application checklist and EMI calculator are public. A guidance enquiry is optional."
+      },
+      {
+        "question": "Does comparing colleges apply for admission?",
+        "answer": "No. Comparison helps you organise listed facts. Apply through the relevant official portal and follow that institution or counselling authority's rules."
+      }
+    ],
+    "source_urls": [
+      "https://www.ugc.gov.in/",
+      "https://nta.ac.in/"
+    ]
+  },
+  {
+    "kind": "guide",
+    "published": true,
+    "indexable": true,
+    "structured_data": [],
+    "author": "",
+    "reviewed_by": "",
+    "path": "/results",
+    "heading": "Entrance exam results & scorecard notices",
+    "title": "Entrance Exam Results, Scorecards & Official Notices | Aao College",
+    "description": "Find result-related notices from supported official exam sources. Learn how to check scorecards, understand ranks and prepare for counselling without sharing login details.",
+    "body_html": "<h2>Check the notice, exam and cycle together</h2><p>This desk groups result, scorecard and merit-list notices from the supported official examination feed. Open the issuing authority's notice and confirm the examination, session and year. The date beside a notice is its publication or document date; it is not automatically a result-release date.</p><h2>How to check an entrance-exam result</h2><ol><li>Open the examination authority's official website using its published information bulletin or result notice.</li><li>Choose the correct examination cycle and session.</li><li>Enter your application number and required authentication only on that official portal.</li><li>Check your name, examination, subjects, score and any category details on the scorecard.</li><li>Download the scorecard and keep the authority's instructions for corrections or grievances.</li></ol><p>Aao College does not ask for your result-portal password or one-time code. A link on this page opens the authority's information; it does not retrieve a private result for you.</p><h2>Score, percentile, rank and admission cut-off</h2><p>A score records performance under an examination's rules. A percentile can describe performance relative to a group, and a rank orders candidates using the authority's method. These terms are not interchangeable. A college's closing rank or admission cut-off can depend on the round, course, category, quota and campus. Use the current official counselling documents for the meaning that applies to you.</p><h2>What to do after the result</h2><ul><li>Check whether separate counselling registration is required.</li><li>Review programme eligibility, document verification and choice-filling rules.</li><li>Prepare a <a href=\"/compare\">college comparison</a> using your course and budget.</li><li>Keep allotment, acceptance-payment and reporting deadlines separate.</li></ul><p>Use the <a href=\"/application-forms\">application checklist</a>, <a href=\"/exams/updates\">full examination notice desk</a> and <a href=\"/blog\">admission guides</a> for the next steps.</p>",
+    "faqs": [
+      {
+        "question": "Are all Indian examination results listed here?",
+        "answer": "No. This page filters the supported official notice feed. An absent notice does not mean an examination result has not been published. Check your examination authority directly."
+      },
+      {
+        "question": "Does a result notice mean the result is available for every candidate?",
+        "answer": "No. Read the official notice for the exact session, candidate group, release status and access instructions."
+      },
+      {
+        "question": "Does qualifying an exam guarantee a college seat?",
+        "answer": "No. Eligibility, counselling registration, choices, verification, available seats and the relevant admission rules also apply."
+      }
+    ],
+    "source_urls": [
+      "https://nta.ac.in/",
+      "https://nta.gov.in/"
+    ]
+  },
+  {
+    "kind": "guide",
+    "published": true,
+    "indexable": true,
+    "structured_data": [],
+    "author": "",
+    "reviewed_by": "",
+    "path": "/application-forms",
+    "heading": "Admission application forms & filling guidance",
+    "title": "College Application Forms & Admission Checklist | Aao College",
+    "description": "Prepare your college or exam application with a document checklist, official registration notices and practical form-review steps. Keep passwords and OTPs on the official portal.",
+    "body_html": "<h2>Prepare before opening the application</h2><p>Start with the official information bulletin for your examination, institution or counselling process. Confirm the programme, campus, required subjects, marks, category rules, application fee and current deadline. A college enquiry on Aao College requests guidance; it is separate from an official application.</p><h2>A practical form-filling sequence</h2><ol><li>Use an email address and phone number you control, and register on the authority's official portal.</li><li>Enter your name and date of birth exactly as required by the bulletin and supporting certificates.</li><li>Check qualifying examinations, subjects, marks, category and domicile against the current rules.</li><li>Choose the correct course, campus, examination session and test-city preferences where required.</li><li>Upload documents only in the formats, dimensions and file sizes specified for that application.</li><li>Review the complete preview before paying. Pay through the official portal and save the receipt and confirmation page.</li><li>Record correction-window, admit-card, counselling and reporting steps separately.</li></ol><h2>Documents to check</h2><p>Requirements differ by authority. Typical items include identity or date-of-birth evidence, marksheets, a photograph and signature; category, domicile or disability certificates apply only where required. Use the authority's exact checklist rather than assuming one document list fits every application.</p><h2>Common errors that are easier to prevent</h2><ul><li>Applying to the wrong campus, programme, year or session.</li><li>Confusing an enquiry submission with a completed official application.</li><li>Entering a percentage where a different grading method is required.</li><li>Uploading an expired certificate, unclear image or incorrect file format.</li><li>Leaving the payment pending without checking the authority's confirmation instructions.</li></ul><h2>Get guidance while keeping control of your account</h2><p>A counsellor can help you organise questions, compare programmes and understand published instructions. Keep passwords, payment PINs and one-time codes private, and review the final application yourself. For a correction after submission, use the authority's current correction-window or helpdesk procedure.</p><p>Before choosing, <a href=\"/compare\">compare colleges</a>, read <a href=\"/blog\">admission guides</a>, check <a href=\"/results\">result notices</a> and <a href=\"/emi-calculator\">estimate loan repayments</a>.</p>",
+    "faqs": [
+      {
+        "question": "Can I submit an official exam or college application on Aao College?",
+        "answer": "The public form requests counselling guidance. Complete the official application, payment and final review on the relevant authority or institution portal."
+      },
+      {
+        "question": "What does the checklist store?",
+        "answer": "Only your checked steps during the current page visit. It does not upload documents or collect an application password, OTP or payment PIN."
+      },
+      {
+        "question": "Does a notice here prove registration is open today?",
+        "answer": "No. Open the linked official notice and verify the stated application window, exam cycle and any later correction or extension notices."
+      }
+    ],
+    "source_urls": [
+      "https://nta.ac.in/",
+      "https://www.ugc.gov.in/"
+    ]
+  }
+]

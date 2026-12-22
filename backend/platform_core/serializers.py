@@ -53,13 +53,18 @@ class PageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentPage
         fields = "__all__"
-        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data", "discovery_data"]
+        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data", "discovery_data", "canonical_path"]
 
     def validate_path(self, value):
+        value = value.rstrip('/') or '/'
+        if self.instance and self.instance.canonical_path and value != self.instance.path:
+            raise serializers.ValidationError('Keep the source record path unchanged; its public canonical URL is managed separately.')
         if not value.startswith("/") or "//" in value or any(char in value for char in "?#\\"):
             raise serializers.ValidationError("Provide a local URL path without query parameters.")
         if value.startswith(("/api", "/dashboard", "/login", "/data-admin", "/_next")):
             raise serializers.ValidationError("This URL is reserved for the application.")
+        if ContentPage.objects.filter(canonical_path=value).exclude(pk=self.instance.pk if self.instance else None).exists():
+            raise serializers.ValidationError("This public URL already belongs to another page.")
         return value.rstrip("/") or "/"
 
     def validate_body_html(self, value):

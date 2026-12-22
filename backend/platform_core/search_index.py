@@ -28,20 +28,22 @@ def public_search_index(request):
     if len(cursor) > 600:
         return Response({"detail": "Invalid publication cursor."}, status=400)
     records = list(ContentPage.objects.filter(published=True, indexable=True, path__gt=cursor)
-                   .order_by("path").values("path", "kind", "title", "heading", "description",
+                   .order_by("path").values("path", "canonical_path", "kind", "title", "heading", "description",
                                             "legacy_updated_at", "updated_at", "discovery_data__managed_by")[:BATCH_SIZE + 1])
     has_more = len(records) > BATCH_SIZE
     batch = records[:BATCH_SIZE]
     pages = []
     for record in batch:
-        if not canonical_public_path(record["path"]):
+        path = record['canonical_path'] or record['path']
+        if not canonical_public_path(path):
             continue
         # Legacy articles retain the source's edit date, rather than the bulk import date.
         modified = (record["legacy_updated_at"] if record["kind"] == "blog" else None) or record["updated_at"]
         if record["discovery_data__managed_by"] == "official-feed-v1":
             # Feed refreshes also update source-check times. They are not an editorial edit.
             modified = None
-        pages.append({key: record[key] for key in ("path", "kind", "title", "heading", "description")} | {
+        pages.append({key: record[key] for key in ("kind", "title", "heading", "description")} | {
+            'path': path,
             "last_modified": modified.isoformat() if modified else None,
         })
     response = Response({"pages": pages, "next_cursor": batch[-1]["path"] if has_more else None})

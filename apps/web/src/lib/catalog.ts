@@ -19,11 +19,11 @@ async function publicRequest<T>(path: string): Promise<T | null> {
   return response.json() as Promise<T>;
 }
 
-export const getPage = cache(async (path: string) => {
+export const getPage = cache(async (path: string, query = "") => {
   const page = await publicRequest<ContentPage | { redirect_to: string }>(
     `page/?path=${encodeURIComponent(path)}`,
   );
-  if (page && "redirect_to" in page) permanentRedirect(page.redirect_to);
+  if (page && "redirect_to" in page) permanentRedirect(page.redirect_to + (query ? `?${query}` : ""));
   return page as ContentPage | null;
 });
 export const getPages = cache(
@@ -35,6 +35,8 @@ export function jsonLd(value: unknown) {
 }
 
 export function pageCategory(path: string) {
+  if (path.endsWith("/location")) return "Campus location";
+  if (["/student-tools", "/results", "/application-forms"].includes(path)) return "Student planning";
   if (path.startsWith("/colleges")) return "College guide";
   if (path.startsWith("/blog/")) return "Student resources";
   if (path.startsWith("/get-pg/")) return "Student accommodation";
