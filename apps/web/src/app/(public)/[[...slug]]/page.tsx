@@ -131,7 +131,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
       publisher: { "@id": `${siteUrl}/#organization` },
     });
   }
-  if (path === "/emi-calculator") {
+  if (path === "/education-loan-emi-calculator") {
     schemas.push({
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -148,7 +148,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
   }
   if (["exam", "scholarship", "stream"].includes(page.kind)) {
     schemas.push({"@context":"https://schema.org","@type":"WebPage","@id":`${siteUrl}${path}#page`,url:`${siteUrl}${path}`,name:page.heading,description:page.description,inLanguage:"en-IN",isBasedOn:page.source_urls,publisher:{"@id":`${siteUrl}/#organization`}});
-    schemas.push({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl},{"@type":"ListItem",position:2,name:page.kind==="exam"?"Exams":page.kind==="scholarship"?"Scholarships":"Streams",item:siteUrl+(page.kind==="exam"?"/exams":page.kind==="scholarship"?"/scholarships":"/streams")},{"@type":"ListItem",position:3,name:page.heading,item:`${siteUrl}${path}`}]});
+    schemas.push({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl},{"@type":"ListItem",position:2,name:page.kind==="exam"?"Exams":page.kind==="scholarship"?"Scholarships":"Streams",item:siteUrl+(page.kind==="exam"?"/entrance-exams":page.kind==="scholarship"?"/scholarships":"/course-streams")},{"@type":"ListItem",position:3,name:page.heading,item:`${siteUrl}${path}`}]});
   }
   if (path !== "/" && !["college", "blog", "exam", "scholarship", "stream", "directory"].includes(page.kind)) {
     schemas.push({"@context":"https://schema.org","@type":"WebPage","@id":`${siteUrl}${path}#page`,url:`${siteUrl}${path}`,name:page.heading,description:page.description,inLanguage:"en-IN",isBasedOn:page.source_urls,publisher:{"@id":`${siteUrl}/#organization`}});
@@ -168,14 +168,14 @@ export default async function PublicPage({ params, searchParams }: Props) {
       </>
     );
   if (path === "/colleges" || page.discovery_data?.type === "directory") return <>{schemaScript}<DirectoryPage page={page} query={directoryQuery(await searchParams)} /></>;
-  if (path === "/exams" || path === "/exams/updates" || path === "/streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
-  if (path === "/blog") return <>{schemaScript}<JournalLanding page={page} pages={pages}/></>;
+  if (path === "/entrance-exams" || path === "/entrance-exam-updates" || path === "/course-streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
+  if (path === "/admission-guides") return <>{schemaScript}<JournalLanding page={page} pages={pages}/></>;
   const listingKind =
     path === "/colleges"
       ? "college"
-      : path === "/blog"
+      : path === "/admission-guides"
         ? "blog"
-        : path === "/get-pg"
+        : path === "/student-accommodation"
           ? "pg"
           : "";
   const related = recommendations(page,pages,[page.kind],3);
@@ -192,7 +192,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
             <span>{pageCategory(path)}</span>
           </nav>
           <span className="eyebrow">{pageCategory(path)}</span>
-          <h1>{path === "/blog" ? "Admission guides & stories" : page.heading}</h1>
+          <h1>{path === "/admission-guides" ? "Admission guides & stories" : page.heading}</h1>
           {page.description && <p>{page.description}</p>}
           {page.author && (
             <div className="byline">
@@ -242,9 +242,9 @@ export default async function PublicPage({ params, searchParams }: Props) {
             </aside>
           </div>
         )}
-        {["/student-tools", "/results", "/application-forms"].includes(path) && <StudentUtilities mode={path}/>}
-        {path === "/emi-calculator" && <EmiCalculator />}
-        {path === "/register-pg" && <SubmissionForm kind="pg" path={path} />}
+        {["/student-tools", "/entrance-exam-results", "/college-application-forms"].includes(path) && <StudentUtilities mode={path}/>}
+        {path === "/education-loan-emi-calculator" && <EmiCalculator />}
+        {path === "/list-student-accommodation" && <SubmissionForm kind="pg" path={path} />}
         {(page.kind === "college" || page.kind === "blog") && (
           <section className="feedback-section">
             {!!page.feedback?.length && (

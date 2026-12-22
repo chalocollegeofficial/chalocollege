@@ -25,7 +25,7 @@ test("legacy location pagination and campaign parameters survive the URL move",a
 
 for(const width of [320,768,1024,1440]) test(`student resources and application checklist work at ${width}px`,async({page,request})=>{
   const errors:string[]=[];page.on("pageerror",error=>errors.push(error.message));await page.setViewportSize({width,height:1000});
-  for(const path of ["/student-tools","/results","/application-forms"]){
+  for(const path of ["/student-tools","/entrance-exam-results","/college-application-forms"]){
     expect((await page.goto(path))!.status()).toBe(200);await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://aaocollege.com"+path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content","index, follow");

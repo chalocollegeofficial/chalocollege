@@ -13,23 +13,26 @@ from django.utils.text import slugify
 from django.utils import timezone
 
 from .models import ContentPage, PageRedirect
+from .public_url_rules import canonical_path_for, source_path_for, RESERVED_PUBLIC_ROOTS
 
-CACHE_KEY = 'aaocollege:public-routes:v1'
+CACHE_KEY = 'aaocollege:public-routes:v2'
 RESERVED = {'api', 'admin', 'data-admin', 'dashboard', 'login', '_next', 'media', 'fonts', 'images', 'sitemaps',
             'colleges', 'courses', 'locations', 'exams', 'blog', 'results', 'application-forms', 'student-tools',
-            'about', 'contact', 'services', 'compare', 'best-colleges', 'emi-calculator', 'mentorship',
+            'about', 'contact', 'services', 'compare', 'compare-colleges', 'best-colleges', 'emi-calculator', 'mentorship',
             'get-pg', 'register-pg', 'scholarships', 'streams', 'authors', 'editorial-policy', 'college-data-methodology'}
+RESERVED.update(RESERVED_PUBLIC_ROOTS)
 LOCATION_MANAGER = 'campus-location-v1'
 
 
 def page_path(page):
-    return page.canonical_path or page.path
+    return canonical_path_for(page.path, page.canonical_path)
 
 
 def route_map():
     value = cache.get(CACHE_KEY)
     if value is None:
-        value = dict(ContentPage.objects.filter(published=True).exclude(canonical_path=None).exclude(canonical_path='').values_list('path', 'canonical_path'))
+        value = {source: target for source, explicit in ContentPage.objects.filter(published=True).values_list('path', 'canonical_path')
+                 if (target := canonical_path_for(source, explicit)) != source}
         value.update({row.source: page_path(row.page) for row in PageRedirect.objects.filter(page__published=True).select_related('page')})
         cache.set(CACHE_KEY, value, 60)
     return value
@@ -44,7 +47,8 @@ def public_url(value, routes=None):
         return value
     if parsed.netloc and parsed.netloc not in ('aaocollege.com', 'www.aaocollege.com'):
         return value
-    path = (routes if routes is not None else route_map()).get(parsed.path, parsed.path)
+    routes = routes if routes is not None else route_map()
+    path = routes.get(parsed.path, routes.get(source_path_for(parsed.path), canonical_path_for(parsed.path)))
     return urlunsplit((parsed.scheme, parsed.netloc, path, parsed.query, parsed.fragment))
 
 
@@ -64,7 +68,7 @@ def public_value(value, routes=None, key=''):
 
 
 def find_page(path, **filters):
-    return ContentPage.objects.filter(Q(path=path) | Q(canonical_path=path), **filters).first()
+    return ContentPage.objects.filter(Q(path__in=[path, source_path_for(path)]) | Q(canonical_path=path), **filters).first()
 
 
 def _reserve(base, page, occupied, qualifiers=()):
@@ -171,6 +175,20 @@ def sync_public_routes():
     occupied.update({page.canonical_path: page.pk for page in pages if page.canonical_path})
     occupied.update({row.source: row.page_id for row in PageRedirect.objects.all()})
     changed = []
+    for page in pages:
+        if page.canonical_path:
+            continue
+        if page.kind in ('blog', 'pg') and page.path.startswith(('/blog/', '/get-pg/')):
+            root = 'admission-guides/' if page.kind == 'blog' else 'student-accommodation/'
+            target = _reserve(root + (slugify(page.heading or page.title) or 'student-guide'), page, occupied)
+        else:
+            target = canonical_path_for(page.path)
+        if target != page.path:
+            if occupied.get(target, page.pk) != page.pk:
+                raise ValueError(f'The public URL {target} already belongs to another page.')
+            page.canonical_path = target
+            occupied[page.canonical_path] = page.pk
+            changed.append(page)
     colleges = [page for page in pages if page.kind == 'college']
     prefix = {}
     for page in colleges:

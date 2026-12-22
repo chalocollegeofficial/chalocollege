@@ -59,7 +59,7 @@ test("the exam strip pauses and opens official notices without JavaScript", asyn
   for (const link of await page.locator(".exam-updates-panel a").all()) {
     const href = await link.getAttribute("href");
     if (href?.startsWith("/")) {
-      expect(href).toMatch(/^\/exams\//);
+      expect(href).toMatch(/^\/(entrance-exams\/[^?#]+|entrance-exam-updates)$/);
     } else {
       expect(href).toMatch(/^https:\/\//);
       await expect(link).toHaveAttribute("target", "_blank");

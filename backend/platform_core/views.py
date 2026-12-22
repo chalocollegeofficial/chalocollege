@@ -44,7 +44,8 @@ def csrf_token(request):
 @permission_classes([AllowAny])
 @throttle_classes([])
 def public_exam_updates(request):
-    response = Response(cached_exam_updates())
+    from .public_routes import public_value
+    response = Response(public_value(cached_exam_updates()))
     response["Cache-Control"] = "public, max-age=60"
     return response
 
@@ -54,7 +55,8 @@ def public_exam_updates(request):
 @throttle_classes([])
 def public_discovery(request):
     from .discovery import discovery_summary
-    return Response(discovery_summary())
+    from .public_routes import public_value
+    return Response(public_value(discovery_summary()))
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -118,10 +120,11 @@ def public_directory(request):
 def public_page(request):
     from .models import PageRedirect
     from .public_routes import find_page, page_path, public_value
+    from .public_url_rules import source_path_for
     path = request.query_params.get("path", "/")
     page = find_page(path, published=True)
     if page is None:
-        redirect = PageRedirect.objects.select_related("page").filter(source=path, page__published=True).first()
+        redirect = PageRedirect.objects.select_related("page").filter(source__in=[path, source_path_for(path)], page__published=True).first()
         if redirect:
             return Response({"redirect_to": page_path(redirect.page)})
         page = get_object_or_404(ContentPage, path=path, published=True)
@@ -281,6 +284,7 @@ class ContentViewSet(viewsets.ModelViewSet):
         if page.kind == "college":
             from .national_directory import refresh_directory
             refresh_directory()
+        if page.kind in ("college", "blog", "pg"):
             from .public_routes import sync_public_routes
             sync_public_routes()
         audit(self.request.user, "content.created", page.pk)
@@ -301,6 +305,7 @@ class ContentViewSet(viewsets.ModelViewSet):
         if "college" in (previous_kind, page.kind):
             from .national_directory import refresh_directory
             refresh_directory()
+        if {previous_kind, page.kind} & {"college", "blog", "pg"}:
             from .public_routes import sync_public_routes
             sync_public_routes()
         audit(self.request.user, "content.updated", page.pk)

@@ -9,30 +9,30 @@ const linkGroups = [
     links: [
       { href: "/colleges", label: "Colleges" },
       { href: "/courses", label: "Courses & fees" },
-      { href: "/locations", label: "College locations" },
-      { href: "/compare", label: "Compare colleges" },
-      { href: "/best-colleges", label: "Find your best college" },
-      { href: "/blog", label: "Admission resources" },
-      { href: "/get-pg", label: "Student accommodation" },
-      { href: "/emi-calculator", label: "EMI calculator" },
+      { href: "/college-locations", label: "College locations" },
+      { href: "/compare-colleges", label: "Compare colleges" },
+      { href: "/best-colleges-in-india", label: "Find your best college" },
+      { href: "/admission-guides", label: "Admission resources" },
+      { href: "/student-accommodation", label: "Student accommodation" },
+      { href: "/education-loan-emi-calculator", label: "EMI calculator" },
     ],
   },
   {
     title: "How we help",
     links: [
-      { href: "/services", label: "Admission services" },
+      { href: "/admission-counselling", label: "Admission services" },
       { href: "/student-tools", label: "Student tools" },
-      { href: "/results", label: "Result notices" },
-      { href: "/application-forms", label: "Application checklist" },
-      { href: "/mentorship", label: "Mentorship" },
-      { href: "/register-pg", label: "List your PG" },
-      { href: "/contact", label: "Contact the team" },
+      { href: "/entrance-exam-results", label: "Result notices" },
+      { href: "/college-application-forms", label: "Application checklist" },
+      { href: "/student-mentorship", label: "Mentorship" },
+      { href: "/list-student-accommodation", label: "List your PG" },
+      { href: "/contact-us", label: "Contact the team" },
     ],
   },
   {
     title: "About Aao College",
     links: [
-      { href: "/about", label: "About us" },
+      { href: "/about-us", label: "About us" },
       { href: "/editorial-policy", label: "Editorial policy" },
       { href: "/college-data-methodology", label: "Data methodology" },
       { href: "/authors/aao-college-team", label: "Editorial team" },
@@ -58,7 +58,7 @@ export function SiteFooter() {
               Explore your options with someone who can help you make sense of
               them.
             </p>
-            <Link href="/contact" className={styles.primaryLink}>
+            <Link href="/contact-us" className={styles.primaryLink}>
               Talk to a counselor <ArrowUpRight size={20} aria-hidden="true" />
             </Link>
           </div>

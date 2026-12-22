@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.core.cache import cache
 from pathlib import Path
-from platform_core.public_routes import sync_public_routes
+from platform_core.public_routes import CACHE_KEY, sync_public_routes
 from platform_core.models import ContentPage
 
 
@@ -23,6 +23,6 @@ class Command(BaseCommand):
             if options['dry_run']:
                 transaction.set_rollback(True)
                 result['dry_run'] = True
-        for key in ('aaocollege:public-routes:v1', 'aaocollege:directory:v1', 'aaocollege:institution-anchors:v1'):
+        for key in (CACHE_KEY, 'aaocollege:directory:v1', 'aaocollege:institution-anchors:v1'):
             cache.delete(key)
         self.stdout.write(json.dumps(result, sort_keys=True))

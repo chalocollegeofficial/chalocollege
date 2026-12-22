@@ -17,4 +17,7 @@ for line in args.source.read_text(encoding="utf-8").splitlines():
 output = Path("apps/web/src/data/legacy-redirects.json")
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(redirects, indent=2), encoding="utf-8")
+backend_output = Path("backend/fixtures/legacy-public-redirects.json")
+backend_output.parent.mkdir(parents=True, exist_ok=True)
+backend_output.write_text(json.dumps(redirects, indent=2), encoding="utf-8")
 print(f"Preserved {len(redirects)} legacy redirects")

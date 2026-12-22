@@ -49,7 +49,7 @@ export async function HomePage({
               <span>A fresh perspective.</span>
             </h2>
           </div>
-          <Link href="/blog" className="journal-link">
+          <Link href="/admission-guides" className="journal-link">
             All stories & guides <ArrowUpRight size={19} />
           </Link>
         </div>

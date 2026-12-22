@@ -24,7 +24,7 @@ class PublicCatalogTests(TestCase):
         html = '<article><p>By Editor · 1/1/2025 · Exams</p><p>A useful introduction.</p><section><h2>Article</h2><p>🎓 Choosing a course</p><p>1. Understand your options</p><p>✔ Compare eligibility</p><p>✅ Ask about fees</p></section><section><h2>Related admission and career guides</h2><p>Unrelated footer content</p></section></article>'
         schema = [{"@type": "Article", "image": [cover], "datePublished": "2025-01-01T10:00:00Z"}]
         page = ContentPage.objects.create(path="/blog/guide", kind="blog", title="A guide", heading="A guide", published=True, body_html=html, structured_data=schema, author="Editor")
-        response = APIClient().get("/api/v1/public/page/", {"path": page.path})
+        response = APIClient().get("/api/v1/public/page/", {"path": '/admission-guides/guide'})
         data = response.data["blog_profile"]
         self.assertEqual(data["image_url"], cover)
         self.assertEqual(data["published_at"], "2025-01-01T10:00:00Z")

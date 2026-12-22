@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from .models import ContentPage
+from .public_url_rules import canonical_path_for
 
 BATCH_SIZE = 1000
 PRIVATE_ROOTS = ("/api", "/dashboard", "/login", "/data-admin", "/admin")
@@ -34,7 +35,7 @@ def public_search_index(request):
     batch = records[:BATCH_SIZE]
     pages = []
     for record in batch:
-        path = record['canonical_path'] or record['path']
+        path = canonical_path_for(record['path'], record['canonical_path'])
         if not canonical_public_path(path):
             continue
         # Legacy articles retain the source's edit date, rather than the bulk import date.

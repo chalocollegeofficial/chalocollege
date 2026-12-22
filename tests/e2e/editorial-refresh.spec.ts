@@ -17,7 +17,7 @@ for(const width of [900,1024,1440,1920]){
 for(const width of [320,390,768,1440,1920]){
  test(`news desk and journal have readable layouts at ${width}px`,async({page,request})=>{
   await page.setViewportSize({width,height:1000});const errors:string[]=[];page.on("pageerror",error=>errors.push(error.message));
-  for(const path of ["/exams/updates","/blog"]){
+  for(const path of ["/entrance-exam-updates","/admission-guides"]){
    expect((await page.goto(path))!.status()).toBe(200);await page.waitForLoadState("networkidle");await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
    await page.screenshot({path:`.local/screenshots/editorial-${path.includes("updates")?"news":"journal"}-${width}.png`});
@@ -27,7 +27,7 @@ for(const width of [320,390,768,1440,1920]){
  });
 }
 test("news search filters real notices and retains links to official sources",async({page})=>{
- await page.goto("/exams/updates");const desk=page.getByRole("region",{name:"Search official exam notices"});await expect(desk.locator("ol li")).toHaveCount(1);
+ await page.goto("/entrance-exam-updates");const desk=page.getByRole("region",{name:"Search official exam notices"});await expect(desk.locator("ol li")).toHaveCount(1);
  const link=desk.locator("ol li h3 a");await expect(link).toHaveAttribute("href",/^https:\/\/jeeadv\.ac\.in/);
  await page.getByRole("searchbox",{name:"Search exam notices"}).fill("no-match-unique-term");await expect(desk.locator("ol li")).toHaveCount(0);await page.getByRole("button",{name:"Show all available notices"}).click();await expect(desk.locator("ol li")).toHaveCount(1);
 });

@@ -39,7 +39,7 @@ test("state, city and course collections show matching results and filtered URLs
  await page.goto(city.path);await expect(page.getByRole("heading",{level:1})).toHaveText("Colleges in Chennai, Tamil Nadu");
  await expect(page.getByRole("navigation",{name:"College pages"})).toBeVisible();
  await page.goto("/courses/btech");await expect(page.getByRole("heading",{level:1})).toHaveText("B.Tech / BE courses & colleges");
- for(const path of ["/locations","/courses","/colleges/stream/engineering"]){expect((await page.goto(path))!.status()).toBe(200);await expect(page.getByRole("heading",{level:1})).toHaveCount(1);}
+ for(const path of ["/college-locations","/courses","/colleges/stream/engineering"]){expect((await page.goto(path))!.status()).toBe(200);await expect(page.getByRole("heading",{level:1})).toHaveCount(1);}
 });
 
 test("official programme prices retain the exact period, cohort and source",async({page})=>{
@@ -54,7 +54,7 @@ test("official programme prices retain the exact period, cohort and source",asyn
 
 test("comparison links restore selected colleges and match qualification examples",async({page,request})=>{
  const catalog=await(await request.get("/api/public/directory/?q=Bennett")).json();const bennett=catalog.results.find((row:{heading:string})=>row.heading.includes("Bennett"));expect(bennett).toBeTruthy();
- await page.goto(`/compare?selected=vit-vellore,${bennett.path.slice(1)}&degree=btech`);
+ await page.goto(`/compare-colleges?selected=vit-vellore,${bennett.path.slice(1)}&degree=btech`);
  await expect(page.getByRole("table")).toBeVisible();await expect(page.getByRole("table")).toContainText("Vellore");await expect(page.getByRole("table")).toContainText("Bennett");
  await expect(page.getByRole("combobox",{name:"Compare qualification"})).toHaveValue("btech");
  await expect(page.getByRole("table")).toContainText("First year");await expect(page.getByRole("table")).toContainText("Per year");
@@ -78,6 +78,6 @@ test("directory pages and college cards remain readable without JavaScript",asyn
  await page.goto("/colleges");await expect(page.locator("[data-directory-card]")).toHaveCount(24);
  await page.getByRole("navigation",{name:"College pages"}).getByRole("link",{name:"Next",exact:true}).click();await expect(page).toHaveURL(/page=2/);
  const sitemap=await(await request.get("/sitemap-locations-1.xml")).text();expect(sitemap).toContain("/colleges-in-chennai");
- const pagesSitemap=await(await request.get("/sitemap-pages-1.xml")).text();expect(pagesSitemap).toContain("https://aaocollege.com/compare</loc>");expect(pagesSitemap).not.toContain("/compare?");
+ const pagesSitemap=await(await request.get("/sitemap-pages-1.xml")).text();expect(pagesSitemap).toContain("https://aaocollege.com/compare-colleges</loc>");expect(pagesSitemap).not.toContain("/compare-colleges?");
  await context.close();
 });

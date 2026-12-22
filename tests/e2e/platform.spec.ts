@@ -17,13 +17,13 @@ test("public site works without JavaScript and preserves SEO metadata", async ({
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/about");
+  await page.goto("/about-us");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "About Aao College",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://aaocollege.com/about",
+    "https://aaocollege.com/about-us",
   );
   expect(
     await page.locator(".faq-list details").count(),
@@ -40,7 +40,7 @@ test("public site works without JavaScript and preserves SEO metadata", async ({
   }));
   const publishedUrls = childSitemaps.flatMap(text => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
   expect(new Set(publishedUrls).size).toBeGreaterThanOrEqual(647);
-  expect(publishedUrls).toContain("https://aaocollege.com/exams");
+  expect(publishedUrls).toContain("https://aaocollege.com/entrance-exams");
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
   await context.close();
 });
@@ -77,7 +77,7 @@ for (const width of [320, 768, 1024, 1440]) {
 test("website enquiries enter the CRM and can be assigned", async ({
   page,
 }) => {
-  await page.goto("/contact");
+  await page.goto("/contact-us");
   await page.getByLabel("Full name").fill("Browser Created Student");
   await page.getByLabel("Phone number").fill("9000000004");
   await page.getByLabel("Course or college").fill("MBA application planning");

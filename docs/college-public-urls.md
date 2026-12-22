@@ -9,16 +9,42 @@
 - Location utilities show the available city/state, campus photo, a labelled map search, official/source links and visit-planning questions. They do not invent a street address, distance, coordinate or verified map pin. Where a full street address is unavailable, the utility is intentionally noindex; the college profile and substantive geographic collection remain the main indexed destinations.
 - Public catalog/directory records, rendered body links, JSON-LD, canonical metadata, comparison links, sitemaps and llms discovery files all use public paths. Old private attribution is not rewritten.
 - CMS views show the public canonical URL. Imported source record paths are read-only once a canonical URL has been assigned, preventing a later fixture import from creating a duplicate college.
+- The comparison tool uses `/compare-colleges`. Its retained `/compare` source record permanently redirects to that URL; saved college selections, qualification filters and campaign parameters survive the redirect. Internal links and publication indexes use the new canonical.
+
+## Descriptive sections and tools
+
+| Previous URL | Canonical public URL |
+| --- | --- |
+| `/compare` | `/compare-colleges` |
+| `/emi-calculator` | `/education-loan-emi-calculator` |
+| `/results` | `/entrance-exam-results` |
+| `/application-forms` | `/college-application-forms` |
+| `/blog` | `/admission-guides` |
+| `/get-pg` | `/student-accommodation` |
+| `/register-pg` | `/list-student-accommodation` |
+| `/locations` | `/college-locations` |
+| `/best-colleges` | `/best-colleges-in-india` |
+| `/services` | `/admission-counselling` |
+| `/mentorship` | `/student-mentorship` |
+| `/about` | `/about-us` |
+| `/contact` | `/contact-us` |
+| `/exams/updates` | `/entrance-exam-updates` |
+| `/exams` | `/entrance-exams` |
+| `/streams` | `/course-streams` |
+
+Article URLs use `/admission-guides/article-title`; accommodation URLs use `/student-accommodation/property-name-in-city`. Imported UUIDs are retained as source aliases, rather than exposed in canonicals. Names are assigned once and readable numeric suffixes distinguish collisions. Existing clear `/colleges`, `/courses`, `/scholarships` and college/location URLs stay stable.
+
+`public_url_rules.py` defines exact and prefix mappings shared by page resolution, public API links and the publication index. Future worker-created exam/year pages immediately resolve under `/entrance-exams/` without a route-sync command, frontend rebuild or deployment. Public legacy redirects resolve through the same API; private dashboard redirects remain in Next configuration. Saved query parameters survive a single permanent redirect to the final canonical URL.
 
 ## Student resources
 
-`/student-tools` connects the existing college comparison, directory, location guides, blog, scholarships and education-loan EMI calculator. `/results` filters the supported official notice feed for result/scorecard/merit-list notices, without claiming that an individual result is released. `/application-forms` provides official application-related notices, original form-review guidance and an interactive seven-step checklist. Checkbox progress lasts for the current visit. The tool does not collect passwords, OTPs, payments or documents, and does not submit an official application.
+`/student-tools` connects the existing college comparison, directory, location guides, blog, scholarships and education-loan EMI calculator. `/entrance-exam-results` filters the supported official notice feed for result/scorecard/merit-list notices, without claiming that an individual result is released. `/college-application-forms` provides official application-related notices, original form-review guidance and an interactive seven-step checklist. Checkbox progress lasts for the current visit. The tool does not collect passwords, OTPs, payments or documents, and does not submit an official application.
 
 Header/footer and contextual links on college/blog research sections connect these resources. Visible FAQ answers remain; retired FAQPage markup is not added. Generic public guides have WebPage and breadcrumb metadata matching the visible content.
 
 ## Operation and checks
 
-`python manage.py sync_public_routes --dry-run --output /private/path/routes.json` previews assignments inside a rolled-back transaction. The normal command runs after source imports during setup/startup and after college CMS changes. It is idempotent and preserves existing editorial fields and publication choices.
+`python manage.py sync_public_routes --dry-run --output /private/path/routes.json` previews assignments inside a rolled-back transaction. The normal command runs after source imports during setup/startup and after college, article and accommodation CMS changes. It is idempotent and preserves existing editorial fields and publication choices.
 
 Before production: test source/UUID redirects, clean canonicals, geographic filters, old/new comparison selections, review submission/visibility, preserved campaign/pagination parameters, responsive resources and complete publication reachability. After production: verify the real sitemap, key redirects and own health receipts; resubmit the updated sitemap and selected live URLs in Search Console; let the existing IndexNow service notify additions/changes/removals. Submission acknowledgement is not completed indexing or a ranking guarantee.
 

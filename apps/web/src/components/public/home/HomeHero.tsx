@@ -63,10 +63,10 @@ export function HomeHero() {
           <Link href="/colleges">
             Explore colleges <ArrowUpRight size={18} />
           </Link>
-          <Link href="/services/course-counseling">
+          <Link href="/admission-counselling/course-counseling">
             Choose a course <ArrowUpRight size={18} />
           </Link>
-          <Link href="/get-pg">
+          <Link href="/student-accommodation">
             Find your next home <ArrowUpRight size={18} />
           </Link>
         </div>

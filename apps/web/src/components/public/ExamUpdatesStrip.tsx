@@ -182,7 +182,7 @@ export async function ExamUpdatesStrip() {
                 </li>
               ))}
             </ul>
-            <Link href="/exams/updates" className="exam-official-notices">
+            <Link href="/entrance-exam-updates" className="exam-official-notices">
               View all exam updates
               <ArrowUpRight size={14} />
             </Link>
@@ -197,7 +197,7 @@ export async function ExamUpdatesStrip() {
             </a>
           </div>
         </details>
-        <Link href="/exams/updates" className="exam-strip-viewall">
+        <Link href="/entrance-exam-updates" className="exam-strip-viewall">
           View all
           <ArrowUpRight size={16} />
         </Link>

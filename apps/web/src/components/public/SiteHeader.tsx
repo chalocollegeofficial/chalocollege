@@ -12,45 +12,45 @@ import type { DirectoryResult } from "@/lib/directory-types";
 
 const navigation = [
   ["/colleges", "Colleges"],
-  ["/exams", "Exams"],
+  ["/entrance-exams", "Exams"],
   ["/courses", "Courses"],
-  ["/blog", "News"],
+  ["/admission-guides", "News"],
 ];
 const menus: Record<string, string[][]> = {
   "/colleges": [
     ["/colleges", "All colleges"],
-    ["/streams/engineering", "Engineering course guides"],
-    ["/streams/management", "Management course guides"],
+    ["/course-streams/engineering", "Engineering course guides"],
+    ["/course-streams/management", "Management course guides"],
   ],
-  "/exams": [
-    ["/exams", "All entrance exams"],
-    ["/exams/updates", "Latest exam updates"],
-    ["/results", "Results & scorecards"],
-    ["/application-forms", "Application forms & guidance"],
-    ["/exams/jee-main", "JEE Main"],
-    ["/exams/neet-ug", "NEET UG"],
-    ["/exams/cuet-ug", "CUET UG"],
+  "/entrance-exams": [
+    ["/entrance-exams", "All entrance exams"],
+    ["/entrance-exam-updates", "Latest exam updates"],
+    ["/entrance-exam-results", "Results & scorecards"],
+    ["/college-application-forms", "Application forms & guidance"],
+    ["/entrance-exams/jee-main", "JEE Main"],
+    ["/entrance-exams/neet-ug", "NEET UG"],
+    ["/entrance-exams/cuet-ug", "CUET UG"],
   ],
   "/courses": [
     ["/courses", "All course families"],
     ["/courses/btech", "B.Tech & engineering"],
     ["/courses/mba", "MBA & management"],
     ["/courses/bca", "Computer applications"],
-    ["/streams", "More course guides"],
+    ["/course-streams", "More course guides"],
   ],
-  "/blog": [
-    ["/blog", "Admission guides & stories"],
-    ["/exams/updates", "Official exam updates"],
+  "/admission-guides": [
+    ["/admission-guides", "Admission guides & stories"],
+    ["/entrance-exam-updates", "Official exam updates"],
   ],
   more: [
     ["/student-tools", "Student tools"],
-    ["/emi-calculator", "Education-loan EMI"],
-    ["/locations", "College locations"],
-    ["/compare", "Compare colleges"],
+    ["/education-loan-emi-calculator", "Education-loan EMI"],
+    ["/college-locations", "College locations"],
+    ["/compare-colleges", "Compare colleges"],
     ["/scholarships", "Scholarships"],
-    ["/services", "How we help"],
-    ["/get-pg", "Find a PG"],
-    ["/about", "About Aao College"],
+    ["/admission-counselling", "How we help"],
+    ["/student-accommodation", "Find a PG"],
+    ["/about-us", "About Aao College"],
   ],
 };
 
@@ -122,7 +122,7 @@ export function SiteHeader({directory}:{directory?:DirectoryResult["facets"]}) {
               Get guidance <ArrowUpRight size={16} />
             </button>
             <noscript>
-              <Link href="/contact">Contact our team</Link>
+              <Link href="/contact-us">Contact our team</Link>
             </noscript>
           </div>
           <details key={pathname} className="mobile-navigation">
@@ -154,7 +154,7 @@ export function SiteHeader({directory}:{directory?:DirectoryResult["facets"]}) {
                 Talk to a counselor <ArrowUpRight size={16} />
               </button>
               <noscript>
-                <Link href="/contact">Contact our team</Link>
+                <Link href="/contact-us">Contact our team</Link>
               </noscript>
             </nav>
           </details>

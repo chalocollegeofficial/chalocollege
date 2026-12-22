@@ -110,7 +110,7 @@ test("exam guides include source dates and separate information cards without Ja
   ).toHaveCount(4);
   const sitemap = await (await request.get("/sitemap-exams-1.xml")).text();
   expect(sitemap).toContain(exam.path);
-  await page.goto("/exams/neet-ug");
+  await page.goto("/entrance-exams/neet-ug");
   await page.locator('label[for="exam-view-dates"]').click();
   await expect(
     page.getByText("No examination or application dates have been verified", {
@@ -127,9 +127,9 @@ test("stream and scholarship cards lead to readable detail pages", async ({
   const catalog = await (await request.get("/api/public/discovery/")).json();
   expect(catalog.streams.length).toBeGreaterThan(0);
   for (const path of [
-    "/exams",
-    "/exams/updates",
-    "/streams",
+    "/entrance-exams",
+    "/entrance-exam-updates",
+    "/course-streams",
     "/scholarships",
     catalog.streams[0].path,
     catalog.scholarships[0].path,
