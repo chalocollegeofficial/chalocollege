@@ -107,8 +107,9 @@ export default async function PublicPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const path = "/" + (slug || []).join("/");
   const search = await searchParams;
-  const [page, pages] = await Promise.all([getPage(path, queryString(search)), getPages()]);
+  const page = await getPage(path, queryString(search));
   if (!page) notFound();
+  const pages = await getPages();
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
