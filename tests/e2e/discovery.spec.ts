@@ -108,7 +108,7 @@ test("exam guides include source dates and separate information cards without Ja
   await expect(
     page.locator('[data-exam-panel="faqs"] .faq-list details'),
   ).toHaveCount(4);
-  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const sitemap = await (await request.get("/sitemap-exams-1.xml")).text();
   expect(sitemap).toContain(exam.path);
   await page.goto("/exams/neet-ug");
   await page.locator('label[for="exam-view-dates"]').click();

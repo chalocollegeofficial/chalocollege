@@ -6,6 +6,12 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from django.core.management.base import BaseCommand, CommandError
 from platform_core.models import ContentPage, PageRedirect
+from platform_core.national_directory import directory_rows, facets
+
+
+def load_legacy_redirects():
+    path = Path(__file__).resolve().parents[4] / 'apps/web/src/data/legacy-redirects.json'
+    return {rule['source']: rule['destination'] for rule in json.loads(path.read_text())} if path.exists() else {}
 
 
 class Command(BaseCommand):
@@ -13,10 +19,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         pages = {page.path: page for page in ContentPage.objects.filter(published=True, indexable=True)}
-        redirects_file = Path(__file__).resolve().parents[4] / "apps/web/src/data/legacy-redirects.json"
-        redirects = {rule["source"]: rule["destination"] for rule in json.loads(redirects_file.read_text())} if redirects_file.exists() else {}
+        redirects = load_legacy_redirects()
         redirects.update({rule.source: rule.page.path for rule in PageRedirect.objects.select_related("page")})
         common = {"/", "/about", "/services", "/colleges", "/blog", "/get-pg", "/mentorship", "/contact", "/register-pg", "/emi-calculator", "/editorial-policy", "/college-data-methodology", "/authors/aao-college-team"}
+        common.update({'/locations', '/courses', '/compare', '/best-colleges', '/exams', '/exams/updates', '/streams', '/scholarships'})
+        choices = facets(directory_rows())
         edges = {}
         errors = []
         for path, page in pages.items():
@@ -31,10 +38,19 @@ class Command(BaseCommand):
             kind = {"/colleges": "college", "/blog": "blog", "/get-pg": "pg"}.get(path)
             if kind:
                 links.update(item.path for item in pages.values() if item.kind == kind)
+            # These links are emitted by the server templates, not stored in body_html.
+            if path == '/locations':
+                links.update(item['path'] for item in [*choices['states'], *choices['cities']])
+            if path == '/courses':
+                links.update(item['path'] for item in [*choices['degrees'], *choices['streams']] if item['count'])
+            discovery_kind = {'/exams': 'exam', '/streams': 'stream', '/scholarships': 'scholarship'}.get(path)
+            if discovery_kind:
+                links.update(item.path for item in pages.values() if item.kind == discovery_kind)
             edges[path] = {redirects.get(target, target) for target in links}
             if not page.title.strip() or not page.description.strip() or not page.heading.strip():
                 errors.append(f"Missing title, description, or heading: {path}")
-            if not page.faqs:
+            generated_faqs = page.kind == 'college' or (page.discovery_data.get('type') == 'directory' and page.discovery_data.get('view') == 'compare')
+            if not page.faqs and not generated_faqs:
                 errors.append(f"Missing visible FAQs: {path}")
             if "\"@type\": \"FAQPage\"" in json.dumps(page.structured_data):
                 errors.append(f"Retired FAQ schema present: {path}")

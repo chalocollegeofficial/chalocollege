@@ -46,6 +46,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     path === "/"
       ? "Find Colleges in India & Admission Guidance | Aao College"
       : page.title;
+  const metadataTitle = directory && Number.isInteger(number) && number > 1
+    ? `${title} - Page ${number}` : title;
   const description =
     path === "/"
       ? "Explore colleges and courses across India. Compare eligibility, fees and locations, find student accommodation, and get personal admission guidance."
@@ -64,7 +66,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
           ? { url: page.blog_profile.image_url, alt: page.blog_profile.image_alt || `Cover image for ${page.heading}` }
           : { url: "/og-banner.jpg", width: 1200, height: 630, alt: "Aao College" };
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: { canonical },
     robots: {
@@ -78,9 +80,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       },
     },
     openGraph: {
-      title,
+      title: metadataTitle,
       description,
-      url: path,
+      url: canonical,
       type: page.kind === "blog" ? "article" : "website",
       siteName: "Aao College",
       locale: "en_IN",
@@ -88,7 +90,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: metadataTitle,
       description,
       images: [socialImage],
     },
@@ -118,6 +120,21 @@ export default async function PublicPage({ params, searchParams }: Props) {
       "@id": `${siteUrl}/#website`,
       name: "Aao College",
       url: siteUrl,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    });
+  }
+  if (path === "/emi-calculator") {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "@id": `${siteUrl}${path}#calculator`,
+      name: page.heading,
+      description: page.description,
+      url: `${siteUrl}${path}`,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Any",
+      isAccessibleForFree: true,
       inLanguage: "en-IN",
       publisher: { "@id": `${siteUrl}/#organization` },
     });

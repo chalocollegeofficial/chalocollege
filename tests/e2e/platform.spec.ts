@@ -31,8 +31,16 @@ test("public site works without JavaScript and preserves SEO metadata", async ({
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const sitemapText = await sitemap.text();
-  expect(sitemapText.match(/<loc>/g)?.length).toBeGreaterThanOrEqual(647);
-  expect(sitemapText).toContain("https://aaocollege.com/exams");
+  expect(sitemapText).toContain("<sitemapindex ");
+  const sitemapFiles = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
+  const childSitemaps = await Promise.all(sitemapFiles.map(async path => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    return response.text();
+  }));
+  const publishedUrls = childSitemaps.flatMap(text => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
+  expect(new Set(publishedUrls).size).toBeGreaterThanOrEqual(647);
+  expect(publishedUrls).toContain("https://aaocollege.com/exams");
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
   await context.close();
 });

@@ -29,7 +29,7 @@ export function EmiCalculator() {
             min={1000}
             max={100000000}
             onChange={(event) =>
-              setAmount(Math.max(1000, Number(event.target.value)))
+              setAmount(Math.min(100000000, Math.max(1000, Number(event.target.value))))
             }
           />
         </label>

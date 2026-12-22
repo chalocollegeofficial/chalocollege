@@ -1,5 +1,7 @@
 # SEO implementation and editorial workflow
 
+The [22 December audit and prepared search improvements](seo-2026-12-22.md) document the current live baseline, local validation, deployment access blockers and priority indexing work. Those changes are not yet live; no new Google requests were submitted in that session.
+
 Guidance checked on 20 December 2026 against [Google Search Central updates](https://developers.google.com/search/updates), the [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), and [people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
 
 ## Implemented

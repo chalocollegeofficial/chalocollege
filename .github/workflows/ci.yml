@@ -1,7 +1,7 @@
 name: Platform checks
 on:
   push:
-    branches: [main]
+    branches: [main, render-free]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,6 +23,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:backend
+      - run: python -m unittest discover -s scripts/tests -v
       - run: node scripts/python.mjs backend/manage.py audit_public_content
       - run: npm run build
       - run: npx playwright install --with-deps chromium
@@ -32,3 +33,11 @@ jobs:
         with:
           name: browser-test-report
           path: .local/playwright-report/
+  deploy:
+    if: github.ref == 'refs/heads/render-free' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: verify
+    concurrency:
+      group: aaocollege-production
+      cancel-in-progress: false
+    uses: ./.github/workflows/deploy-vps.yml
+    secrets: inherit

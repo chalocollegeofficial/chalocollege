@@ -47,6 +47,16 @@ if (existsSync("backend/fixtures/public-content.json"))
   ]);
 if (existsSync("backend/fixtures/college-profiles.json"))
   runPython(["backend/manage.py", "import_college_profiles", "--fixture", "backend/fixtures/college-profiles.json"]);
+if (existsSync("backend/fixtures/national-directory.json"))
+  runPython([
+    "backend/manage.py", "import_national_directory",
+    "--fixture", "backend/fixtures/national-directory.json",
+    "--aliases", "backend/fixtures/directory-aliases.json",
+    "--official-updates", "backend/fixtures/directory-official-fees.json",
+    "--corrections", "backend/fixtures/directory-location-corrections.json",
+  ]);
+runPython(["backend/manage.py", "sync_discovery_content"]);
+runPython(["backend/manage.py", "sync_search_landings"]);
 mkdirSync("apps/web/public", { recursive: true });
 if (existsSync("public"))
   for (const file of readdirSync("public"))

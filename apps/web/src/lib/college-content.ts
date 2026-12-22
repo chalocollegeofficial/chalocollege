@@ -35,6 +35,5 @@ export function collegeSchemas(page: ContentPage, origin: string) {
   return [
     { "@context": "https://schema.org", "@type": data?.organization_type || "CollegeOrUniversity", "@id": `${origin}${page.path}#college`, name: page.heading, url: `${origin}${page.path}`, description: collegeDescription(page), ...(data?.images?.length ? { image: data.images.map(image => new URL(image, origin).href) } : {}), ...(data?.city || data?.state ? { address: { "@type": "PostalAddress", addressLocality: data?.city || undefined, addressRegion: data?.state || undefined, addressCountry: "IN" } } : {}), ...(data?.website_url ? { sameAs: data.website_url } : {}) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: origin }, { "@type": "ListItem", position: 2, name: "Colleges", item: `${origin}/colleges` }, { "@type": "ListItem", position: 3, name: page.heading, item: `${origin}${page.path}` }] },
-    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: collegeFaqs(page).map(faq=>({"@type":"Question",name:faq.question,acceptedAnswer:{"@type":"Answer",text:faq.answer}})) },
   ];
 }

@@ -91,3 +91,5 @@ npm run test:e2e
 Browser tests run against their own SQLite database and test accounts, not your local CRM database. Responsive checks cover 320, 768, 1024, and 1440 px. The content audit verifies metadata, visible FAQs, redirect targets, and template-aware internal reachability.
 
 See [architecture](docs/architecture.md), [deployment and cutover](docs/deployment.md), and [ads onboarding](docs/ads-integrations.md). Docker deployment and real provider connections must be verified on the target infrastructure before replacing the current live website.
+
+Automatic deployment from the production `render-free` branch is defined in GitHub Actions. Complete and verify the one-time [restricted VPS deployment setup](docs/github-vps-autodeploy.md) before treating the pipeline as active. The deployment preserves the separate Zennext site and its verification configuration.
