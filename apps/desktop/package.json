@@ -1,0 +1,48 @@
+{
+  "name": "@aaocollege/desktop",
+  "version": "1.1.0",
+  "description": "Aao College website and admissions CRM for Windows",
+  "author": "Aao College",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "build": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.aaocollege.platform",
+    "productName": "Aao College",
+    "directories": {
+      "output": "../../artifacts/windows"
+    },
+    "files": [
+      "main.cjs",
+      "setup.html",
+      "setup.js",
+      "offline.html",
+      "offline.js",
+      "preload.cjs",
+      "app-icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "../web/public/icon-512.png",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": true,
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    }
+  }
+}

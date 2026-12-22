@@ -1,0 +1,42 @@
+name: Native application builds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-builds
+          path: artifacts/windows/*.exe
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci --no-audit --no-fund
+      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - run: npm run build:android
+        env:
+          APP_SERVER_URL: ${{ vars.APP_SERVER_URL || 'https://aaocollege.com' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: artifacts/android/*.apk

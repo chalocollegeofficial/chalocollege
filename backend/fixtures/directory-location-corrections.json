@@ -1,0 +1,55 @@
+{
+  "/colleges/acet-aligarh-college-of-engineering-tech-1m9qingdeim4qw1h82wgkx0ac": {
+    "expected_city": "Greater Noida",
+    "city": "Aligarh",
+    "state": "Uttar Pradesh",
+    "source_url": "https://www.acetup.org/"
+  },
+  "/colleges/avviare-educational-hub-6cq7dkmi7e11caxrvw0lhp0fd": {
+    "expected_city": "Greater Noida",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "source_url": "https://www.avviareeducations.org/contact",
+    "organization_type": "EducationalOrganization",
+    "college_type": "Education support and skilling",
+    "affiliation": "Confirm the degree-awarding university for the selected programme",
+    "institution_notice": "The provider describes itself as an education-support and skilling initiative. Academic operations and degree awards are managed by the respective university. Confirm the awarding university and current programme recognition before enrolling."
+  },
+  "/colleges/chet-ram-sharma-college-of-education-dxf04wn2pe2zcxye2ad67b50v": {
+    "expected_city": "Greater Noida",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "source_url": "https://web.ncte.gov.in/notifications/view/3750",
+    "institution_notice": "For teacher-education programmes, check the current NCTE recognition record and any subsequent orders for the exact institution and programme before applying."
+  },
+  "/colleges/divya-jyoti-college-of-dental-sciences-95pnc3a4f85i6bys85tjm0sa0": {
+    "expected_city": "Greater Noida",
+    "city": "Modinagar",
+    "state": "Uttar Pradesh",
+    "source_url": "https://djdentalcollege.com/contact"
+  },
+  "/colleges/dj-college-of-pharmacy-7k9oxdjq7gk9vz949hoqk8th2": {
+    "expected_city": "Greater Noida",
+    "city": "Modinagar",
+    "state": "Uttar Pradesh",
+    "source_url": "https://djpharmacycollege.com/contact-us"
+  },
+  "/colleges/jaypee-business-school-jbs-dj58yyxun2y50obg7r074tp4": {
+    "expected_city": "Greater Noida",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "source_url": "https://webserver.jbs.ac.in/contact"
+  },
+  "/colleges/jss-academy-of-technical-education-step-29ifhryyb4brm67z1p8lwiojz": {
+    "expected_city": "Greater Noida",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "source_url": "https://jssaten.ac.in/contact/"
+  },
+  "/colleges/mgm-college-of-engineering-technology-5gg1bd7181xgm3cldo00mrddb": {
+    "expected_city": "Greater Noida",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "source_url": "https://mgmnoida.org/wp-content/uploads/2024/07/EOA-Report-2024-2025.pdf"
+  }
+}

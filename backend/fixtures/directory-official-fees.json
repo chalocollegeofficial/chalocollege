@@ -1,0 +1,44 @@
+{
+  "vit-vellore": [
+    {
+      "match": "^Bachelor of Technology - (Biotechnology|Chemical Engineering|Civil Engineering) UG$",
+      "fee": "INR 1,73,000 - INR 3,95,000",
+      "fee_heading": "Tuition per year",
+      "academic_year": "2026-27",
+      "official_source_url": "https://vit.ac.in/admission/ug/fee-structure",
+      "official_fee_verified": true,
+      "fee_note": "Paid fee categories 1-5. Scholarship conditions and one-time deposits are separate."
+    },
+    {
+      "match": "^Bachelor of Technology - (Computer Science and Engineering|Mechanical Engineering) UG$",
+      "fee": "INR 1,95,000 - INR 4,90,000",
+      "fee_heading": "Tuition per year",
+      "academic_year": "2026-27",
+      "official_source_url": "https://vit.ac.in/admission/ug/fee-structure",
+      "official_fee_verified": true,
+      "fee_note": "Paid fee categories 1-5. Scholarship conditions and one-time deposits are separate."
+    }
+  ],
+  "bennett-university-greater-noida": [
+    {
+      "match": "^Bachelor of Technology - Computer Science and Engineering UG$",
+      "fee": "INR 3,80,000",
+      "fee_heading": "First-year tuition",
+      "academic_year": "2026-27",
+      "official_source_url": "https://www.bennett.edu.in/admission/fee-structure/",
+      "official_fee_verified": true,
+      "fee_note": "Tuition only. One-time registration of INR 45,000 and other charges are additional. Later-year tuition differs."
+    }
+  ],
+  "sharda-university-greater-noida": [
+    {
+      "match": "^Bachelor of Technology - Computer Science and Engineering UG$",
+      "fee": "INR 1,50,000",
+      "fee_heading": "Programme fee per semester",
+      "academic_year": "",
+      "official_source_url": "https://www.sharda.ac.in/programmes/btech-computer-science/",
+      "official_fee_verified": false,
+      "fee_note": "Amount shown for the first and second semesters on the institution page. Later semesters differ. Confirm the applicable admission batch."
+    }
+  ]
+}

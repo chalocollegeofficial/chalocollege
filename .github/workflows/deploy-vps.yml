@@ -1,0 +1,67 @@
+name: Deploy Aao College VPS
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: aaocollege-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Confirm production branch and newest commit
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/render-free
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/render-free" --jq .object.sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'A newer production commit exists; skipping this older deployment.'
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy verified source through the restricted SSH receiver
+        if: steps.revision.outputs.current == 'true'
+        env:
+          VPS_HOST: ${{ secrets.AAOCOLLEGE_VPS_HOST }}
+          VPS_USER: ${{ secrets.AAOCOLLEGE_VPS_USER }}
+          VPS_KEY: ${{ secrets.AAOCOLLEGE_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.AAOCOLLEGE_VPS_KNOWN_HOSTS }}
+          VPS_PORT: ${{ vars.AAOCOLLEGE_VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          for setting in VPS_HOST VPS_USER VPS_KEY VPS_KNOWN_HOSTS; do
+            if [ -z "${!setting}" ]; then
+              echo "::error::Missing $setting. Complete the one-time Aao College VPS deployment setup."
+              exit 1
+            fi
+          done
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$VPS_PORT" =~ ^[0-9]+$ ]]
+          test "$VPS_PORT" -ge 1
+          test "$VPS_PORT" -le 65535
+          umask 077
+          key="$RUNNER_TEMP/aaocollege-deploy-key"
+          hosts="$RUNNER_TEMP/aaocollege-known-hosts"
+          archive="$RUNNER_TEMP/aaocollege-source.tar"
+          trap 'rm -f "$key" "$hosts" "$archive"' EXIT
+          printf '%s\n' "$VPS_KEY" > "$key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$hosts"
+          git archive --format=tar --output="$archive" "$GITHUB_SHA"
+          checksum=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          {
+            printf '{"revision":"%s","sha256":"%s"}\n' "$GITHUB_SHA" "$checksum"
+            cat "$archive"
+          } | ssh -T -i "$key" -p "$VPS_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$hosts" -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
+            "$VPS_USER@$VPS_HOST" deploy

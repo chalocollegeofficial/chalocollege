@@ -1,5 +1,35 @@
-node_modules
+# Dependencies and generated output
 node_modules/
-.env.local
-.env.local/
+dist/
+.netlify/
+*.log
+
+# Local environment configuration
 .env
+.env.*
+!.env.example
+
+# Local agent workspace metadata
+.zencoder/
+.zenflow/
+
+# Python / Next.js / native build output
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.next/
+.next-e2e/
+apps/mobile/www/connect.js
+apps/web/next-env.d.ts
+*.tsbuildinfo
+backend/staticfiles/
+artifacts/
+apps/mobile/android/.gradle/
+apps/mobile/android/**/build/
+apps/mobile/android/local.properties
+apps/mobile/capacitor.config.json
+apps/mobile/android/app/src/main/assets/capacitor.config.json
+.local/
+*.keystore
+*.jks

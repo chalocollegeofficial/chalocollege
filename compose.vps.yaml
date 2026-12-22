@@ -1,0 +1,106 @@
+# Coexists with other websites: uses only checked loopback ports, its own
+# Compose project/network/volumes, and never binds the host's 80/443/5432.
+name: aaocollege
+
+x-python: &python
+  image: aaocollege-backend:${AAOCOLLEGE_RELEASE:-current}
+  restart: unless-stopped
+  env_file: .env.production
+  environment: &python-environment
+    DJANGO_DEBUG: "false"
+    DATABASE_URL: postgresql://aaocollege:${POSTGRES_PASSWORD:?Set the dedicated database password}@database:5432/aaocollege
+    DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1,${SITE_HOST:?Set SITE_HOST},${API_HOST:?Set API_HOST}
+    CSRF_TRUSTED_ORIGINS: https://${SITE_HOST},https://www.${SITE_HOST},https://${API_HOST}
+    RUN_EMBEDDED_WORKER: "false"
+  networks: [application, database]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  pids_limit: 256
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aaocollege
+      POSTGRES_USER: aaocollege
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the dedicated database password}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U aaocollege -d aaocollege"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    mem_limit: 768m
+    cpus: 0.50
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  backend:
+    <<: *python
+    build: {context: ., dockerfile: infra/backend.Dockerfile}
+    command: [uvicorn, config.asgi:application, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log]
+    environment:
+      <<: *python-environment
+      EXAM_FEED_SYNC_ENABLED: "true"
+    ports: ["127.0.0.1:${AAOCOLLEGE_API_PORT:-8200}:8000"]
+    volumes: [static_files:/app/backend/staticfiles]
+    depends_on:
+      database: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import httpx; httpx.get('http://127.0.0.1:8000/health', timeout=8).raise_for_status()"]
+      interval: 15s
+      timeout: 10s
+      start_period: 90s
+      retries: 12
+    mem_limit: 768m
+    cpus: 0.75
+  worker:
+    <<: *python
+    command: [worker]
+    environment:
+      <<: *python-environment
+      EXAM_FEED_SYNC_ENABLED: "false"
+    depends_on:
+      backend: {condition: service_healthy}
+    mem_limit: 384m
+    cpus: 0.25
+  web:
+    image: aaocollege-web:${AAOCOLLEGE_RELEASE:-current}
+    build: {context: ., dockerfile: infra/web.Dockerfile}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://backend:8000
+      SITE_URL: https://${SITE_HOST}
+    networks: [application]
+    ports: ["127.0.0.1:${AAOCOLLEGE_WEB_PORT:-3200}:3000"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 10s
+      start_period: 60s
+      retries: 10
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 768m
+    cpus: 0.75
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  application: {}
+  database: {internal: true}
+
+volumes:
+  postgres_data: {}
+  static_files: {}

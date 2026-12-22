@@ -1,0 +1,30 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight,ArrowUpRight,BookOpen,BriefcaseBusiness,Building2,CalendarDays,ChartNoAxesColumn,Code2,Compass,FlaskConical,GraduationCap,HeartPulse,Landmark,MapPin,Palette,Scale,ShieldCheck,Sprout,Stethoscope,Utensils,Wallet } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { DirectoryResult } from "@/lib/directory-types";
+import styles from "./CollegeMegaMenu.module.css";
+
+const tabs=[{id:"streams",title:"Streams",Icon:GraduationCap},{id:"locations",title:"Top locations",Icon:MapPin},{id:"recognition",title:"Rankings & recognition",Icon:ShieldCheck},{id:"plan",title:"Compare & plan",Icon:ChartNoAxesColumn}];
+const streamIcons:Record<string,LucideIcon>={agriculture:Sprout,architecture:Landmark,arts:Palette,commerce:ChartNoAxesColumn,"computer-applications":Code2,design:Palette,education:BookOpen,engineering:Building2,hospitality:Utensils,law:Scale,management:BriefcaseBusiness,medical:Stethoscope,paramedical:HeartPulse,pharmacy:FlaskConical,science:FlaskConical,research:BookOpen};
+const plans=[{path:"/compare",name:"Compare colleges",detail:"Build a shortlist of up to four",Icon:ChartNoAxesColumn},{path:"/courses",name:"Find your qualification",detail:"Courses, colleges & fee periods",Icon:GraduationCap},{path:"/scholarships",name:"Explore scholarships",detail:"Eligibility & official scheme links",Icon:Wallet},{path:"/emi-calculator",name:"Plan education costs",detail:"Estimate monthly loan repayments",Icon:Landmark},{path:"/locations",name:"Choose your location",detail:"Explore states & college cities",Icon:MapPin},{path:"/services",name:"Plan your application",detail:"Understand how counselling helps",Icon:CalendarDays}];
+function MenuItem({name,detail,Icon}:{name:string;detail:string;Icon:LucideIcon}){return <><span className={styles.itemIcon}><Icon size={17}/></span><span className={styles.itemText}>{name}<small>{detail}</small></span><ArrowUpRight className={styles.itemArrow} size={13}/></>;}
+
+export function CollegeMegaMenu({facets}:{facets:DirectoryResult["facets"]}){
+ const [active,setActive]=useState("streams");const streams=facets.streams.filter(item=>item.count>0);
+ const counts:Record<string,string>={streams:`${streams.length} subjects`,locations:"12 popular cities",recognition:"Official resources",plan:"6 planning tools"};
+ return <div className={styles.panel}>
+  <div className={styles.sidebar}><div className={styles.sidebarIntro}><span className={styles.compass}><Compass size={21}/></span><h2>Find your college.</h2><p>A course you enjoy.<br/>A place you belong.</p></div><div role="tablist" aria-label="Explore colleges" aria-orientation="vertical">{tabs.map(({id,title,Icon},index)=><button id={`college-menu-tab-${id}`} type="button" key={id} role="tab" aria-selected={active===id} aria-controls="college-menu-content" tabIndex={active===id?0:-1} onClick={()=>setActive(id)} onKeyDown={event=>{if(!["ArrowDown","ArrowUp","Home","End"].includes(event.key))return;event.preventDefault();const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(index+(event.key==="ArrowDown"?1:-1)+tabs.length)%tabs.length;setActive(tabs[next].id);document.getElementById(`college-menu-tab-${tabs[next].id}`)?.focus();}}><Icon size={17}/><span>{title}</span><ArrowRight size={13}/></button>)}</div><Link className={styles.explore} href="/colleges">Explore all colleges<ArrowRight size={16}/></Link></div>
+  <div className={styles.main}><section id="college-menu-content" data-menu-view={active} role="tabpanel" aria-labelledby={`college-menu-tab-${active}`}>
+   <div className={styles.sectionHeading}><div><span>YOUR NEXT CHAPTER</span><h3>{tabs.find(tab=>tab.id===active)?.title}</h3></div><small>{counts[active]}</small></div>
+   {active==="recognition"?<><div className={styles.verification}><a href="https://www.ugc.gov.in/" target="_blank" rel="noopener noreferrer"><MenuItem Icon={ShieldCheck} name="University recognition" detail="Check the UGC institution records"/></a><a href="https://www.aicte-india.org/" target="_blank" rel="noopener noreferrer"><MenuItem Icon={ShieldCheck} name="Programme approvals" detail="Check AICTE for your course & year"/></a></div><p className={styles.groupLabel}>NIRF 2025 · OFFICIAL RANKING LISTS</p><div className={styles.links}>{["Engineering","Management","Medical","Law","Pharmacy"].map(name=><a key={name} href={`https://www.nirfindia.org/Rankings/2025/${name}Ranking.html`} target="_blank" rel="noopener noreferrer"><MenuItem Icon={ChartNoAxesColumn} name={name} detail="View the published ranking"/></a>)}</div><p className={styles.rankingNote}>Rankings and programme recognition answer different questions. Check both for your exact campus and qualification.</p></>:<div className={styles.links}>
+    {active==="streams"&&streams.map(item=><Link href={item.path} key={item.path}><MenuItem Icon={streamIcons[item.slug]||GraduationCap} name={item.name} detail={`${item.count} college profiles`}/></Link>)}
+    {active==="locations"&&facets.cities.slice(0,12).map(item=><Link href={item.path} key={item.path}><MenuItem Icon={MapPin} name={item.name} detail={`${item.state} · ${item.count} profiles`}/></Link>)}
+    {active==="plan"&&plans.map(item=><Link href={item.path} key={item.path}><MenuItem Icon={item.Icon} name={item.name} detail={item.detail}/></Link>)}
+   </div>}
+   {active==="locations"&&<Link className={styles.allLocations} href="/locations">Browse every state and city<ArrowRight size={15}/></Link>}
+  </section><div className={styles.help}><span className={styles.helpIcon}><GraduationCap size={22}/></span><div><strong>A little guidance goes a long way.</strong><p>Talk through your course, budget and next step.</p></div><Link href="/contact">Get guidance<ArrowRight size={16}/></Link></div><noscript><Link href="/locations">Browse locations</Link> · <Link href="/courses">Browse courses</Link> · <Link href="/compare">Compare colleges</Link></noscript></div>
+ </div>;
+}

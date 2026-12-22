@@ -1,0 +1,4 @@
+.image { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #edf2f8; }
+.image > img { object-fit: cover; }
+.contain > img { object-fit: contain; }
+.fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); padding: 20px; font-size: 12px; text-align: center; }

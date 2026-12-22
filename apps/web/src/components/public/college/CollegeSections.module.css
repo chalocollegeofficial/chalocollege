@@ -1,0 +1,23 @@
+.browser { padding-top: 32px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border: 0; padding: 0; margin: 0; }
+.choice { min-width: 0; position: relative; }
+.choice label { display: flex; align-items: center; gap: 16px; min-height: 96px; padding: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--brand-blue-deep); }
+.choice label > svg { flex-shrink: 0; color: var(--brand-green-strong); }
+.choice label > span:not(.indicator) { min-width: 0; }
+.choice strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.choice small { display: block; color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 3px; }
+.indicator { flex: 0 0 10px; width: 10px; height: 10px; margin-left: auto; border: 1px solid #7b8ca0; border-radius: 50%; }
+.choice input:checked + label { border-color: var(--brand-blue-strong); background: var(--brand-blue-soft); box-shadow: inset 3px 0 var(--brand-green-strong); }
+.choice input:checked + label .indicator { border-color: var(--brand-blue-strong); background: var(--brand-blue-strong); }
+.choice input:focus-visible + label { outline: 3px solid var(--brand-blue-strong); outline-offset: 3px; }
+.choice label:hover { border-color: var(--brand-blue-strong); }
+.panel { display: none; }
+.browser:has(input[value="overview"]:checked) [data-panel="overview"],
+.browser:has(input[value="courses"]:checked) [data-panel="courses"],
+.browser:has(input[value="facilities"]:checked) [data-panel="facilities"],
+.browser:has(input[value="photos"]:checked) [data-panel="photos"],
+.browser:has(input[value="admission"]:checked) [data-panel="admission"],
+.browser:has(input[value="faqs"]:checked) [data-panel="faqs"] { display: block; }
+@supports not selector(:has(*)) { .panel { display: block; } }
+@media (max-width: 899px) { .choice label { gap: 12px; padding: 16px; } .choice small { font-size: 11px; } }
+@media (max-width: 599px) { .browser { padding-top: 24px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .choice label { flex-wrap: wrap; gap: 12px; padding: 16px 12px; min-height: 124px; align-content: flex-start; } .choice label > span:not(.indicator) { flex-basis: 100%; order: 2; } .choice strong { font-size: 14px; } .choice small { font-size: 11px; } .indicator { align-self: center; } }

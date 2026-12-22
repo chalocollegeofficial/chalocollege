@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'"
+    />
+    <title>Aao College · Connection unavailable</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f7f9f6;
+        color: #173c31;
+        font: 15px/1.7 Arial;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 400px;
+        padding: 35px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      p {
+        color: #74816f;
+        font-size: 13px;
+      }
+      button {
+        padding: 13px 24px;
+        background: #164b40;
+        color: white;
+        border: 0;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>We couldn’t reach your workspace.</h1>
+      <p>
+        Check your internet connection and try again. Your account is still on
+        your organization’s secure server.
+      </p>
+      <button id="retry">Try again</button>
+    </main>
+    <script src="offline.js"></script>
+  </body>
+</html>

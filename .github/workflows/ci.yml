@@ -1,0 +1,43 @@
+name: Platform checks
+on:
+  push:
+    branches: [main, render-free]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run setup
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:backend
+      - run: python -m unittest discover -s scripts/tests -v
+      - run: node scripts/python.mjs backend/manage.py audit_public_content
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-report
+          path: .local/playwright-report/
+  deploy:
+    if: github.ref == 'refs/heads/render-free' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: verify
+    concurrency:
+      group: aaocollege-production
+      cancel-in-progress: false
+    uses: ./.github/workflows/deploy-vps.yml
+    secrets: inherit

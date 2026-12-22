@@ -1,0 +1,85 @@
+.location-guides {
+  padding-top: 0;
+}
+.location-guides h2 {
+  font-size: 27px;
+}
+.guide-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 28px;
+  border-top: 1px solid var(--border);
+  margin-top: 25px;
+}
+.guide-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--green);
+  line-height: 1.7;
+}
+.guide-links svg {
+  flex-shrink: 0;
+}
+.submission-form {
+  margin-block: 35px;
+}
+.submission-form h2 {
+  font-size: 25px;
+}
+.submission-form > form {
+  margin-top: 25px;
+  max-width: 780px;
+}
+.feedback-section {
+  margin-top: 45px;
+}
+.feedback-list > h2 {
+  font-size: 25px;
+}
+.feedback-list article {
+  padding: 23px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 15px;
+}
+.feedback-list article > strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.feedback-list article > span {
+  font-size: 11px;
+  color: var(--green);
+}
+.feedback-list article > p {
+  font-size: 13px;
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+}
+.moderation-queue > article {
+  border-top: 1px solid var(--border);
+  padding-block: 25px;
+  overflow-wrap: anywhere;
+}
+.moderation-queue > article > p {
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.moderation-queue .eyebrow {
+  font-size: 10px;
+}
+@media (max-width: 767px) {
+  .guide-links {
+    grid-template-columns: 1fr;
+  }
+  .location-guides h2 {
+    font-size: 24px;
+  }
+  .submission-form h2 {
+    font-size: 22px;
+  }
+}

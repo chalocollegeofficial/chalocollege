@@ -1,0 +1,17 @@
+{
+  "name": "@aaocollege/mobile",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "sync": "node configure.mjs && cap sync android",
+    "android": "node configure.mjs && cap open android",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}
