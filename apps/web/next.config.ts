@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import legacyRedirects from "./src/data/legacy-redirects.json";
 
 const rootEnvironment = path.resolve(__dirname, "../../.env");
 if (existsSync(rootEnvironment)) process.loadEnvFile(rootEnvironment);
@@ -66,7 +65,8 @@ const config: NextConfig = {
         destination: "/dashboard/seo",
         permanent: true,
       })),
-      ...legacyRedirects.filter(rule => !rule.destination.startsWith("/colleges/")),
+      // Public aliases resolve through the content API to their final canonical URL.
+      // Keeping them here would create a second, potentially conflicting route registry.
       {
         source: "/admin/:path*",
         destination: "/dashboard/admin",

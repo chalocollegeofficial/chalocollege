@@ -67,11 +67,11 @@ class SearchIndexTests(TestCase):
         now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
         notice = make_notice("nta-notices", "JEE Main 2027 application instructions", "https://nta.gov.in/notice.pdf", now, published=now.date())
         ExamFeedState.objects.create(key="nta-notices", notices=[notice], synced_at=now)
-        self.assertNotIn("/exams/jee-main-2027", [row["path"] for row in self.collect()])
+        self.assertNotIn("/entrance-exams/jee-main-2027", [row["path"] for row in self.collect()])
         with patch("platform_core.discovery.timezone.now", return_value=now):
             sync_discovery_pages()
-        self.assertIn("/exams/jee-main-2027", [row["path"] for row in self.collect()])
+        self.assertIn("/entrance-exams/jee-main-2027", [row["path"] for row in self.collect()])
         ContentPage.objects.filter(path="/exams/jee-main-2027").update(indexable=False)
         with patch("platform_core.discovery.timezone.now", return_value=now):
             sync_discovery_pages()
-        self.assertNotIn("/exams/jee-main-2027", [row["path"] for row in self.collect()])
+        self.assertNotIn("/entrance-exams/jee-main-2027", [row["path"] for row in self.collect()])

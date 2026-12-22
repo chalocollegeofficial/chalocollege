@@ -99,7 +99,7 @@ export function StreamCards({
           label="EXPLORE"
           title="Find your field."
           description="Explore courses and colleges in the subjects that interest you."
-          href={compact ? "/streams" : undefined}
+          href={compact ? "/course-streams" : undefined}
           action="All streams"
         />
         <div className={styles.streams}>
@@ -204,7 +204,7 @@ export function ExamCards({
           label="EXAMS & NEXT STEPS"
           title="Keep your plans on track."
           description="Official updates, eligibility checks and a clearer path to applying."
-          href={compact ? "/exams" : undefined}
+          href={compact ? "/entrance-exams" : undefined}
           action="All exams"
         />
         <div className={styles.exams}>

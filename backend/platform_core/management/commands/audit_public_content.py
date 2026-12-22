@@ -11,7 +11,7 @@ from platform_core.public_routes import page_path, public_url, route_map
 
 
 def load_legacy_redirects():
-    path = Path(__file__).resolve().parents[4] / 'apps/web/src/data/legacy-redirects.json'
+    path = Path(__file__).resolve().parents[3] / 'fixtures/legacy-public-redirects.json'
     return {rule['source']: rule['destination'] for rule in json.loads(path.read_text())} if path.exists() else {}
 
 
@@ -38,15 +38,15 @@ class Command(BaseCommand):
                     links.add(parsed.path.rstrip("/") or "/")
             if path == "/":
                 links.update(page_path(item) for item in pages.values() if item.kind == "guide")
-            kind = {"/colleges": "college", "/blog": "blog", "/get-pg": "pg"}.get(path)
+            kind = {public_url(source): kind for source, kind in {"/colleges": "college", "/blog": "blog", "/get-pg": "pg"}.items()}.get(path)
             if kind:
                 links.update(page_path(item) for item in pages.values() if item.kind == kind)
             # These links are emitted by the server templates, not stored in body_html.
-            if path == '/locations':
+            if path == public_url('/locations'):
                 links.update(item['path'] for item in [*choices['states'], *choices['cities']])
             if path == '/courses':
                 links.update(item['path'] for item in [*choices['degrees'], *choices['streams']] if item['count'])
-            discovery_kind = {'/exams': 'exam', '/streams': 'stream', '/scholarships': 'scholarship'}.get(path)
+            discovery_kind = {public_url(source): kind for source, kind in {'/exams': 'exam', '/streams': 'stream', '/scholarships': 'scholarship'}.items()}.get(path)
             if discovery_kind:
                 links.update(page_path(item) for item in pages.values() if item.kind == discovery_kind)
             edges[path] = {redirects.get(target, target) for target in links}

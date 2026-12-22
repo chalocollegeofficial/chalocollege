@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 from platform_core.models import ContentPage, PageRedirect, Submission
 from platform_core.national_directory import directory_response, sync_directory_pages
 from platform_core.public_routes import page_path, public_value, sync_public_routes
+from platform_core.public_url_rules import PUBLIC_PATHS
 
 
 class PublicRouteTests(TestCase):
@@ -139,3 +140,54 @@ class PublicRouteTests(TestCase):
         sync_public_routes(); location.refresh_from_db(); self.assertTrue(location.published)
         location.published = False; location.save()
         sync_public_routes(); location.refresh_from_db(); self.assertFalse(location.published)
+
+    def test_descriptive_section_urls_retain_sources_and_use_one_public_destination(self):
+        for source, target in PUBLIC_PATHS.items():
+            ContentPage.objects.create(path=source, heading='Guide '+source, published=True,
+                                       body_html='<p>Original content.</p>')
+        sync_public_routes()
+        indexed = [row['path'] for row in APIClient().get('/api/v1/public/search-index/').data['pages']]
+        for source, target in PUBLIC_PATHS.items():
+            with self.subTest(source=source):
+                record = ContentPage.objects.get(path=source)
+                self.assertEqual(record.canonical_path, target)
+                self.assertEqual(record.body_html, '<p>Original content.</p>')
+                self.assertEqual(self.page(source).data, {'redirect_to': target})
+                self.assertEqual(self.page(target).data['path'], target)
+                self.assertIn(target, indexed); self.assertNotIn(source, indexed)
+                self.assertEqual(public_value('https://aaocollege.com'+source+'?utm_source=test#guide'),
+                                 'https://aaocollege.com'+target+'?utm_source=test#guide')
+        self.assertEqual(sync_public_routes()['routes_assigned'], 0)
+
+    def test_articles_and_accommodation_drop_import_ids_and_keep_saved_aliases(self):
+        article = ContentPage.objects.create(path='/blog/old-name/import-uuid', kind='blog', heading='Choosing an MBA',
+                    published=True, body_html='<p>A saved article.</p>')
+        duplicate = ContentPage.objects.create(path='/blog/other/second-uuid', kind='blog', heading='Choosing an MBA', published=True)
+        residence = ContentPage.objects.create(path='/get-pg/property-random-id', kind='pg', heading='Student Stay in Noida', published=True)
+        PageRedirect.objects.create(source='/blog/legacy-uuid', page=article)
+        sync_public_routes()
+        article.refresh_from_db(); duplicate.refresh_from_db(); residence.refresh_from_db()
+        self.assertEqual(article.canonical_path, '/admission-guides/choosing-an-mba')
+        self.assertEqual(duplicate.canonical_path, '/admission-guides/choosing-an-mba-2')
+        self.assertEqual(residence.canonical_path, '/student-accommodation/student-stay-in-noida')
+        for alias in (article.path, '/blog/legacy-uuid', '/admission-guides/legacy-uuid', '/admission-guides/old-name/import-uuid'):
+            self.assertEqual(self.page(alias).data, {'redirect_to': article.canonical_path})
+        article.heading = 'Edited article heading'; article.save()
+        sync_public_routes(); article.refresh_from_db()
+        self.assertEqual(article.canonical_path, '/admission-guides/choosing-an-mba')
+        self.assertEqual(article.body_html, '<p>A saved article.</p>')
+        article.published = False; article.save(); cache.clear()
+        self.assertEqual(self.page(article.canonical_path).status_code, 404)
+        self.assertEqual(self.page('/admission-guides/legacy-uuid').status_code, 404)
+
+    def test_public_section_conflicts_fail_atomically_and_tool_names_are_reserved(self):
+        ContentPage.objects.create(path='/emi-calculator', heading='Calculator', published=True)
+        conflict = ContentPage.objects.create(path='/education-loan-emi-calculator', heading='Unrelated page', published=True)
+        with self.assertRaises(ValueError):
+            sync_public_routes()
+        self.college.refresh_from_db(); self.assertIsNone(self.college.canonical_path)
+        conflict.delete()
+        institution = ContentPage.objects.create(path='/colleges/reserved-name', kind='college',
+                            heading='Education Loan EMI Calculator', published=True)
+        sync_public_routes(); institution.refresh_from_db()
+        self.assertNotEqual(institution.canonical_path, '/education-loan-emi-calculator')

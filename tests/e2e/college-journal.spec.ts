@@ -39,7 +39,7 @@ test("college directory cards show each institution's image and handle missing i
 });
 
 test("journal filters, pagination and article covers work", async ({ page }) => {
-  await page.goto("/blog");
+  await page.goto("/admission-guides");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Admission guides & stories");
   await expect(page.locator("[data-catalog-card]:visible")).toHaveCount(9);
   await page.getByRole("navigation", { name: "Article pages" }).getByRole("button", { name: "Next", exact: true }).click();
@@ -61,7 +61,7 @@ test("information cards and the complete journal work without JavaScript", async
   await page.locator('label[for="college-view-photos"]').click();
   await expect(page.locator("#college-panel-photos")).toBeVisible();
   await expect(page.locator("#college-panel-overview")).not.toBeVisible();
-  await page.goto("/blog");
+  await page.goto("/admission-guides");
   await expect(page.locator("[data-catalog-card]:visible")).toHaveCount(45);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await context.close();

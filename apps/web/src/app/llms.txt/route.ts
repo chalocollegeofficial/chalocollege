@@ -10,11 +10,17 @@ export function GET() {
 ## Browse
 - [Colleges](${absoluteUrl("/colleges")}): Institution profiles, programme information and available campus photos.
 - [Courses](${absoluteUrl("/courses")}): Qualifications and course guides.
-- [Locations](${absoluteUrl("/locations")}): State and city college collections.
-- [Entrance exams](${absoluteUrl("/exams")}): Exam guides and official source links.
-- [Exam updates](${absoluteUrl("/exams/updates")}): Automatically synchronized notices from supported official sources.
-- [Admission guides](${absoluteUrl("/blog")}): Student resources and editorial articles.
+- [Locations](${absoluteUrl("/college-locations")}): State and city college collections.
+- [Entrance exams](${absoluteUrl("/entrance-exams")}): Exam guides and official source links.
+- [Exam updates](${absoluteUrl("/entrance-exam-updates")}): Automatically synchronized notices from supported official sources.
+- [Admission guides](${absoluteUrl("/admission-guides")}): Student resources and editorial articles.
 - [Scholarships](${absoluteUrl("/scholarships")}): Financial support schemes and issuing-authority links.
+
+## Student tools
+- [Compare colleges](${absoluteUrl("/compare-colleges")}): Compare shortlisted institutions and share a selection.
+- [Education loan EMI calculator](${absoluteUrl("/education-loan-emi-calculator")}): Estimate repayment scenarios.
+- [Exam results](${absoluteUrl("/entrance-exam-results")}): Source-linked result and scorecard notices.
+- [College application forms](${absoluteUrl("/college-application-forms")}): Application notices and a preparation checklist.
 
 ## Publication indexes
 - [XML sitemap index](${absoluteUrl("/sitemap.xml")}): Current indexable public URLs, grouped by subject.

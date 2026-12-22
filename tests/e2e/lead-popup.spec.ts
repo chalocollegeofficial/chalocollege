@@ -8,7 +8,7 @@ for (const width of [320, 768, 1024, 1440]) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/blog");
+    await page.goto("/admission-guides");
     const trigger =
       width < 900
         ? page.getByRole("button", { name: "Get guidance", exact: true }).last()
@@ -54,7 +54,7 @@ test("popup enquiry needs consent, recovers from an error and reaches the CRM on
   page,
 }) => {
   await page.clock.install();
-  await page.goto("/blog");
+  await page.goto("/admission-guides");
   await page
     .locator(".site-header")
     .getByRole("button", { name: "Get guidance" })
@@ -101,7 +101,7 @@ test("popup enquiry needs consent, recovers from an error and reaches the CRM on
   expect(leads.count).toBe(1);
   expect(leads.results[0]).toMatchObject({
     source: "website",
-    source_page: "/blog",
+    source_page: "/admission-guides",
     consent: true,
     interest: "BTech college comparison",
   });
@@ -113,7 +113,7 @@ for (const width of [320, 1440]) {
     await page.clock.install({ time: now });
     await page.clock.pauseAt(new Date(now.getTime() + 1000));
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/blog");
+    await page.goto("/admission-guides");
     await page.waitForLoadState("networkidle");
     const dialog = page.getByRole("dialog");
     await page.clock.runFor(19_999);
@@ -152,7 +152,7 @@ for (const width of [320, 1440]) {
 
 test("automatic popup waits while another form is being filled", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/contact");
+  await page.goto("/contact-us");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Full name").fill("Still typing");
   await page.clock.fastForward(21_000);

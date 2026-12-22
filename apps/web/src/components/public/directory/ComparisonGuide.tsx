@@ -16,8 +16,8 @@ export function ComparisonGuide() {
         <span className={styles.eyebrow}>CHOOSE WITH EVIDENCE</span>
         <h2 id="comparison-guide-heading">How to compare colleges before admission</h2>
         <p>Use the search above to add up to four colleges. Keep the same qualification and campus in view, then record what each source actually confirms.</p>
-        <p>Start with <Link href="/colleges">all colleges</Link>, <Link href="/locations">colleges by city and state</Link> or <Link href="/courses">courses and qualifications</Link>. Read our <Link href="/best-colleges">guide to finding your best college match</Link> when building your shortlist.</p>
-        <p>After comparing tuition and living costs, explore the <Link href="/emi-calculator">education loan EMI calculator</Link> for an estimated monthly repayment.</p>
+        <p>Start with <Link href="/colleges">all colleges</Link>, <Link href="/college-locations">colleges by city and state</Link> or <Link href="/courses">courses and qualifications</Link>. Read our <Link href="/best-colleges-in-india">guide to finding your best college match</Link> when building your shortlist.</p>
+        <p>After comparing tuition and living costs, explore the <Link href="/education-loan-emi-calculator">education loan EMI calculator</Link> for an estimated monthly repayment.</p>
       </div>
       <ol>
         <li><strong>Match the programme.</strong><p>Check the qualification, specialisation, duration and study mode. A college-wide number may cover a different course.</p></li>

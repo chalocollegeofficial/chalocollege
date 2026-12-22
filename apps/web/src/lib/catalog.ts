@@ -36,10 +36,10 @@ export function jsonLd(value: unknown) {
 
 export function pageCategory(path: string) {
   if (path.endsWith("/location")) return "Campus location";
-  if (["/student-tools", "/results", "/application-forms"].includes(path)) return "Student planning";
+  if (["/student-tools", "/entrance-exam-results", "/college-application-forms"].includes(path)) return "Student planning";
   if (path.startsWith("/colleges")) return "College guide";
-  if (path.startsWith("/blog/")) return "Student resources";
-  if (path.startsWith("/get-pg/")) return "Student accommodation";
-  if (path.startsWith("/services")) return "Admission support";
+  if (path.startsWith("/admission-guides/")) return "Student resources";
+  if (path.startsWith("/student-accommodation/")) return "Student accommodation";
+  if (path.startsWith("/admission-counselling")) return "Admission support";
   return "Aao College";
 }

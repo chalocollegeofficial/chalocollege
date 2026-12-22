@@ -15,7 +15,7 @@ export function BlogArticle({ page, related, pages = [] }: { page: ContentPage; 
   const date = publicationDate(data?.published_at);
   return <div className={styles.articlePage}>
     <header className={`container ${styles.masthead}`}>
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/">Home</Link><ChevronRight size={13} aria-hidden="true" /><Link href="/blog">Journal</Link><ChevronRight size={13} aria-hidden="true" /><span>Story</span></nav>
+      <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/">Home</Link><ChevronRight size={13} aria-hidden="true" /><Link href="/admission-guides">Journal</Link><ChevronRight size={13} aria-hidden="true" /><span>Story</span></nav>
       <div className={styles.storyHeading}><div className={styles.storyIntro}><span className={styles.category}>{data?.category || "Student guides"}</span>
       <h1>{page.heading}</h1>
       <p className={styles.dek}>{page.description}</p>
@@ -34,12 +34,12 @@ export function BlogArticle({ page, related, pages = [] }: { page: ContentPage; 
       </div>
       <aside className={styles.aside}>
         {!!data?.toc.length && <nav aria-label="In this article"><span className={styles.eyebrow}>IN THIS STORY</span><ol>{data.toc.map(item => <li key={item.id}><a href={`#${item.id}`}>{item.title}</a></li>)}</ol></nav>}
-        <div className={styles.guidance}><span className={styles.eyebrow}>YOUR NEXT STEP</span><h2>Make it personal.</h2><p>Have a question about your course, college or application? Talk it through with our team.</p><Link href="/contact">Get guidance<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+        <div className={styles.guidance}><span className={styles.eyebrow}>YOUR NEXT STEP</span><h2>Make it personal.</h2><p>Have a question about your course, college or application? Talk it through with our team.</p><Link href="/contact-us">Get guidance<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       </aside>
     </div>
     <div className={`container ${styles.lower}`}>
       <ResearchLinks page={page} pages={pages}/>
-      {!!related.length && <section className={styles.related}><span className={styles.eyebrow}>THE JOURNAL CONTINUES</span><div className={styles.relatedHeading}><h2>More to explore</h2><Link href="/blog">All stories &amp; guides <ArrowUpRight size={17} aria-hidden="true" /></Link></div><div className={catalogStyles.grid}>{related.map(item => <CatalogCard key={item.path} page={item} kind="blog" />)}</div></section>}
+      {!!related.length && <section className={styles.related}><span className={styles.eyebrow}>THE JOURNAL CONTINUES</span><div className={styles.relatedHeading}><h2>More to explore</h2><Link href="/admission-guides">All stories &amp; guides <ArrowUpRight size={17} aria-hidden="true" /></Link></div><div className={catalogStyles.grid}>{related.map(item => <CatalogCard key={item.path} page={item} kind="blog" />)}</div></section>}
       <LeadForm interest={page.heading} sourcePage={page.path} />
     </div>
   </div>;

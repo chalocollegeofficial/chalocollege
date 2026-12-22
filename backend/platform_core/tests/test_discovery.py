@@ -49,6 +49,24 @@ class DiscoveryTests(TestCase):
         self.assertEqual(page.body_html, "<p>Editor content</p>")
         self.assertFalse(page.published)
 
+    def test_future_generated_exam_urls_work_without_route_sync_or_rebuild(self):
+        from platform_core.public_routes import route_map
+        route_map()  # A cached route registry must not hide a new worker-created page.
+        self.sync()
+        client = APIClient()
+        source = '/exams/jee-main-2027'
+        public = '/entrance-exams/jee-main-2027'
+        self.assertEqual(client.get('/api/v1/public/page/', {'path': source}).data, {'redirect_to': public})
+        result = client.get('/api/v1/public/page/', {'path': public})
+        self.assertEqual(result.data['path'], public)
+        catalog = client.get('/api/v1/public/discovery/').data
+        self.assertIn(public, [row['path'] for row in catalog['exams']])
+        with patch('platform_core.exam_feeds.timezone.now', return_value=NOW):
+            updates = client.get('/api/v1/public/exam-updates/').data
+        self.assertEqual(updates['items'][0]['pagePath'], public)
+        ContentPage.objects.filter(path=source).update(published=False)
+        self.assertEqual(client.get('/api/v1/public/page/', {'path': public}).status_code, 404)
+
     def test_does_not_take_over_an_existing_unmanaged_url(self):
         page = ContentPage.objects.create(path="/exams/jee-main-2027", title="Existing page", heading="Existing page", published=True)
         self.sync()

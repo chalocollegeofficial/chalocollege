@@ -198,7 +198,7 @@ export async function DiscoveryPage({
             <div><nav className={styles.breadcrumb}>
               <Link href="/">Home</Link>
               <span>/</span>
-              <Link href="/exams">Exams</Link>
+              <Link href="/entrance-exams">Exams</Link>
               <span>/</span>
               <span>{page.heading}</span>
             </nav>
@@ -466,8 +466,8 @@ export async function DiscoveryPage({
     );
   }
   const feed =
-    page.path === "/exams/updates" ? await getLiveExamUpdates() : null;
-  if (page.path === "/exams/updates") return <><ExamNewsroom notices={feed?.notices || []} syncedAt={feed?.syncedAt}/><div className={`container ${styles.guideFaq}`}><FaqSection faqs={page.faqs}/></div></>;
+    page.path === "/entrance-exam-updates" ? await getLiveExamUpdates() : null;
+  if (page.path === "/entrance-exam-updates") return <><ExamNewsroom notices={feed?.notices || []} syncedAt={feed?.syncedAt}/><div className={`container ${styles.guideFaq}`}><FaqSection faqs={page.faqs}/></div></>;
   return (
     <>
       <div className={styles.indexHero}>
@@ -477,17 +477,17 @@ export async function DiscoveryPage({
           </span>
           <h1>{page.heading}</h1>
           <p>{page.description}</p>
-          {page.path === "/exams" && (
-            <Link href="/exams/updates" className={styles.detailLink}>
+          {page.path === "/entrance-exams" && (
+            <Link href="/entrance-exam-updates" className={styles.detailLink}>
               Read all exam updates
               <ArrowUpRight size={17} />
             </Link>
           )}
         </div>
       </div>
-      {page.path === "/exams" ? (
+      {page.path === "/entrance-exams" ? (
         <ExamCards exams={catalog.exams} />
-      ) : page.path === "/streams" ? (
+      ) : page.path === "/course-streams" ? (
         <StreamCards streams={catalog.streams} />
       ) : page.path === "/scholarships" ? (
         <ScholarshipCards scholarships={catalog.scholarships} />

@@ -8,11 +8,11 @@ test("comparison landing is indexable, while shareable filtered comparisons stay
   const redirect = await request.get('/compare?selected=vit-vellore&degree=btech', {maxRedirects:0});
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toBe('/compare-colleges?selected=vit-vellore&degree=btech');
-  await page.goto("/compare");
+  await page.goto("/compare-colleges");
   await expect(page).toHaveURL(/\/compare-colleges$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
   await expect(page.getByRole("heading", { name: "How to compare colleges before admission" })).toBeVisible();
-  await page.goto("/compare?selected=vit-vellore&degree=btech");
+  await page.goto("/compare-colleges?selected=vit-vellore&degree=btech");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://aaocollege.com/compare-colleges");
   await expect(page.getByRole("table")).toContainText("Vellore");
@@ -36,14 +36,14 @@ test("location metadata and paginated canonicals distinguish the collection", as
 test("student guides are readable without JavaScript and calculator examples stay usable at 320px", async ({ browser, page, request }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const reader = await context.newPage();
-  await reader.goto("/best-colleges");
+  await reader.goto("/best-colleges-in-india");
   await expect(reader.getByRole("heading", { level: 1 })).toHaveText("How to find the best college for you in India");
   await expect(reader.locator("article").getByRole("link", { name: "Compare colleges", exact: true })).toBeVisible();
   const sitemap = await (await request.get("/sitemap-pages-1.xml")).text();
-  expect(sitemap).toContain("https://aaocollege.com/best-colleges</loc>");
+  expect(sitemap).toContain("https://aaocollege.com/best-colleges-in-india</loc>");
   await context.close();
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto("/emi-calculator");
+  await page.goto("/education-loan-emi-calculator");
   await expect(page.getByRole("table")).toContainText("Rs 10,624");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = page.locator(".calculator-result");

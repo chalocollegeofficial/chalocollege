@@ -37,7 +37,7 @@ export function CampusPerspective() {
             daily commute and living costs. Picture an ordinary day there before
             you decide.
           </p>
-          <Link href="/services" className="journal-link">
+          <Link href="/admission-counselling" className="journal-link">
             Make an informed choice <ArrowUpRight size={19} />
           </Link>
           <span className="campus-margin-note">

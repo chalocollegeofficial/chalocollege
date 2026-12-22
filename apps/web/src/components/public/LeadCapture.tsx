@@ -103,7 +103,7 @@ function LeadDialog({
           <LeadForm compact sourcePage={sourcePage} />
           <p className={styles.privacy}>
             Your details are used to respond to your enquiry.{" "}
-            <Link href="/contact" onClick={onClose}>
+            <Link href="/contact-us" onClick={onClose}>
               Contact our team
             </Link>
           </p>

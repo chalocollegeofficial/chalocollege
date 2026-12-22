@@ -16,11 +16,11 @@ class SubmissionTests(TestCase):
         payload = {"kind": "comment", "source_page": "/blog/test", "author_name": "Student", "email": "student@example.com", "payload": {"message": "Thank you for the document guidance."}, "consent": True}
         response = self.client.post("/api/v1/public/submissions/", payload, format="json")
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(self.client.get("/api/v1/public/page/?path=/blog/test").data["feedback"], [])
+        self.assertEqual(self.client.get("/api/v1/public/page/?path=/admission-guides/test").data["feedback"], [])
         self.client.force_authenticate(self.editor)
         self.assertEqual(self.client.patch(f"/api/v1/cms/submissions/{Submission.objects.get().pk}/", {"status": "approved"}, format="json").status_code, 200)
         self.client.force_authenticate(None)
-        feedback = self.client.get("/api/v1/public/page/?path=/blog/test").data["feedback"][0]
+        feedback = self.client.get("/api/v1/public/page/?path=/admission-guides/test").data["feedback"][0]
         self.assertNotIn("email", feedback)
         self.assertEqual(feedback["author_name"], "Student")
 

@@ -36,11 +36,11 @@ export async function publications(): Promise<Publication[]> {
 }
 
 export function groupFor(page: Publication): SitemapGroup {
-  if (page.path === "/locations" || page.kind === "college-location" || page.path.startsWith("/colleges-in-") || /^\/colleges\/(state|city)\//.test(page.path)) return "locations";
+  if (page.path === "/college-locations" || page.kind === "college-location" || page.path.startsWith("/colleges-in-") || /^\/colleges\/(state|city)\//.test(page.path)) return "locations";
   if (page.path === "/courses" || page.path.startsWith("/courses/") || ["course", "course-list"].includes(page.kind)) return "courses";
   if (page.kind === "college" || page.path === "/colleges") return "colleges";
-  if (page.kind === "blog" || page.path === "/blog") return "articles";
-  if (page.kind === "exam" || page.path === "/exams" || page.path.startsWith("/exams/")) return "exams";
+  if (page.kind === "blog" || page.path === "/admission-guides") return "articles";
+  if (page.kind === "exam" || page.path === "/entrance-exams" || page.path.startsWith("/entrance-exams/")) return "exams";
   return "pages";
 }
 

@@ -137,7 +137,7 @@ export function WorkspaceOverview() {
                 Website forms and connected ad lead forms will send new
                 enquiries here.
               </p>
-              <Link className="text-link" href="/contact">
+              <Link className="text-link" href="/contact-us">
                 Open an enquiry form <ArrowRight size={15} />
               </Link>
             </div>

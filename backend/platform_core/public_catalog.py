@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup, NavigableString
 
 from .college_profiles import public_url, text
 from .content import clean_html
+from .public_url_rules import canonical_path_for
 
 # These former article-cover URLs return 404. Keep the original source records,
 # and use existing licensed editorial photography for their presentation.
@@ -146,7 +147,7 @@ def _build_article_profile(heading, body_html, schemas, author, include_body):
 
 
 def listing_summary(record):
-    record['path'] = record.pop('canonical_path', None) or record['path']
+    record['path'] = canonical_path_for(record['path'], record.pop('canonical_path', None))
     schema = record.pop("structured_data", [])
     body = record.pop("_catalog_body", "")
     images = record.pop("college_data__images", None) or []
