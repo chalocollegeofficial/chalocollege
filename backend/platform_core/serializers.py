@@ -1,4 +1,5 @@
 import re
+import uuid
 
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
@@ -6,27 +7,71 @@ from rest_framework import serializers
 from .content import clean_html, validate_faqs
 from .models import Activity, ContentPage, FollowUp, Lead, Role, Stage, User
 from .permissions import CAPABILITIES
+from .team_access import MANAGEMENT_CAPABILITIES, can_manage_role, can_manage_user, login_email
 
 
 class RoleSerializer(serializers.ModelSerializer):
+    can_manage = serializers.SerializerMethodField()
+
+    def get_can_manage(self, obj):
+        request = self.context.get("request")
+        return bool(request and can_manage_role(request.user, obj))
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.slug in {"admin", "developer"}:
+            data["capabilities"] = sorted(set(data["capabilities"]) | MANAGEMENT_CAPABILITIES)
+        return data
+
     class Meta:
         model = Role
-        fields = ["id", "slug", "name", "capabilities"]
+        fields = ["id", "slug", "name", "capabilities", "can_manage"]
         read_only_fields = ["id", "slug", "name"]
 
     def validate_capabilities(self, value):
         if not isinstance(value, list) or any(item not in CAPABILITIES for item in value):
             raise serializers.ValidationError("Unknown permission.")
+        if self.instance and self.instance.slug not in {"admin", "developer"} and MANAGEMENT_CAPABILITIES.intersection(value):
+            raise serializers.ValidationError("Only admin and developer roles can manage team accounts and permissions.")
         return sorted(set(value))
 
 
 class UserSerializer(serializers.ModelSerializer):
     role_name = serializers.CharField(source="role.name", read_only=True, default="Unassigned")
-    password = serializers.CharField(write_only=True, required=False)
+    password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
+    can_manage = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
+    role_slug = serializers.CharField(source="role.slug", read_only=True, default=None)
+
+    def get_can_manage(self, obj):
+        request = self.context.get("request")
+        return bool(request and can_manage_user(request.user, obj))
+
+    def get_can_delete(self, obj):
+        request = self.context.get("request")
+        return bool(request and request.user.pk != obj.pk and self.get_can_manage(obj))
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["email"] = login_email(instance)
+        return data
 
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "email", "role", "role_name", "is_active", "password"]
+        fields = ["id", "username", "first_name", "last_name", "email", "role", "role_name", "role_slug", "is_active", "password", "can_manage", "can_delete"]
+        extra_kwargs = {"username": {"required": False}, "email": {"required": True, "allow_blank": False}}
+
+    def validate_email(self, value):
+        from django.db.models import Q
+        from .team_access import LEGACY_LOGIN_DOMAIN, LEGACY_LOGIN_NAMES
+        value = value.strip().lower()
+        query = Q(email__iexact=value)
+        name, _, domain = value.partition("@")
+        if domain == LEGACY_LOGIN_DOMAIN and name in LEGACY_LOGIN_NAMES:
+            query |= Q(username=name, email="", role__slug=name)
+        if User.objects.filter(query).exclude(pk=self.instance.pk if self.instance else None).exists():
+            raise serializers.ValidationError("This login email is already assigned to another account.")
+        return value
 
     def validate_password(self, value):
         validate_password(value, self.instance)
@@ -36,12 +81,16 @@ class UserSerializer(serializers.ModelSerializer):
         password = validated_data.pop("password", None)
         if not password:
             raise serializers.ValidationError({"password": "A password is required."})
+        validated_data.setdefault("username", f"team-{uuid.uuid4().hex}")
         return User.objects.create_user(password=password, **validated_data)
 
     def update(self, instance, validated_data):
-        if instance.is_superuser and ("role" in validated_data or validated_data.get("is_active") is False):
-            raise serializers.ValidationError("Owner access must be managed through the server administration command.")
         password = validated_data.pop("password", None)
+        if not instance.email and login_email(instance):
+            validated_data.setdefault("email", login_email(instance))
+        if instance.is_superuser and "role" in validated_data and validated_data["role"] != instance.role:
+            # Role reassignment must not leave a demoted account with Django's bypass flag.
+            validated_data.update(is_superuser=False, is_staff=False)
         instance = super().update(instance, validated_data)
         if password:
             instance.set_password(password)

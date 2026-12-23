@@ -34,9 +34,13 @@ Use PostgreSQL in production. SQLite is used only for local development and isol
 | Admin | Team accounts, role permissions, CRM, content, SEO, system status |
 | Staff | Assigned leads, notes, manual enquiries, follow-ups |
 | SEO | Content editing/publication, moderation, editorial/technical SEO reports |
-| Developer | Integration readiness, redacted event status, retry controls, audit metadata |
+| Developer | Team and role management including administrators, integration readiness, redacted events, retry controls and audit metadata |
 
-The administrator can edit the capability set for each of these four roles. Every API action checks permissions on the server. Staff querysets are restricted to assigned leads. Users cannot grant permissions beyond their own role, reset a more privileged account, or promote themselves. The initial server owner is a Django superuser; no default owner password is shipped.
+Developers manage all four roles and can reset, deactivate, demote or delete administrator accounts. Administrators can manage accounts within their permissions, but cannot change, delete, reset, create or promote developer accounts, or modify the developer role. These restrictions apply even to an administrator with Django superuser status. User and role mutations in Django's data admin are disabled so they cannot bypass the team API. Administrators and developers always retain team and role management permissions; staff and SEO cannot acquire them through editable capabilities. Developers do not receive student contact data by default. Every API action checks permissions on the server and staff querysets remain restricted to assigned leads.
+
+The team workspace includes explicit password reset and confirmed account deletion. Passwords are write-only, validated and hashed; resetting a password invalidates existing sessions. No account may delete itself or remove its own access. Account writes are serialized and the last active developer is protected. Deleting an account preserves leads, notes, follow-ups and audit records, leaving its assignments unassigned. Demoting a Django superuser removes its superuser and staff flags. No default owner password is shipped.
+
+Website, Android and Windows clients use email and password at `/login`; usernames are internal identifiers and are not accepted by the workspace login API. Email matching ignores case and surrounding whitespace. New team accounts require an unambiguous email. The pre-existing `admin`, `developer`, `seo` and `staff` accounts with blank emails and matching roles accept `admin@aaocollege.com`, `developer@aaocollege.com`, `seo@aaocollege.com` and `staff@aaocollege.com`, respectively, with their existing passwords. These are login aliases, not provisioned email mailboxes. Aliases do not rewrite existing records on deployment or login, and are materialized in the email field when the account is next edited. Setting a different account email retires its legacy alias; duplicate or ambiguous emails fail closed.
 
 ## CRM behavior
 

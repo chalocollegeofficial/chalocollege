@@ -8,8 +8,30 @@ from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, LegacyRecor
 class PlatformUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (("Platform role", {"fields": ("role",)}),)
 
+    # Use the team API so Django superuser forms cannot bypass the role hierarchy.
+    def has_add_permission(self, request):
+        return False
 
-for model in (Role, ContentPage, Lead, Stage, Activity, FollowUp, WebhookEvent, AuditLog):
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Role)
+class PlatformRoleAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+for model in (ContentPage, Lead, Stage, Activity, FollowUp, WebhookEvent, AuditLog):
     admin.site.register(model)
 
 

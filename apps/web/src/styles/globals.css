@@ -1823,6 +1823,21 @@ td small {
   gap: 15px;
   align-items: center;
 }
+.team-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.team-account-actions .team-delete-link {
+  color: var(--danger);
+}
+.button-danger,
+.button-danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--surface);
+}
 .row-actions .text-link {
   font-size: 10px;
 }

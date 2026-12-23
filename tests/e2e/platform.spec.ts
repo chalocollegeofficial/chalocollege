@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 async function login(page: Page, role: string) {
   await page.goto("/login");
-  await page.getByLabel("Username", { exact: true }).fill(`e2e-${role}`);
+  await page.getByLabel("Email address", { exact: true }).fill(`e2e-${role}@example.test`);
   await page
     .getByLabel("Password", { exact: true })
     .fill("E2E-isolated-db-Only-2026!");

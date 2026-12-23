@@ -20,7 +20,7 @@ export function LoginForm() {
       await api("auth/login/", {
         method: "POST",
         body: JSON.stringify({
-          username: form.get("username"),
+          email: form.get("email"),
           password: form.get("password"),
         }),
       });
@@ -48,12 +48,13 @@ export function LoginForm() {
         <p>Sign in to your admissions workspace.</p>
         <form onSubmit={submit}>
           <label>
-            Username
+            Email address
             <input
-              name="username"
+              name="email"
+              type="email"
               required
               autoComplete="username"
-              placeholder="Your team username"
+              placeholder="you@aaocollege.com"
             />
           </label>
           <label>

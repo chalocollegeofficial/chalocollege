@@ -12,7 +12,7 @@ DEFAULT_ROLES = {
     "admin": list(CAPABILITIES),
     "seo": ["content.view", "content.edit", "content.publish", "seo.view"],
     "staff": ["leads.view_assigned", "leads.create", "leads.update"],
-    "developer": ["system.view", "integrations.retry"],
+    "developer": ["system.view", "integrations.retry", "team.manage", "roles.manage"],
 }
 
 

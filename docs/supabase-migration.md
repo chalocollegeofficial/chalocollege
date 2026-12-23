@@ -24,7 +24,7 @@ Preparation copies every inventoried storage object and retained public fixture 
 
 ## Destination import and verification
 
-Set `MIGRATION_ADMIN_USERNAME` and `MIGRATION_ADMIN_PASSWORD` privately in the ignored `.env.migration` file. The script authenticates through the existing owner API and CSRF flow; no database password, public import token, direct SQL execution, or additional cloud permission is needed.
+Set `MIGRATION_ADMIN_EMAIL` and `MIGRATION_ADMIN_PASSWORD` privately in the ignored `.env.migration` file. The script authenticates through the existing owner API and CSRF flow; no database password, public import token, direct SQL execution, or additional cloud permission is needed.
 
 ```powershell
 .venv/Scripts/python.exe scripts/migrate_supabase_snapshot.py upload --snapshot .local/supabase-migration/source-snapshot.json
