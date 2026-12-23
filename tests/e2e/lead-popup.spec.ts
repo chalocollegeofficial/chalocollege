@@ -91,7 +91,7 @@ test("popup enquiry needs consent, recovers from an error and reaches the CRM on
   expect(submissions[0].submission_id).toBe(submissions[1].submission_id);
   const csrf = await (await page.request.get("/api/auth/csrf/")).json();
   const login = await page.request.post("/api/auth/login/", {
-    data: { username: "e2e-admin", password: "E2E-isolated-db-Only-2026!" },
+    data: { email: "e2e-admin@example.test", password: "E2E-isolated-db-Only-2026!" },
     headers: { "X-CSRFToken": csrf.csrfToken, Origin: "http://127.0.0.1:3011" },
   });
   expect(login.ok()).toBe(true);

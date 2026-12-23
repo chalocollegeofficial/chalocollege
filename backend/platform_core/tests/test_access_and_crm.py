@@ -13,7 +13,7 @@ class AccessAndCrmTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.roles = {slug: Role.objects.create(slug=slug, name=slug.title(), capabilities=capabilities) for slug, capabilities in DEFAULT_ROLES.items()}
-        cls.admin = User.objects.create_superuser(username="test_owner", password="Local-test-only-strong-pass", role=cls.roles["admin"])
+        cls.admin = User.objects.create_superuser(username="test_owner", email="owner@example.test", password="Local-test-only-strong-pass", role=cls.roles["admin"])
         cls.staff = User.objects.create_user(username="test_staff", password="Local-test-only-strong-pass", role=cls.roles["staff"])
         cls.other = User.objects.create_user(username="test_other", role=cls.roles["staff"])
         cls.seo = User.objects.create_user(username="test_seo", role=cls.roles["seo"])
@@ -76,7 +76,7 @@ class AccessAndCrmTests(TestCase):
             self.assertNotIn("recent_leads", overview.data)
         self.client.force_authenticate(self.developer)
         self.assertEqual(self.client.get("/api/v1/system/status/").status_code, 200)
-        self.assertEqual(self.client.get("/api/v1/team/users/").status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/team/users/").status_code, 200)
 
     def test_seo_can_edit_sanitized_content(self):
         self.client.force_authenticate(self.seo)
@@ -105,9 +105,9 @@ class AccessAndCrmTests(TestCase):
 
     def test_login_requires_csrf_and_real_credentials(self):
         client = APIClient(enforce_csrf_checks=True)
-        self.assertEqual(client.post("/api/v1/auth/login/", {"username": "test_owner", "password": "Local-test-only-strong-pass"}).status_code, 403)
+        self.assertEqual(client.post("/api/v1/auth/login/", {"email": "owner@example.test", "password": "Local-test-only-strong-pass"}).status_code, 403)
         csrf = client.get("/api/v1/auth/csrf/").data["csrfToken"]
-        response = client.post("/api/v1/auth/login/", {"username": "test_owner", "password": "Local-test-only-strong-pass"}, HTTP_X_CSRFTOKEN=csrf)
+        response = client.post("/api/v1/auth/login/", {"email": "owner@example.test", "password": "Local-test-only-strong-pass"}, HTTP_X_CSRFTOKEN=csrf)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(client.get("/api/v1/auth/me/").status_code, 200)
 
@@ -135,7 +135,7 @@ class AccessAndCrmTests(TestCase):
         self.client.force_authenticate(restricted_user)
         response = self.client.patch(f"/api/v1/team/users/{self.admin.pk}/", {"password": "Another-strong-local-test-pass!"}, format="json")
         self.assertEqual(response.status_code, 403)
-        response = self.client.post("/api/v1/team/users/", {"username": "escalated", "password": "Another-strong-local-test-pass!", "role": self.roles["admin"].pk}, format="json")
+        response = self.client.post("/api/v1/team/users/", {"username": "escalated", "email": "escalated@example.test", "password": "Another-strong-local-test-pass!", "role": self.roles["admin"].pk}, format="json")
         self.assertEqual(response.status_code, 403)
 
     def test_public_catalog_reads_do_not_share_a_low_anonymous_ssr_quota(self):

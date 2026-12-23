@@ -31,7 +31,8 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
     def can(self, capability):
-        return self.is_active and (self.is_superuser or bool(self.role and capability in self.role.capabilities))
+        from .team_access import effective_capabilities
+        return capability in effective_capabilities(self)
 
 
 class ContentPage(models.Model):
@@ -123,7 +124,7 @@ class Activity(models.Model):
 
 class FollowUp(models.Model):
     lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="follow_ups")
-    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    owner = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     note = models.CharField(max_length=1000)
     due_at = models.DateTimeField()
     completed = models.BooleanField(default=False)

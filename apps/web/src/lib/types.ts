@@ -152,7 +152,7 @@ export interface FollowUp {
   id: number;
   lead: string;
   lead_name: string;
-  owner: number;
+  owner: number | null;
   note: string;
   due_at: string;
   completed: boolean;
@@ -172,13 +172,17 @@ export interface TeamUser {
   email: string;
   role: number | null;
   role_name: string;
+  role_slug: RoleName | null;
   is_active: boolean;
+  can_manage: boolean;
+  can_delete: boolean;
 }
 export interface PlatformRole {
   id: number;
   slug: RoleName;
   name: string;
   capabilities: string[];
+  can_manage: boolean;
 }
 export interface RoleConfiguration {
   roles: PlatformRole[];

@@ -113,13 +113,13 @@ def prepare(snapshot, folder):
 
 
 class Destination:
-    def __init__(self, origin, username, password):
+    def __init__(self, origin, email, password):
         parsed = urlsplit(origin)
         if parsed.scheme != "https" or parsed.hostname not in {"aaocollege-api.onrender.com", "api.aaocollege.com"}:
             raise ValueError("Use the authorized HTTPS AaoCollege API origin.")
         self.client = httpx.Client(base_url=origin.rstrip("/"), timeout=90, transport=httpx.HTTPTransport(retries=2), headers={"Origin": origin, "Referer": origin + "/"})
         self.csrf = ""
-        self.post("auth/login/", {"username": username, "password": password})
+        self.post("auth/login/", {"email": email, "password": password})
         self.csrf = ""
         me = self.client.get("/api/v1/auth/me/")
         me.raise_for_status()
@@ -167,7 +167,7 @@ def upload(snapshot, folder, origin):
     password = os.getenv("MIGRATION_ADMIN_PASSWORD", "")
     if not password:
         raise ValueError("Set MIGRATION_ADMIN_PASSWORD privately in the ignored .env.migration file.")
-    destination = Destination(origin, os.getenv("MIGRATION_ADMIN_USERNAME", "admin"), password)
+    destination = Destination(origin, os.getenv("MIGRATION_ADMIN_EMAIL", "admin@aaocollege.com"), password)
     try:
         backup_path = folder / "destination-before-import.json"
         if not backup_path.exists():

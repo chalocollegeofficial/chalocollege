@@ -15,7 +15,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -26,6 +26,8 @@ from .exam_feeds import cached_exam_updates
 from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, Role, Stage, User, WebhookEvent
 from .permissions import CAPABILITIES, require_capability, visible_leads
 from .serializers import ActivitySerializer, FollowUpSerializer, LeadSerializer, PageSerializer, PublicLeadSerializer, RoleSerializer, StageSerializer, UserSerializer
+from .team_access import (LEGACY_LOGIN_DOMAIN, LEGACY_LOGIN_NAMES, can_manage_role, effective_capabilities, lock_team_accounts,
+                          require_assign_role, require_manage_user, require_team_manager, role_slug)
 
 
 def audit(user, action_name, object_id=""):
@@ -67,10 +69,17 @@ class LoginView(APIView):
     throttle_scope = "login"
 
     def post(self, request):
-        username = str(request.data.get("username", ""))[:150]
-        user = authenticate(request, username=username, password=request.data.get("password", ""))
-        if user is None or (not user.is_superuser and user.role_id is None):
-            return Response({"detail": "The username or password is incorrect, or access has not been assigned."}, status=400)
+        email = str(request.data.get("email", "")).strip().lower()[:254]
+        query = Q(email__iexact=email) if email else Q(pk__isnull=True)
+        name, _, domain = email.partition("@")
+        if domain == LEGACY_LOGIN_DOMAIN and name in LEGACY_LOGIN_NAMES:
+            query |= Q(username=name, email="", role__slug=name)
+        candidates = list(User.objects.select_related("role").filter(query, is_active=True)[:2])
+        candidate = candidates[0] if len(candidates) == 1 else None
+        user = authenticate(request, username=candidate.username if candidate else email,
+                            password=request.data.get("password", ""))
+        if not candidate or user is None or (not user.is_superuser and user.role_id is None):
+            return Response({"detail": "The email or password is incorrect, or access has not been assigned."}, status=400)
         login(request, user)
         audit(user, "auth.login")
         return Response({"detail": "Signed in"})
@@ -88,7 +97,7 @@ def me(request):
     user = request.user
     return Response({"id": user.id, "username": user.username, "name": user.get_full_name() or user.username,
                      "role": user.role.slug if user.role else "admin" if user.is_superuser else None,
-                     "capabilities": list(CAPABILITIES) if user.is_superuser else user.role.capabilities if user.role else []})
+                     "capabilities": sorted(effective_capabilities(user))})
 
 
 @api_view(["GET"])
@@ -313,48 +322,90 @@ class ContentViewSet(viewsets.ModelViewSet):
 
 class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
-        require_capability(self.request.user, "team.manage")
+        require_team_manager(self.request.user)
         return User.objects.select_related("role").order_by("username")
 
-    def perform_create(self, serializer):
-        require_capability(self.request.user, "team.manage")
-        proposed_role = serializer.validated_data.get("role")
-        if not self.request.user.is_superuser and proposed_role and not set(proposed_role.capabilities).issubset(set(self.request.user.role.capabilities if self.request.user.role else [])):
-            raise PermissionDenied("You cannot grant permissions that exceed your own role.")
-        user = serializer.save()
-        audit(self.request.user, "team.created", user.pk)
+    def locked_team(self):
+        # Serialize account mutations, including the last-developer check and email uniqueness.
+        team = lock_team_accounts()
+        require_team_manager(team.get(self.request.user.pk))
+        return team
 
-    def perform_update(self, serializer):
-        require_capability(self.request.user, "team.manage")
-        if serializer.instance.is_superuser and not self.request.user.is_superuser:
-            raise PermissionDenied("Owner accounts can only be managed by another owner.")
-        actor_capabilities = set(self.request.user.role.capabilities if self.request.user.role else [])
-        existing_role = serializer.instance.role
+    @transaction.atomic
+    def perform_create(self, serializer):
+        actor = self.locked_team()[self.request.user.pk]
+        require_team_manager(actor)
         proposed_role = serializer.validated_data.get("role")
-        if not self.request.user.is_superuser and any(role and not set(role.capabilities).issubset(actor_capabilities) for role in (existing_role, proposed_role)):
-            raise PermissionDenied("You cannot manage an account with permissions that exceed your own role.")
+        require_assign_role(actor, proposed_role)
+        serializer.validate_email(serializer.validated_data["email"])
+        user = serializer.save()
+        audit(actor, "team.created", user.pk)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        team = self.locked_team()
+        actor = team[self.request.user.pk]
+        if serializer.instance.pk not in team:
+            raise NotFound("This team account no longer exists.")
+        serializer.instance = team[serializer.instance.pk]
+        require_manage_user(actor, serializer.instance)
+        if "role" in serializer.validated_data:
+            require_assign_role(actor, serializer.validated_data["role"])
         if "role" in serializer.validated_data and serializer.validated_data["role"] == serializer.instance.role:
             serializer.validated_data.pop("role")
-        if serializer.instance.pk == self.request.user.pk and ("role" in serializer.validated_data or serializer.validated_data.get("is_active") is False):
-            raise PermissionDenied("Ask another admin to change your own access.")
+        access_removed = "role" in serializer.validated_data or serializer.validated_data.get("is_active") is False
+        if serializer.instance.pk == actor.pk and access_removed:
+            raise PermissionDenied("Ask another developer or administrator to change your own access.")
+        self.protect_last_developer(serializer.instance, team, access_removed)
+        if "email" in serializer.validated_data:
+            serializer.validate_email(serializer.validated_data["email"])
+        password_changed = "password" in serializer.validated_data
         user = serializer.save()
-        audit(self.request.user, "team.updated", user.pk)
+        audit(actor, "team.password_reset" if password_changed else "team.updated", user.pk)
+
+    def protect_last_developer(self, target, team, access_removed):
+        if access_removed and target.is_active and role_slug(target) == "developer" and not any(
+            user.pk != target.pk and user.is_active and role_slug(user) == "developer" for user in team.values()
+        ):
+            raise PermissionDenied("Keep at least one active developer account.")
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        team = self.locked_team()
+        actor, target = team[self.request.user.pk], team.get(instance.pk)
+        if target is None:
+            raise NotFound("This team account no longer exists.")
+        require_manage_user(actor, target)
+        if actor.pk == target.pk:
+            raise PermissionDenied("You cannot delete your own signed-in account.")
+        self.protect_last_developer(target, team, True)
+        audit(actor, "team.deleted", target.pk)
+        target.delete()
 
 
 @api_view(["GET", "PATCH"])
+@transaction.atomic
 def roles(request, role_id=None):
+    require_team_manager(request.user)
     require_capability(request.user, "roles.manage")
     if request.method == "PATCH":
+        actor = lock_team_accounts().get(request.user.pk)
+        require_team_manager(actor)
+        request.user = actor
         role = get_object_or_404(Role, pk=role_id)
-        serializer = RoleSerializer(role, data=request.data, partial=True)
+        if not can_manage_role(request.user, role):
+            raise PermissionDenied("Only developers can change developer permissions or roles above your access level.")
+        serializer = RoleSerializer(role, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
+        if role_slug(request.user) != "developer" and not set(serializer.validated_data.get("capabilities", [])).issubset(effective_capabilities(request.user)):
+            raise PermissionDenied("You cannot grant permissions that exceed your own access.")
         serializer.save()
         audit(request.user, "role.updated", role.pk)
         return Response(serializer.data)
-    return Response({"roles": RoleSerializer(Role.objects.order_by("id"), many=True).data, "capabilities": CAPABILITIES})
+    return Response({"roles": RoleSerializer(Role.objects.order_by("id"), many=True, context={"request": request}).data, "capabilities": CAPABILITIES})
 
 
 @api_view(["GET"])
