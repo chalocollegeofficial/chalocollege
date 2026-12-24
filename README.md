@@ -15,7 +15,7 @@ npm run owner
 npm run dev
 ```
 
-`setup` creates an ignored local `.env`, installs the Python environment, migrates the database, creates the four roles and pipeline stages, and imports the existing public content. `owner` lets you choose the initial administrator's username and password. No default owner password is shipped.
+`setup` creates an ignored local `.env`, installs the Python environment, migrates the database, creates platform roles and pipeline stages, and imports the existing public content. `owner` lets you choose the initial administrator's username and password. No default owner password is shipped.
 
 - Website: [localhost:3000](http://localhost:3000)
 - Team sign-in: [localhost:3000/login](http://localhost:3000/login)
@@ -42,12 +42,13 @@ npm run dev
 
 ## Team workspace
 
-The four roles are **Admin, Staff, SEO, and Developer**. Admins manage their permissions. The backend enforces access for every request; navigation visibility is not the authorization boundary.
+The five roles are **Admin, Staff, SEO, Digital Marketing, and Developer**. The backend enforces access for every request; navigation visibility is not the authorization boundary. SEO manages articles and the shared backlink ledger. Digital Marketing manages other listings and website content. Developers supervise content and sponsored placements; administrators retain content supervision without control over developer accounts.
 
 - CRM: website/manual/Meta/Google lead sources, assignment, pipeline stages, notes, follow-ups, search, filters, and permission-controlled CSV exports.
-- Admin: create/deactivate team accounts and configure the four roles.
-- SEO: edit and publish public content, maintain page FAQs and source verification, moderate submissions, and review technical/editorial checks.
-- Developer: inspect redacted integration status and delivery events, review audit metadata, and retry failed deliveries.
+- Admin: create/deactivate eligible team accounts and configure roles below the developer boundary.
+- SEO: write and publish blogs/articles, maintain their metadata and source checks, and track backlink work across Medium, Pinterest and other platforms.
+- Digital Marketing: create, update and trash college/course/exam/location/scholarship records and website pages; review community submissions.
+- Developer: supervise both content workspaces, manage sponsored placements, inspect integration status, review audit metadata and retry failed deliveries.
 
 PG registrations create a CRM enquiry and a moderated property submission. Approved property submissions become drafts for verification. Public college reviews and article comments require moderation before publication.
 

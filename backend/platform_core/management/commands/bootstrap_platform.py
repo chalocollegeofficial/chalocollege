@@ -6,11 +6,11 @@ from platform_core.permissions import DEFAULT_ROLES
 
 
 class Command(BaseCommand):
-    help = "Create the four roles, CRM stages, and an optional owner from environment variables. Existing permissions and passwords are preserved."
+    help = "Create platform roles, CRM stages, and an optional owner. Existing permissions and passwords are preserved."
 
     def handle(self, *args, **options):
         for slug, capabilities in DEFAULT_ROLES.items():
-            Role.objects.get_or_create(slug=slug, defaults={"name": "SEO" if slug == "seo" else slug.title(), "capabilities": capabilities})
+            Role.objects.get_or_create(slug=slug, defaults={"name": "SEO" if slug == "seo" else slug.replace('_', ' ').title(), "capabilities": capabilities})
         for position, name in enumerate(["New enquiry", "Contacted", "Counseling", "Application", "Admitted", "Closed"]):
             Stage.objects.get_or_create(name=name, defaults={"position": position, "won": name == "Admitted", "closed": name in ("Admitted", "Closed")})
         username, password = os.getenv("BOOTSTRAP_ADMIN_USERNAME", ""), os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
@@ -19,4 +19,4 @@ class Command(BaseCommand):
             validate_password(password)
             User.objects.create_superuser(username=username, password=password, role=Role.objects.get(slug="admin"))
             self.stdout.write("Owner account created from local environment configuration.")
-        self.stdout.write("Four roles and CRM stages are ready.")
+        self.stdout.write("Platform roles and CRM stages are ready.")

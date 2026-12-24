@@ -7,7 +7,7 @@ from rest_framework import serializers
 from .content import clean_html, validate_faqs
 from .models import Activity, ContentPage, FollowUp, Lead, Role, Stage, User
 from .permissions import CAPABILITIES
-from .team_access import MANAGEMENT_CAPABILITIES, can_manage_role, can_manage_user, login_email
+from .team_access import MANAGEMENT_CAPABILITIES, EDITORIAL_CAPABILITIES, ROLE_FIXED_CAPABILITIES, can_manage_role, can_manage_user, login_email, role_capabilities
 
 
 class RoleSerializer(serializers.ModelSerializer):
@@ -19,8 +19,9 @@ class RoleSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        if instance.slug in {"admin", "developer"}:
-            data["capabilities"] = sorted(set(data["capabilities"]) | MANAGEMENT_CAPABILITIES)
+        data["capabilities"] = sorted(role_capabilities(instance.slug, data["capabilities"]))
+        data["fixed_capabilities"] = sorted(ROLE_FIXED_CAPABILITIES.get(instance.slug, set()))
+        data["allowed_capabilities"] = sorted(EDITORIAL_CAPABILITIES if instance.slug == "seo" else set(CAPABILITIES) - ({"promotions.manage"} if instance.slug != "developer" else set()) - (MANAGEMENT_CAPABILITIES if instance.slug not in {"admin", "developer"} else set()))
         return data
 
     class Meta:
@@ -33,6 +34,10 @@ class RoleSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Unknown permission.")
         if self.instance and self.instance.slug not in {"admin", "developer"} and MANAGEMENT_CAPABILITIES.intersection(value):
             raise serializers.ValidationError("Only admin and developer roles can manage team accounts and permissions.")
+        if self.instance and self.instance.slug == "seo" and set(value) - EDITORIAL_CAPABILITIES:
+            raise serializers.ValidationError("SEO accounts are limited to articles and backlink work.")
+        if self.instance and self.instance.slug != "developer" and "promotions.manage" in value:
+            raise serializers.ValidationError("Sponsored placements are managed by developers.")
         return sorted(set(value))
 
 
@@ -104,7 +109,20 @@ class PageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentPage
         fields = "__all__"
-        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data", "discovery_data", "canonical_path"]
+        read_only_fields = ["id", "created_at", "updated_at", "legacy_updated_at", "structured_data", "canonical_path", "deleted_at"]
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request:
+            from .content_access import require_content_kind
+            require_content_kind(request.user, attrs.get("kind", self.instance.kind if self.instance else "page"))
+        if "discovery_data" in attrs:
+            from .discovery_editor import edited_profile
+            kind = attrs.get("kind", self.instance.kind if self.instance else "page")
+            attrs["discovery_data"] = edited_profile(kind, self.instance.discovery_data if self.instance else {}, attrs["discovery_data"])
+        elif self.instance and attrs.get("kind", self.instance.kind) != self.instance.kind:
+            attrs["discovery_data"] = {}
+        return attrs
 
     def validate_path(self, value):
         value = value.rstrip('/') or '/'

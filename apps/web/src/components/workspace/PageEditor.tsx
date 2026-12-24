@@ -7,17 +7,20 @@ import { Modal } from "./Modal";
 import { useWorkspace } from "./WorkspaceProvider";
 import { CollegeProfileFields, readCollegeProfile } from "./CollegeProfileFields";
 import { CONTENT_TYPES, contentTypeLabel } from "./content-types";
+import { DiscoveryFields, readDiscoveryFields } from "./DiscoveryFields";
 
 export function PageEditor({
   page,
   onClose,
   onSaved,
   initialKind = "page",
+  allowedKinds,
 }: {
   page: ContentPage | null;
   onClose: () => void;
   onSaved: (saved: ContentPage) => void;
   initialKind?: string;
+  allowedKinds?: string[];
 }) {
   const { user } = useWorkspace();
   const [body, setBody] = useState(page?.body_html || "<p></p>");
@@ -53,6 +56,7 @@ export function PageEditor({
     if (canPublish) payload.published = form.get("published") === "on";
     try {
       if (kind === "college") payload.college_data = readCollegeProfile(form, page?.college_data);
+      if (["exam", "scholarship"].includes(kind)) payload.discovery_data = readDiscoveryFields(kind, form);
       const saved = await api<ContentPage>(page ? `cms/pages/${page.id}/` : "cms/pages/", {
         method: page ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -102,7 +106,7 @@ export function PageEditor({
             <label htmlFor="page-content-type">Content type</label>
             <select id="page-content-type" name="kind" value={kind} onChange={event => setKind(event.target.value)}>
               {!CONTENT_TYPES[kind] && <option value={kind}>{contentTypeLabel(kind)}</option>}
-              {Object.entries(CONTENT_TYPES).map(([value, label]) => (
+              {Object.entries(CONTENT_TYPES).filter(([value]) => !allowedKinds || allowedKinds.includes(value)).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
@@ -130,6 +134,7 @@ export function PageEditor({
             maxLength={400}
           />
         </label>
+        {["exam", "scholarship"].includes(kind) && <DiscoveryFields kind={kind} page={page} />}
         {kind === "college" ? <CollegeProfileFields data={page?.college_data} /> : <>
         <label id="content-editor-label">Page content</label>
         <div className="rich-editor">

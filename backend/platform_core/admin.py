@@ -31,7 +31,27 @@ class PlatformRoleAdmin(admin.ModelAdmin):
         return False
 
 
-for model in (ContentPage, Lead, Stage, Activity, FollowUp, WebhookEvent, AuditLog):
+@admin.register(ContentPage)
+class ContentPageAdmin(admin.ModelAdmin):
+    # All content mutations use the scoped CMS, including soft deletion.
+    def get_queryset(self, request):
+        from .content_access import content_scope
+        return content_scope(request.user)
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.can("content.view")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+for model in (Lead, Stage, Activity, FollowUp, WebhookEvent, AuditLog):
     admin.site.register(model)
 
 

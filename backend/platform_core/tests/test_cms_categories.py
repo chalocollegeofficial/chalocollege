@@ -9,7 +9,7 @@ from platform_core.permissions import DEFAULT_ROLES
 class CmsCategoryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.role = Role.objects.create(slug="seo", name="SEO", capabilities=DEFAULT_ROLES["seo"])
+        cls.role = Role.objects.create(slug="developer", name="Developer", capabilities=DEFAULT_ROLES["developer"])
         cls.editor = User.objects.create_user(username="category-editor", role=cls.role)
         for path, kind, extra in (
             ("/blog/admission-guide", "blog", {}),

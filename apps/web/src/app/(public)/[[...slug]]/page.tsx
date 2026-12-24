@@ -18,6 +18,7 @@ import { SubmissionForm } from "@/components/public/SubmissionForm";
 import { CollegePage } from "@/components/public/college/CollegePage";
 import { collegeDescription, collegeSchemas } from "@/lib/college-content";
 import { BlogArticle } from "@/components/public/blog/BlogArticle";
+import { SponsoredPlacements } from "@/components/public/SponsoredPlacements";
 import { JournalLanding } from "@/components/public/blog/JournalLanding";
 import { blogSchemas } from "@/lib/blog-content";
 import { DiscoveryPage } from "@/components/public/discovery/DiscoveryPage";
@@ -166,10 +167,11 @@ export default async function PublicPage({ params, searchParams }: Props) {
       <>
         {schemaScript}
         <HomePage page={page} pages={pages} />
+        <SponsoredPlacements placement="home" />
       </>
     );
-  if (path === "/colleges" || page.discovery_data?.type === "directory") return <>{schemaScript}<DirectoryPage page={page} query={directoryQuery(await searchParams)} /></>;
-  if (path === "/entrance-exams" || path === "/entrance-exam-updates" || path === "/course-streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.kind)) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} /></>;
+  if (path === "/colleges" || page.discovery_data?.type === "directory") return <>{schemaScript}<DirectoryPage page={page} query={directoryQuery(await searchParams)} /><SponsoredPlacements placement="colleges" /></>;
+  if (path === "/entrance-exams" || path === "/entrance-exam-updates" || path === "/course-streams" || path === "/scholarships" || ["exam", "scholarship", "stream"].includes(page.discovery_data?.type || "")) return <>{schemaScript}<DiscoveryPage page={page} pages={pages} />{path !== "/course-streams" && page.kind !== "stream" && <SponsoredPlacements placement={path === "/scholarships" || page.kind === "scholarship" ? "scholarships" : "exams"} />}</>;
   if (path === "/admission-guides") return <>{schemaScript}<JournalLanding page={page} pages={pages}/></>;
   const listingKind =
     path === "/colleges"
@@ -180,7 +182,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
           ? "pg"
           : "";
   const related = recommendations(page,pages,[page.kind],3);
-  if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} pages={pages} /></>;
+  if (page.kind === "college") return <>{schemaScript}<CollegePage page={page} related={related} pages={pages} /><SponsoredPlacements placement="colleges" /></>;
   if (page.kind === "blog") return <>{schemaScript}<BlogArticle page={page} related={related} pages={pages} /></>;
   return (
     <>

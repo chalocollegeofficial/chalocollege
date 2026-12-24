@@ -145,7 +145,7 @@ def _location_page(parent):
     defaults['discovery_data']['generated_fields'] = {field: fingerprint(defaults[field]) for field in generated_fields}
     defaults['discovery_data']['suppressed_by_parent'] = not parent.published
     location, created = ContentPage.objects.get_or_create(path=path, defaults=defaults)
-    if not created and location.discovery_data.get('managed_by') == LOCATION_MANAGER:
+    if not created and not location.deleted_at and location.discovery_data.get('managed_by') == LOCATION_MANAGER:
         fields = []
         previous = location.discovery_data
         for field in generated_fields:

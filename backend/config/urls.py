@@ -6,6 +6,7 @@ from platform_core import views
 from platform_core.migration_api import MediaView, MigrationAssetView, MigrationView
 from platform_core.submissions import ModerationViewSet, PublicSubmissionView
 from platform_core.search_index import public_search_index
+from platform_core.marketing import BacklinkViewSet, PromotionViewSet, public_promotions
 
 router = DefaultRouter()
 router.register("crm/leads", views.LeadViewSet, basename="leads")
@@ -13,8 +14,11 @@ router.register("crm/follow-ups", views.FollowUpViewSet, basename="follow-ups")
 router.register("cms/pages", views.ContentViewSet, basename="pages")
 router.register("team/users", views.UserViewSet, basename="users")
 router.register("cms/submissions", ModerationViewSet, basename="submissions")
+router.register("seo/backlinks", BacklinkViewSet, basename="backlinks")
+router.register("developer/promotions", PromotionViewSet, basename="promotions")
 
 urlpatterns = [
+    path("api/v1/public/promotions/", public_promotions),
     path("api/v1/media/<str:asset_id>/", MediaView.as_view()),
     path("api/v1/system/migration/", MigrationView.as_view()),
     path("api/v1/system/migration/assets/", MigrationAssetView.as_view()),

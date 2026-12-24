@@ -22,6 +22,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .content import seo_issues
+from .content_access import content_scope
 from .exam_feeds import cached_exam_updates
 from .models import Activity, AuditLog, ContentPage, FollowUp, Lead, Role, Stage, User, WebhookEvent
 from .permissions import CAPABILITIES, require_capability, visible_leads
@@ -274,19 +275,71 @@ class FollowUpViewSet(viewsets.ModelViewSet):
 class ContentViewSet(viewsets.ModelViewSet):
     queryset = ContentPage.objects.all()
     serializer_class = PageSerializer
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if request.method in {"POST", "PATCH", "DELETE"}:
+            require_capability(request.user, "content.delete" if self.action in {"destroy", "restore"} else "content.edit")
 
     def get_queryset(self):
         require_capability(self.request.user, "content.view")
         from .cms_categories import filter_cms_pages
-        return filter_cms_pages(super().get_queryset(), self.request.query_params)
+        return filter_cms_pages(content_scope(self.request.user, self.request.query_params), self.request.query_params)
 
     @action(detail=False, methods=["get"])
     def categories(self, request):
         if not (request.user.can("content.view") or request.user.can("seo.view")):
             raise PermissionDenied("Content or SEO report access is required.")
         from .cms_categories import category_summary
-        return Response(category_summary(ContentPage.objects.all()))
+        data = category_summary(content_scope(request.user, request.query_params))
+        if role_slug(request.user) == "seo" or request.query_params.get("workspace") == "seo":
+            data["categories"] = [row for row in data["categories"] if row["id"] == "blogs"]
+        elif role_slug(request.user) == "digital_marketing" or request.query_params.get("workspace") == "marketing":
+            data["categories"] = [row for row in data["categories"] if row["id"] != "blogs"]
+        return Response(data)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        # Re-read the row under a lock: stale forms cannot resurrect an archived page.
+        instance = get_object_or_404(self.get_queryset().select_for_update(), pk=kwargs["pk"])
+        if instance.deleted_at:
+            raise PermissionDenied("Restore this page to a draft before editing it.")
+        serializer = self.get_serializer(instance, data=request.data, partial=kwargs.pop("partial", False))
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        require_capability(request.user, "content.delete")
+        page = get_object_or_404(self.get_queryset().select_for_update(), pk=kwargs["pk"])
+        stamp = timezone.now()
+        query = ContentPage.objects.filter(pk=page.pk)
+        if page.kind == "college":
+            from .content_access import college_dependents
+            query = ContentPage.objects.filter(Q(pk=page.pk) | college_dependents(page))
+        query.filter(deleted_at__isnull=True).update(deleted_at=stamp, published=False, updated_at=stamp)
+        from django.core.cache import cache
+        for key in ("aaocollege:directory:v1", "aaocollege:institution-anchors:v1", "aaocollege:public-routes:v2"):
+            cache.delete(key)
+        audit(request.user, "content.trashed", page.pk)
+        return Response(status=204)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def restore(self, request, pk=None):
+        require_capability(request.user, "content.delete")
+        page = get_object_or_404(content_scope(request.user, request.query_params, include_trash=True).select_for_update(), pk=pk)
+        if not page.deleted_at:
+            return Response({"detail": "This page is already outside trash."})
+        query = Q(pk=page.pk)
+        if page.kind == "college":
+            from .content_access import college_dependents
+            query |= college_dependents(page) & Q(deleted_at=page.deleted_at)
+        ContentPage.objects.filter(query).update(deleted_at=None, published=False, updated_at=timezone.now())
+        audit(request.user, "content.restored_as_draft", page.pk)
+        return Response({"detail": "Restored as draft. Review before publishing."})
 
     def perform_create(self, serializer):
         require_capability(self.request.user, "content.edit")
@@ -430,7 +483,8 @@ def overview(request):
         result.update({"metrics": [{"label": "Leads", "value": leads.count()}, {"label": "New this week", "value": leads.filter(created_at__gte=timezone.now()-timezone.timedelta(days=7)).count()}, {"label": "Follow-ups due", "value": FollowUp.objects.filter(lead__in=leads, completed=False, due_at__lte=timezone.now()).count()}, {"label": "Converted", "value": leads.filter(stage__won=True).count()}],
                        "by_source": list(leads.values("source").annotate(count=Count("id"))), "recent_leads": LeadSerializer(leads[:5], many=True).data})
     if request.user.can("seo.view"):
-        result["content"] = {"total": ContentPage.objects.count(), "published": ContentPage.objects.filter(published=True).count(), "unreviewed": ContentPage.objects.filter(reviewed_at=None).count()}
+        pages = content_scope(request.user)
+        result["content"] = {"total": pages.count(), "published": pages.filter(published=True).count(), "unreviewed": pages.filter(reviewed_at=None).count()}
     return Response(result)
 
 
@@ -439,7 +493,7 @@ def seo_report(request):
     require_capability(request.user, "seo.view")
     from .cms_categories import filter_cms_pages
     from .public_routes import page_path
-    query = filter_cms_pages(ContentPage.objects.all(), request.query_params).only(
+    query = filter_cms_pages(content_scope(request.user, request.query_params), request.query_params).only(
         "id", "path", "canonical_path", "title", "kind", "published", "description", "faqs",
         "reviewed_at", "source_urls", "body_html",
     )

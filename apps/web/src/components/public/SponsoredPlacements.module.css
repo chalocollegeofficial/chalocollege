@@ -1,0 +1,14 @@
+.section { padding-top:32px; padding-bottom:32px; }
+.heading { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:baseline; margin-bottom:16px; }
+.heading h2 { font-size:22px; margin:0; }
+.heading > span { font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:20px; }
+.card { display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); min-width:0; }
+.card img { width:30%; max-width:180px; object-fit:cover; }
+.body { padding:20px; min-width:0; }
+.labels { display:flex; gap:12px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.labels span:first-child { color:var(--brand-blue-deep); }
+.card h3 { font-size:19px; margin:12px 0 8px; }
+.card p { font-size:13px; line-height:1.7; margin:8px 0; overflow-wrap:anywhere; }
+.organizer { color:var(--muted); }
+.card a { display:inline-flex; gap:16px; margin-top:12px; font-size:14px; font-weight:600; }

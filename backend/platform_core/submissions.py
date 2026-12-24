@@ -83,6 +83,8 @@ class ModerationViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         require_capability(self.request.user, "content.edit")
+        from .content_access import require_content_kind
+        require_content_kind(self.request.user, "pg")
         return Submission.objects.filter(status=self.request.query_params.get("status", "pending"))
 
     @transaction.atomic

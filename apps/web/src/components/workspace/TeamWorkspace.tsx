@@ -209,7 +209,7 @@ export function TeamWorkspace() {
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
                   const capabilities = form.getAll("capability").map(String);
-                  if (["admin", "developer"].includes(role.slug)) capabilities.push("team.manage", "roles.manage");
+                  capabilities.push(...(role.fixed_capabilities || []));
                   void saveRole(role.id, capabilities);
                 }}
               >
@@ -223,7 +223,7 @@ export function TeamWorkspace() {
                           name="capability"
                           value={key}
                           defaultChecked={role.capabilities.includes(key)}
-                          disabled={!role.can_manage || ["team.manage", "roles.manage"].includes(key) || (user.role !== "developer" && !user.capabilities.includes(key))}
+                          disabled={!role.can_manage || role.fixed_capabilities?.includes(key) || !role.allowed_capabilities?.includes(key) || (user.role !== "developer" && !user.capabilities.includes(key))}
                         />
                         {label}
                       </label>

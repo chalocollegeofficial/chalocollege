@@ -79,6 +79,8 @@ class AccessAndCrmTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/team/users/").status_code, 200)
 
     def test_seo_can_edit_sanitized_content(self):
+        self.page.kind = "blog"
+        self.page.save(update_fields=["kind"])
         self.client.force_authenticate(self.seo)
         response = self.client.patch(f"/api/v1/cms/pages/{self.page.pk}/", {"body_html": '<p onclick="alert(1)">Safe</p><script>alert(1)</script>'}, format="json")
         self.assertEqual(response.status_code, 200)
@@ -123,7 +125,7 @@ class AccessAndCrmTests(TestCase):
         self.assertIn("'=DANGEROUS()", response.content.decode())
 
     def test_content_url_changes_preserve_a_redirect(self):
-        self.client.force_authenticate(self.seo)
+        self.client.force_authenticate(self.developer)
         response = self.client.patch(f"/api/v1/cms/pages/{self.page.pk}/", {"path": "/renamed-college"}, format="json")
         self.assertEqual(response.status_code, 200)
         self.client.force_authenticate(None)

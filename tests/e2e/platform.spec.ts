@@ -153,13 +153,13 @@ test("staff sees assigned students and can add notes and follow-ups", async ({
   ).toBeVisible();
 });
 
-test("SEO editors can publish a page with FAQs and server-rendered metadata", async ({
+test("SEO editors can publish an article with FAQs and server-rendered metadata", async ({
   page,
 }) => {
   await login(page, "seo");
   await page.goto("/dashboard/seo");
-  await page.getByRole("button", { name: "Create page", exact: true }).click();
-  await page.getByLabel("Content type", { exact: true }).selectOption("page");
+  await page.getByRole("button", { name: "Create article", exact: true }).click();
+  await expect(page.getByLabel("Content type", { exact: true })).toHaveValue("blog");
   await page
     .getByLabel("Page heading", { exact: true })
     .fill("Application document guide");

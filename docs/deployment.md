@@ -37,7 +37,7 @@ The proposed managed backend is a Railway project with three services. Connect t
 
 Both Python services require `DJANGO_DEBUG=false`, the same strong `DJANGO_SECRET_KEY`, and the PostgreSQL `DATABASE_URL`. Set `DJANGO_ALLOWED_HOSTS` to the actual API hostname and `CSRF_TRUSTED_ORIGINS` to `https://aaocollege.com,https://www.aaocollege.com`. Generate secrets directly in the host's protected variables. Configure optional integration credentials there when those accounts are ready.
 
-First deploy and verify the database and API, then start the worker. The API entrypoint applies migrations, collects static files, creates the four roles, and imports the published content without overwriting existing pages. Create the first owner privately with `python manage.py createsuperuser`, or protected bootstrap variables as documented in `.env.example`; never commit a password.
+First deploy and verify the database and API, then start the worker. The API entrypoint applies migrations, collects static files, creates platform roles, and imports the published content without overwriting existing pages. Create the first owner privately with `python manage.py createsuperuser`, or protected bootstrap variables as documented in `.env.example`; never commit a password.
 
 Set Netlify's `API_INTERNAL_URL` to the backend's verified public **HTTPS origin**, and `SITE_URL=https://aaocollege.com`, for both build and function runtime. A Railway-provided hostname is sufficient; a custom API subdomain is optional. Never point the production website to a laptop's localhost URL. Keep private database and Django settings on Railway.
 
@@ -52,7 +52,7 @@ Docker Compose configuration is provided for PostgreSQL, the Python API, integra
 1. Provision a server with Docker Compose and persistent storage. Point the website and API hostnames to it. Keep the current production site and database backed up until the new system is verified.
 2. Copy `.env.example` to the server's protected `.env`. Generate a unique `DJANGO_SECRET_KEY`, set a strong URL-safe `POSTGRES_PASSWORD`, and set `SITE_HOST`, `API_HOST`, and `SITE_URL` for the real domains. Use a secret manager in a managed deployment.
 3. Keep `DJANGO_DEBUG=false` in production. The API refuses production startup without PostgreSQL and a strong configured secret. Compose supplies the production database URL and trusted origins internally.
-4. Run `docker compose up -d --build`. The API migrates its database, collects admin static files, creates the four roles/stages, and imports public content only when a path does not already exist.
+4. Run `docker compose up -d --build`. The API migrates its database, collects admin static files, creates platform roles/stages, and imports public content only when a path does not already exist.
 5. Create the first owner with `docker compose exec backend python manage.py createsuperuser`. No default password is shipped. Create staff, SEO, developer, and administrator accounts from the Team dashboard.
 6. Verify website pages, sign-in, enquiries, assignments, follow-ups, publishing, moderation, role isolation, and database backups on the target host.
 7. Import and reconcile any authorized private legacy data separately. The committed fixture contains public pages only; it is not a backup of Supabase users, leads, uploaded documents, or permissions.

@@ -48,9 +48,17 @@ def notice_path(notice):
 def _save_page(path, defaults, data):
     page, created = ContentPage.objects.get_or_create(path=path, defaults={**defaults, "discovery_data": {**data, "managed_by": MANAGER}, "published": True, "indexable": True})
     if not created:
+        if page.deleted_at:
+            return None
         if page.discovery_data.get("managed_by") != MANAGER:
             return None  # A pre-existing editorial page owns this URL.
         value = {**data, "managed_by": MANAGER}
+        overrides = page.discovery_data.get("editorial_overrides", [])
+        if overrides:
+            from .discovery_editor import PROFILE_FIELDS
+            allowed = PROFILE_FIELDS.get(page.kind, ())
+            value.update({key: page.discovery_data[key] for key in overrides if key in allowed and key in page.discovery_data})
+            value["editorial_overrides"] = [key for key in overrides if key in allowed]
         if page.discovery_data != value:
             page.discovery_data = value
             page.save(update_fields=["discovery_data", "updated_at"])
@@ -139,7 +147,7 @@ def discovery_summary():
     result = {"exams": [], "streams": [], "scholarships": []}
     for page in rows.only("path", "heading", "description", "kind", "discovery_data"):
         data = page.discovery_data
-        if data.get("managed_by") != MANAGER:
+        if data.get("managed_by") not in (MANAGER, "cms-editorial") or data.get("type") != page.kind:
             continue
         base = {"path": page.path, "heading": page.heading, "description": page.description}
         if page.kind == "exam":

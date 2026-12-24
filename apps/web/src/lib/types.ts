@@ -1,4 +1,4 @@
-export type RoleName = "admin" | "developer" | "staff" | "seo";
+export type RoleName = "admin" | "developer" | "staff" | "seo" | "digital_marketing";
 export interface CurrentUser {
   id: number;
   username: string;
@@ -33,6 +33,7 @@ export interface PageSummary {
   reading_minutes?: number;
 }
 export interface ContentPage extends PageSummary {
+  deleted_at?: string | null;
   cms_category?: string;
   discovery_data?:
     | import("./discovery").ExamProfile
@@ -179,6 +180,8 @@ export interface TeamUser {
   can_delete: boolean;
 }
 export interface PlatformRole {
+  fixed_capabilities?: string[];
+  allowed_capabilities?: string[];
   id: number;
   slug: RoleName;
   name: string;
