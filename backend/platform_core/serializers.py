@@ -99,6 +99,8 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class PageSerializer(serializers.ModelSerializer):
+    cms_category = serializers.CharField(read_only=True)
+
     class Meta:
         model = ContentPage
         fields = "__all__"

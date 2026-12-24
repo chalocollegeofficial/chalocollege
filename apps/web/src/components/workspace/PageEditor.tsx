@@ -6,22 +6,25 @@ import type { ContentPage, Faq } from "@/lib/types";
 import { Modal } from "./Modal";
 import { useWorkspace } from "./WorkspaceProvider";
 import { CollegeProfileFields, readCollegeProfile } from "./CollegeProfileFields";
+import { CONTENT_TYPES, contentTypeLabel } from "./content-types";
 
 export function PageEditor({
   page,
   onClose,
   onSaved,
+  initialKind = "page",
 }: {
   page: ContentPage | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (saved: ContentPage) => void;
+  initialKind?: string;
 }) {
   const { user } = useWorkspace();
   const [body, setBody] = useState(page?.body_html || "<p></p>");
   const [faqs, setFaqs] = useState<Faq[]>(page?.faqs || []);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const [kind, setKind] = useState(page?.kind || "page");
+  const [kind, setKind] = useState(page?.kind || initialKind);
   const editorRef = useRef<HTMLDivElement>(null);
   const [initialHtml] = useState(body);
   const canPublish = user.capabilities.includes("content.publish");
@@ -50,11 +53,11 @@ export function PageEditor({
     if (canPublish) payload.published = form.get("published") === "on";
     try {
       if (kind === "college") payload.college_data = readCollegeProfile(form, page?.college_data);
-      await api(page ? `cms/pages/${page.id}/` : "cms/pages/", {
+      const saved = await api<ContentPage>(page ? `cms/pages/${page.id}/` : "cms/pages/", {
         method: page ? "PATCH" : "POST",
         body: JSON.stringify(payload),
       });
-      onSaved();
+      onSaved(saved);
       onClose();
     } catch (error) {
       setError(errorMessage(error));
@@ -95,27 +98,15 @@ export function PageEditor({
               maxLength={600}
             />
           </label>
-          <label>
-            Content type
-            <select name="kind" value={kind} onChange={event => setKind(event.target.value)}>
-              {[
-                "page",
-                "college",
-                "college-location",
-                "directory",
-                "course",
-                "course-list",
-                "blog",
-                "pg",
-                "guide",
-                "exam",
-                "scholarship",
-                "stream",
-              ].map((kind) => (
-                <option key={kind}>{kind}</option>
+          <div>
+            <label htmlFor="page-content-type">Content type</label>
+            <select id="page-content-type" name="kind" value={kind} onChange={event => setKind(event.target.value)}>
+              {!CONTENT_TYPES[kind] && <option value={kind}>{contentTypeLabel(kind)}</option>}
+              {Object.entries(CONTENT_TYPES).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
               ))}
             </select>
-          </label>
+          </div>
           <label>
             Author
             <input name="author" defaultValue={page?.author} maxLength={150} />
