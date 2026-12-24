@@ -8,7 +8,7 @@ class SubmissionTests(TestCase):
     def setUp(self):
         self.client = APIClient()
         Stage.objects.create(name="New enquiry")
-        role = Role.objects.create(slug="seo", name="SEO", capabilities=DEFAULT_ROLES["seo"])
+        role = Role.objects.create(slug="digital_marketing", name="Digital Marketing", capabilities=DEFAULT_ROLES["digital_marketing"])
         self.editor = User.objects.create_user(username="editor", role=role)
         self.page = ContentPage.objects.create(path="/blog/test", title="An admission guide", heading="Admission guide", published=True)
 

@@ -5,7 +5,7 @@ import type { ContentPage, Paginated, SeoReport } from "@/lib/types";
 import { contentTypeLabel } from "./content-types";
 import styles from "./SeoWorkspace.module.css";
 
-export function ContentLibrary({ content, report, label, description, loading, search, status, page, canEdit, onSearch, onStatus, onPage, onEdit }: {
+export function ContentLibrary({ content, report, label, description, loading, search, status, page, canEdit, onSearch, onStatus, onPage, onEdit, onDelete, onRestore, pending }: {
   content: Paginated<ContentPage> | null;
   report: SeoReport | null;
   label: string;
@@ -19,6 +19,9 @@ export function ContentLibrary({ content, report, label, description, loading, s
   onStatus: (value: string) => void;
   onPage: (value: number) => void;
   onEdit: (value: ContentPage) => void;
+  onDelete?: (value: ContentPage) => void;
+  onRestore?: (value: ContentPage) => void;
+  pending?: boolean;
 }) {
   const issuesById = new Map(report?.pages.map((item) => [item.id, item.issues]));
   return (
@@ -71,7 +74,9 @@ export function ContentLibrary({ content, report, label, description, loading, s
                   <td>
                     <div className="row-actions">
                       {canEdit && <button className="text-link" onClick={() => onEdit(item)}>Edit</button>}
-                      <a className="text-link" href={item.canonical_path || item.path} target="_blank" rel="noreferrer" aria-label={`View ${item.heading}`}><ArrowUpRight size={16} /></a>
+                      {onDelete && <button className="text-link" onClick={() => onDelete(item)}>Trash</button>}
+                      {onRestore && <button className="text-link" disabled={pending} onClick={() => onRestore(item)}>Restore draft</button>}
+                      {!item.deleted_at && <a className="text-link" href={item.canonical_path || item.path} target="_blank" rel="noreferrer" aria-label={`View ${item.heading}`}><ArrowUpRight size={16} /></a>}
                     </div>
                   </td>
                 </tr>

@@ -2,6 +2,12 @@
 from rest_framework.exceptions import PermissionDenied
 
 MANAGEMENT_CAPABILITIES = {"team.manage", "roles.manage"}
+EDITORIAL_CAPABILITIES = {"content.view", "content.edit", "content.publish", "content.delete", "seo.view", "backlinks.manage"}
+ROLE_FIXED_CAPABILITIES = {
+    "seo": {"backlinks.manage", "content.delete"},
+    "admin": MANAGEMENT_CAPABILITIES | {"content.delete", "backlinks.manage"},
+    "developer": MANAGEMENT_CAPABILITIES | EDITORIAL_CAPABILITIES | {"promotions.manage"},
+}
 LEGACY_LOGIN_DOMAIN = "aaocollege.com"
 LEGACY_LOGIN_NAMES = {"admin", "developer", "seo", "staff"}
 
@@ -22,8 +28,17 @@ def effective_capabilities(user):
     from .permissions import CAPABILITIES
     if not user.is_active:
         return set()
-    capabilities = set(CAPABILITIES) if user.is_superuser else set(user.role.capabilities if user.role_id else [])
-    if role_slug(user) in {"admin", "developer"}:
+    return role_capabilities(role_slug(user), set(CAPABILITIES) if user.is_superuser else set(user.role.capabilities if user.role_id else []))
+
+
+def role_capabilities(role, capabilities):
+    capabilities = set(capabilities)
+    if role == "seo":
+        capabilities &= EDITORIAL_CAPABILITIES
+    capabilities |= ROLE_FIXED_CAPABILITIES.get(role, set())
+    if role != "developer":
+        capabilities.discard("promotions.manage")
+    if role in {"admin", "developer"}:
         capabilities |= MANAGEMENT_CAPABILITIES
     else:
         capabilities -= MANAGEMENT_CAPABILITIES

@@ -10,6 +10,7 @@ import {
 import { api, errorMessage, formatDate } from "@/lib/api";
 import type { SystemStatus } from "@/lib/types";
 import { useWorkspace } from "./WorkspaceProvider";
+import Link from "next/link";
 
 export function DeveloperWorkspace() {
   const { user } = useWorkspace();
@@ -51,6 +52,7 @@ export function DeveloperWorkspace() {
     );
   return (
     <>
+      {user.capabilities.includes("promotions.manage") && <section className="panel"><h2>Portal promotions</h2><p>Manage sponsored colleges, exams and scholarships, including external organizers.</p><Link href="/dashboard/promotions" className="text-link">Manage sponsored placements <ArrowUpRight size={16} /></Link></section>}
       <div className="workspace-heading">
         <div>
           <span className="eyebrow">Connected, observable, maintainable</span>

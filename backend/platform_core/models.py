@@ -11,6 +11,7 @@ class Role(models.Model):
         DEVELOPER = "developer", "Developer"
         STAFF = "staff", "Staff"
         SEO = "seo", "SEO"
+        DIGITAL_MARKETING = "digital_marketing", "Digital Marketing"
 
     slug = models.CharField(max_length=20, choices=Name.choices, unique=True)
     name = models.CharField(max_length=40)
@@ -52,6 +53,7 @@ class ContentPage(models.Model):
     reviewed_by = models.CharField(max_length=150, blank=True)
     reviewed_at = models.DateField(null=True, blank=True)
     published = models.BooleanField(default=False, db_index=True)
+    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
     indexable = models.BooleanField(default=True)
     legacy_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -59,6 +61,7 @@ class ContentPage(models.Model):
 
     class Meta:
         ordering = ["path"]
+        constraints = [models.CheckConstraint(condition=Q(deleted_at__isnull=True) | Q(published=False), name="archived_content_is_unpublished")]
 
 
 class ExamFeedState(models.Model):
@@ -68,6 +71,49 @@ class ExamFeedState(models.Model):
     synced_at = models.DateTimeField(null=True, blank=True)
     next_check_at = models.DateTimeField(null=True, blank=True)
     error_code = models.CharField(max_length=40, blank=True)
+
+
+class Backlink(models.Model):
+    platform = models.CharField(max_length=24, choices=[(v, v.title()) for v in ("medium", "pinterest", "quora", "linkedin", "youtube", "other")])
+    title = models.CharField(max_length=200)
+    target_url = models.URLField(max_length=1000)
+    source_url = models.URLField(max_length=1000, blank=True)
+    anchor_text = models.CharField(max_length=250, blank=True)
+    campaign = models.CharField(max_length=150, blank=True)
+    status = models.CharField(max_length=20, default="planned", choices=[(v, v.title()) for v in ("planned", "submitted", "live", "lost", "rejected")])
+    link_type = models.CharField(max_length=20, default="unknown", choices=[(v, v.title()) for v in ("unknown", "follow", "nofollow", "ugc", "sponsored")])
+    checked_on = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
+
+class Promotion(models.Model):
+    kind = models.CharField(max_length=20, choices=[(v, v.title()) for v in ("college", "exam", "scholarship")])
+    title = models.CharField(max_length=150)
+    description = models.CharField(max_length=350)
+    target_page = models.ForeignKey(ContentPage, null=True, blank=True, on_delete=models.SET_NULL)
+    destination_url = models.URLField(max_length=1000, blank=True)
+    image_url = models.URLField(max_length=1000, blank=True)
+    organizer = models.CharField(max_length=150)
+    organizer_type = models.CharField(max_length=16, choices=[("own", "Aao College"), ("external", "External organizer")])
+    cta_label = models.CharField(max_length=40, default="View details")
+    placement = models.CharField(max_length=20, choices=[(v, v.title()) for v in ("home", "colleges", "exams", "scholarships", "all")])
+    priority = models.PositiveSmallIntegerField(default=0)
+    enabled = models.BooleanField(default=False)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-priority", "-created_at", "-id"]
+        constraints = [models.CheckConstraint(condition=Q(starts_at__isnull=True) | Q(ends_at__isnull=True) | Q(ends_at__gt=models.F("starts_at")), name="promotion_valid_window")]
 
 
 class Stage(models.Model):

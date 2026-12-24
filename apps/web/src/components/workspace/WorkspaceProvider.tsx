@@ -103,9 +103,21 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     },
     {
       href: "/dashboard/seo",
-      label: "Content & SEO",
+      label: "Blogs & backlinks",
       icon: SearchCheck,
-      visible: can("content.view") || can("seo.view"),
+      visible: user.role !== "digital_marketing" && (can("content.view") || can("seo.view") || can("backlinks.manage")),
+    },
+    {
+      href: "/dashboard/marketing",
+      label: "Digital Marketing",
+      icon: LayoutDashboard,
+      visible: ["admin", "developer", "digital_marketing"].includes(user.role) && can("content.view"),
+    },
+    {
+      href: "/dashboard/promotions",
+      label: "Sponsored placements",
+      icon: ArrowUpRight,
+      visible: can("promotions.manage"),
     },
     {
       href: "/dashboard/admin",

@@ -26,6 +26,8 @@ def sync_search_landings():
             ContentPage.objects.create(**guide)
             result['created'].append(path)
             continue
+        if page.deleted_at:
+            continue
         if not page.published:
             result['preserved'].append(path)
             continue

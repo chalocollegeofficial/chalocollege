@@ -70,14 +70,14 @@ export function WorkspaceOverview() {
       {data?.content && (
         <div className="metric-grid">
           {[
-            { label: "Content pages", value: data.content.total },
+            { label: user.role === "seo" ? "Blogs & articles" : "Content pages", value: data.content.total },
             { label: "Published", value: data.content.published },
             { label: "Awaiting verification", value: data.content.unreviewed },
           ].map((metric) => (
             <div className="metric-card" key={metric.label}>
               <span>{metric.label}</span>
               <strong>{metric.value}</strong>
-              <Link href="/dashboard/seo">
+              <Link href={user.role === "digital_marketing" ? "/dashboard/marketing" : "/dashboard/seo"}>
                 Open content workspace <ArrowUpRight size={14} />
               </Link>
             </div>

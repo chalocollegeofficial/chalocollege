@@ -7,10 +7,14 @@ CAPABILITIES = {
     "content.view": "View content", "content.edit": "Edit content", "content.publish": "Publish content",
     "seo.view": "View SEO reports", "team.manage": "Manage team accounts", "roles.manage": "Manage role permissions",
     "system.view": "View system and integration status", "integrations.retry": "Retry failed webhook events",
+    "content.delete": "Move content to trash and restore drafts",
+    "backlinks.manage": "Manage the shared backlink tracker",
+    "promotions.manage": "Manage sponsored placements (developer only)",
 }
 DEFAULT_ROLES = {
-    "admin": list(CAPABILITIES),
-    "seo": ["content.view", "content.edit", "content.publish", "seo.view"],
+    "admin": [cap for cap in CAPABILITIES if cap != "promotions.manage"],
+    "seo": ["content.view", "content.edit", "content.publish", "content.delete", "seo.view", "backlinks.manage"],
+    "digital_marketing": ["content.view", "content.edit", "content.publish", "content.delete", "seo.view"],
     "staff": ["leads.view_assigned", "leads.create", "leads.update"],
     "developer": ["system.view", "integrations.retry", "team.manage", "roles.manage"],
 }
