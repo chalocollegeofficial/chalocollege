@@ -16,6 +16,14 @@ Guidance checked on 20 December 2026 against [Google Search Central updates](htt
 - SEO and content dashboards flag missing source links, editorial verification dates, FAQ content, and metadata problems. These are checks for editors, not a fabricated ranking score.
 - Editing a live page records a genuine content-change time. Migration and builds do not fabricate editorial verification dates or refresh every source date.
 
+## Content workspace categories
+
+The SEO workspace opens on **Blogs & articles**. Colleges, courses and streams, exams and updates, locations, scholarships, accommodation, student tools, college collections, resource guides and general website pages have separate category cards with live published/draft counts. About us, Contact, the homepage and policies belong to **Website pages**. They remain available for deliberate editorial work instead of appearing in the initial blog listing. Additional content types appear under Other content; All content is an explicit selection.
+
+The library and SEO report share server-side category, title/URL search and publication-status filters. Pagination stays within that selection. New pages use the selected category's content type; when an editor changes a page's type, the workspace moves to its resulting category after saving. Community submissions are opened separately from the page library. A missing SEO report is not displayed as successful checks.
+
+`GET /api/v1/cms/pages/categories/` returns dynamic category counts. `category`, `status` and `q` filters work on both `/api/v1/cms/pages/` and `/api/v1/seo/report/`; the existing `kind` filter remains supported. Classification uses the stored kind, source/canonical URLs and directory purpose. An automatic exam page appears in Exams & updates on the next dashboard fetch without a frontend rebuild. Grouping does not rewrite content records or public URLs, or change editorial access permissions.
+
 ## Current FAQ guidance
 
 Google retired FAQ rich results starting **7 May 2026** and removed their documentation in June. FAQs remain useful visible content, but adding FAQPage schema does not restore the retired feature. See the May and June entries in [Google's documentation changelog](https://developers.google.com/search/updates).

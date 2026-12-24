@@ -159,6 +159,7 @@ test("SEO editors can publish a page with FAQs and server-rendered metadata", as
   await login(page, "seo");
   await page.goto("/dashboard/seo");
   await page.getByRole("button", { name: "Create page", exact: true }).click();
+  await page.getByLabel("Content type", { exact: true }).selectOption("page");
   await page
     .getByLabel("Page heading", { exact: true })
     .fill("Application document guide");

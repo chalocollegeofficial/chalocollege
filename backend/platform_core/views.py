@@ -278,12 +278,15 @@ class ContentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         require_capability(self.request.user, "content.view")
-        query = super().get_queryset()
-        if self.request.query_params.get("q"):
-            query = query.filter(Q(heading__icontains=self.request.query_params["q"][:150]) | Q(path__icontains=self.request.query_params["q"][:150]) | Q(canonical_path__icontains=self.request.query_params["q"][:150]))
-        if self.request.query_params.get("kind"):
-            query = query.filter(kind=self.request.query_params["kind"])
-        return query
+        from .cms_categories import filter_cms_pages
+        return filter_cms_pages(super().get_queryset(), self.request.query_params)
+
+    @action(detail=False, methods=["get"])
+    def categories(self, request):
+        if not (request.user.can("content.view") or request.user.can("seo.view")):
+            raise PermissionDenied("Content or SEO report access is required.")
+        from .cms_categories import category_summary
+        return Response(category_summary(ContentPage.objects.all()))
 
     def perform_create(self, serializer):
         require_capability(self.request.user, "content.edit")
@@ -296,6 +299,8 @@ class ContentViewSet(viewsets.ModelViewSet):
         if page.kind in ("college", "blog", "pg"):
             from .public_routes import sync_public_routes
             sync_public_routes()
+        from .cms_categories import categorized_pages
+        page.cms_category = categorized_pages(ContentPage.objects.filter(pk=page.pk)).values_list("cms_category", flat=True).get()
         audit(self.request.user, "content.created", page.pk)
 
     def perform_update(self, serializer):
@@ -317,6 +322,8 @@ class ContentViewSet(viewsets.ModelViewSet):
         if {previous_kind, page.kind} & {"college", "blog", "pg"}:
             from .public_routes import sync_public_routes
             sync_public_routes()
+        from .cms_categories import categorized_pages
+        page.cms_category = categorized_pages(ContentPage.objects.filter(pk=page.pk)).values_list("cms_category", flat=True).get()
         audit(self.request.user, "content.updated", page.pk)
 
 
@@ -430,8 +437,13 @@ def overview(request):
 @api_view(["GET"])
 def seo_report(request):
     require_capability(request.user, "seo.view")
+    from .cms_categories import filter_cms_pages
     from .public_routes import page_path
-    pages = [{"id": page.id, "path": page_path(page), "title": page.title, "kind": page.kind, "published": page.published, "issues": seo_issues(page)} for page in ContentPage.objects.all()]
+    query = filter_cms_pages(ContentPage.objects.all(), request.query_params).only(
+        "id", "path", "canonical_path", "title", "kind", "published", "description", "faqs",
+        "reviewed_at", "source_urls", "body_html",
+    )
+    pages = [{"id": page.id, "path": page_path(page), "title": page.title, "kind": page.kind, "cms_category": page.cms_category, "published": page.published, "issues": seo_issues(page)} for page in query]
     return Response({"pages": pages, "total": len(pages), "needs_review": sum(bool(page["issues"]) for page in pages), "guidance_checked": "2026-12-22",
                      "faq_note": "Visible FAQs help readers. Google retired FAQ rich results on May 7, 2026; FAQPage markup is not emitted."})
 

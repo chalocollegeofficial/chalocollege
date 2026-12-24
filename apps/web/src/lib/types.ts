@@ -33,6 +33,7 @@ export interface PageSummary {
   reading_minutes?: number;
 }
 export interface ContentPage extends PageSummary {
+  cms_category?: string;
   discovery_data?:
     | import("./discovery").ExamProfile
     | import("./discovery").ScholarshipProfile
@@ -201,6 +202,7 @@ export interface SeoReport {
     path: string;
     title: string;
     kind: string;
+    cms_category: string;
     published: boolean;
     issues: string[];
   }[];
@@ -208,6 +210,19 @@ export interface SeoReport {
   needs_review: number;
   guidance_checked: string;
   faq_note: string;
+}
+export interface ContentCategory {
+  id: string;
+  label: string;
+  description: string;
+  create_kind: string;
+  total: number;
+  published: number;
+  drafts: number;
+}
+export interface ContentCategorySummary {
+  categories: ContentCategory[];
+  total: number;
 }
 export interface IntegrationReadiness {
   configured: boolean;
