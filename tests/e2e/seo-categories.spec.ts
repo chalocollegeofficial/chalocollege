@@ -31,12 +31,16 @@ test("SEO defaults to blogs, separates About us, and keeps search and status sco
   await page.getByLabel("Publication status", { exact: true }).selectOption("draft");
   await expect(blogs.getByRole("cell", { name: "Published", exact: true })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search content" }).fill("no-such-editorial-page-98765");
-  await expect(blogs.getByText("No pages match this category and these filters.")).toBeVisible();
+  await expect(page.getByText("No pages match this category and these filters.")).toBeVisible();
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await expect(page.getByRole("button", { name: /^Website pages \(/ })).toBeVisible();
     if (width === 320 || width === 1440) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (width === 320) {
+        await expect.poll(() => page.locator(".workspace-sidebar").evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(1);
+      }
       mkdirSync(".local/screenshots", { recursive: true });
       await page.screenshot({ path: `.local/screenshots/seo-categories-${width}.png`, fullPage: true });
     }

@@ -51,13 +51,13 @@ export function ContentLibrary({ content, report, label, description, loading, s
           </div>
         </div>
       </div>
-      <div className="table-scroll">
+      {!loading && content?.results.length ? <div className="table-scroll">
         <table aria-label={label}>
           <thead>
             <tr><th>Page</th><th>Content type</th><th>Status</th><th>Review</th><th>Actions</th></tr>
           </thead>
           <tbody>
-            {loading ? <tr><td colSpan={5} className={styles.empty}>Loading pages…</td></tr> : content?.results.length ? content.results.map((item) => {
+            {content.results.map((item) => {
               const issues = issuesById.get(item.id);
               return (
                 <tr key={item.id}>
@@ -76,10 +76,10 @@ export function ContentLibrary({ content, report, label, description, loading, s
                   </td>
                 </tr>
               );
-            }) : <tr><td colSpan={5} className={styles.empty}>{content ? "No pages match this category and these filters." : "Pages could not be loaded."}</td></tr>}
+            })}
           </tbody>
         </table>
-      </div>
+      </div> : <p role="status" className={styles.empty}>{loading ? "Loading pages…" : content ? "No pages match this category and these filters." : "Pages could not be loaded."}</p>}
       {content && <div className="pagination">
         <span>Page {page}</span>
         <div>
